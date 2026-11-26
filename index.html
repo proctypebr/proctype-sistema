@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROCTYPE · Sistema de Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235D16EC'/%3E%3Ctext x='16' y='21' font-size='13' font-family='monospace' font-weight='700' fill='white' text-anchor='middle'%3E%3C/%3E%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">&lt;/&gt;</div>
+      <div><b>PROC<span>TYPE</span></b><small>SISTEMA DE GESTÃO</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#/painel" data-r="painel"><span class="ic">◧</span>Painel</a>
+      <div class="sep">// VENDAS</div>
+      <a href="#/clientes" data-r="clientes"><span class="ic">☺</span>Clientes</a>
+      <a href="#/calculadora" data-r="calculadora"><span class="ic">∑</span>Calculadora de preços</a>
+      <a href="#/orcamentos" data-r="orcamentos"><span class="ic">✎</span>Orçamentos</a>
+      <a href="#/formularios" data-r="formularios"><span class="ic">☰</span>Formulários</a>
+      <a href="#/documentos" data-r="documentos"><span class="ic">✍</span>Contratos e documentos</a>
+      <a href="#/catalogo" data-r="catalogo"><span class="ic">▤</span>Catálogo de serviços</a>
+      <div class="sep">// OPERAÇÃO</div>
+      <a href="#/servicos" data-r="servicos"><span class="ic">⚙</span>Serviços em andamento</a>
+      <a href="#/agenda" data-r="agenda"><span class="ic">▦</span>Agenda</a>
+      <div class="sep">// DINHEIRO</div>
+      <a href="#/financeiro" data-r="financeiro"><span class="ic">$</span>Financeiro</a>
+      <div class="sep">// SISTEMA</div>
+      <a href="#/config" data-r="config"><span class="ic">⚑</span>Configurações</a>
+    </nav>
+    <div class="sidebar-foot" id="sb-foot">dados salvos neste navegador</div>
+  </aside>
+  <main class="main" id="view"></main>
+</div>
+<div id="modal-root"></div>
+<div id="print-area"></div>
+
+<script src="formulario-cliente/formularios-def.js"></script>
+<script src="js/data.js"></script>
+<script src="assets/timbrado.js"></script>
+<script src="js/core.js"></script>
+<script src="js/painel.js"></script>
+<script src="js/clientes.js"></script>
+<script src="js/calculadora.js"></script>
+<script src="js/orcamentos.js"></script>
+<script src="js/servicos.js"></script>
+<script src="js/financeiro.js"></script>
+<script src="js/agenda.js"></script>
+<script src="js/formularios.js"></script>
+<script src="js/envios.js"></script>
+<script src="js/documentos-def.js"></script>
+<script src="js/documentos.js"></script>
+<script src="js/catalogo.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/config.js"></script>
+<script>App.start();</script>
+</body>
+</html>

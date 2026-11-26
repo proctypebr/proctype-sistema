@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<base target="_blank">
+<script>/*__PARAMS__*/</script>
+<title>Formulário · PROCTYPE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235D16EC'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' font-weight='700' fill='white' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<style>
+:root{--black:#08070D;--purple:#5D16EC;--purple2:#7A3BFF;--lime:#B2FF4F;--lav:#A99BF0;--lilac:#E4DDFC;--soft:#F6F3FF;--slate:#6B6680;--coral:#E8455F;
+  --ft:'Anton','Bebas Neue',Impact,'Arial Narrow',sans-serif;--fb:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--fm:'JetBrains Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);color:#14121C;font:16px/1.55 var(--fb)}
+.top{background:#fff;border-bottom:1px solid var(--lilac)}
+.top .in{max-width:760px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font:30px/1 var(--ft);letter-spacing:.5px;color:var(--black)}.logo b{font-weight:400;color:var(--purple)}
+.logo i{font-style:normal;color:var(--black)}.logo i+i{color:var(--purple)}
+.slog{font:12px var(--fm);color:var(--purple)}
+.bar{height:6px;background:linear-gradient(90deg,var(--purple) 0 5%,var(--lime) 5% 14%,var(--purple) 14%,var(--lav))}
+main{max-width:760px;margin:0 auto;padding:22px 16px 80px}
+.card{background:#fff;border:1px solid var(--lilac);border-radius:16px;padding:22px;margin-bottom:14px}
+.card.head{border-top:8px solid var(--purple)}
+h1{font:34px/1.05 var(--ft);text-transform:uppercase;margin:0 0 8px;letter-spacing:.3px}h1 em{font-style:normal;color:var(--purple)}
+h2{font:22px var(--ft);text-transform:uppercase;margin:0 0 4px;letter-spacing:.3px}
+.muted{color:var(--slate);font-size:14px}
+.prog{display:flex;align-items:center;gap:10px;margin:6px 0 16px;font:12px var(--fm);color:var(--slate)}
+.prog .t{flex:1;height:8px;background:var(--lilac);border-radius:9px;overflow:hidden}.prog .t i{display:block;height:100%;background:var(--purple);transition:width .3s}
+.q{margin-bottom:12px}.q label.qt{display:block;font-weight:600;margin-bottom:8px}.req{color:var(--coral)}
+.hint{font-size:13px;color:var(--slate);margin-top:6px}
+input[type=text],input[type=tel],input[type=date],textarea{width:100%;border:0;border-bottom:2px solid var(--lilac);background:transparent;padding:10px 2px;font:inherit;outline:none;border-radius:0}
+input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;resize:vertical;border:2px solid var(--lilac);border-radius:10px;padding:10px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--lilac);border-radius:10px;cursor:pointer;font-size:15px}
+.opts label:has(input:checked){border-color:var(--purple);background:#F1ECFF}
+.opts input{accent-color:var(--purple);width:18px;height:18px;margin:0}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.scale label{display:grid;place-items:center;height:42px;border:1px solid var(--lilac);border-radius:9px;cursor:pointer;font:700 14px var(--fm)}
+.scale input{display:none}.scale label:has(input:checked){background:var(--purple);color:#fff;border-color:var(--purple)}
+.scale-l{display:flex;justify-content:space-between;font-size:12px;color:var(--slate);margin-top:4px}
+.q.err .qt{color:var(--coral)}.q.err input,.q.err textarea{border-color:var(--coral)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.btn{border:0;border-radius:12px;padding:14px 22px;font:700 15px var(--fb);cursor:pointer;background:#fff;color:var(--purple);border:2px solid var(--lilac)}
+.btn.pri{background:var(--purple);color:#fff;border-color:var(--purple)}.btn.lime{background:var(--lime);color:var(--black);border-color:var(--lime)}
+.btn:disabled{opacity:.5}
+.sec{font:12px var(--fm);color:var(--purple);text-transform:uppercase;letter-spacing:1px;margin:18px 0 10px;padding-top:12px;border-top:1px dashed var(--lilac)}
+.sec:first-child{border:0;margin-top:0;padding-top:0}
+.ok{text-align:center}.ok .big{font-size:56px}
+.lgpd{font-size:12px;color:var(--slate);text-align:center;margin-top:18px}
+.foot{text-align:center;font:12px var(--fm);color:var(--slate);margin-top:24px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:var(--soft);border:1px solid var(--lilac);border-radius:99px;padding:3px 10px;font-size:13px}
+.alert{background:#FFF7E0;border:1px solid #F5D27A;border-radius:10px;padding:12px;font-size:14px;margin-top:12px}
+@media(max-width:520px){h1{font-size:28px}.scale{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><div class="logo">PR<i>{</i><b>}</b> C<b>TYPE</b></div><div class="slog">O padrão certo para construir software.</div></div><div class="bar"></div></div>
+<main id="app"></main>
+<script src="formularios-def.js"></script>
+<script>
+(function () {
+  const P = new URLSearchParams(window.__PARAMS || location.search);
+  const ids = (P.get('f') || '').split(',').filter(Boolean);
+  const forms = ids.map(id => REF.formularios.find(f => f.id === id)).filter(Boolean);
+  const ENVIO = P.get('e') || '', ENDPOINT = (s => !s ? '' : /^https?:/.test(s) ? s : 'https://script.google.com/macros/s/' + s + '/exec')(P.get('s')), WHATS = (P.get('w') || '').replace(/\D/g, ''), CLI = P.get('c') || '', NEG = P.get('n') || '';
+  const KEY = 'proctype-form-' + (ENVIO || ids.join('-'));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const app = document.getElementById('app');
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+  let st; try { st = JSON.parse(LS.get(KEY)) || null; } catch (e) { st = null; }
+  st = st || { step: 0, ident: { nome: CLI, negocio: NEG, whatsapp: '' }, r: {}, enviado: false };
+  const save = () => LS.set(KEY, JSON.stringify(st));
+  const total = forms.length + 1;
+
+  if (!forms.length) { app.innerHTML = `<div class="card head"><h1>Link <em>incompleto</em></h1><p class="muted">Este link não indica nenhum formulário. Peça um novo link para a equipe PROCTYPE.</p></div>`; return; }
+
+  function campo(q, v, nm) {
+    if (q.type === 'area') return `<textarea name="${nm}">${esc(v || '')}</textarea>`;
+    if (q.type === 'date') return `<input type="date" name="${nm}" value="${esc(v || '')}">`;
+    if (q.type === 'radio') return `<div class="opts">${q.opts.map(o => `<label><input type="radio" name="${nm}" value="${esc(o)}" ${v === o ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>`;
+    if (q.type === 'check') return `<div class="opts">${q.opts.map(o => `<label><input type="checkbox" name="${nm}" value="${esc(o)}" ${(v || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>`;
+    if (q.type === 'scale') { let h = ''; for (let i = q.min ?? 0; i <= (q.max ?? 10); i++) h += `<label><input type="radio" name="${nm}" value="${i}" ${String(v) === String(i) ? 'checked' : ''}>${i}</label>`; return `<div class="scale">${h}</div><div class="scale-l"><span>Nada provável</span><span>Com certeza</span></div>`; }
+    return `<input type="text" name="${nm}" value="${esc(v || '')}">`;
+  }
+  function ler(box) {
+    const o = {};
+    box.querySelectorAll('[name]').forEach(i => {
+      if (i.type === 'checkbox') { o[i.name] = o[i.name] || []; if (i.checked) o[i.name].push(i.value); }
+      else if (i.type === 'radio') { if (i.checked) o[i.name] = i.value; else if (!(i.name in o)) o[i.name] = ''; }
+      else o[i.name] = i.value.trim();
+    });
+    return o;
+  }
+  const prog = () => `<div class="prog"><span>Etapa ${st.step + 1} de ${total}</span><div class="t"><i style="width:${(st.step + 1) / total * 100}%"></i></div></div>`;
+
+  function render() {
+    if (st.enviado) return fim();
+    window.scrollTo(0, 0);
+    if (st.step === 0) {
+      app.innerHTML = `<div class="card head"><h1>${CLI ? 'Olá, <em>' + esc(CLI) + '</em>!' : NEG ? 'Olá, <em>' + esc(NEG) + '</em>!' : 'Vamos <em>começar</em>?'}</h1>
+        <p class="muted">Preparamos ${forms.length > 1 ? 'alguns formulários rápidos' : 'um formulário rápido'} para entender o seu negócio. Suas respostas ficam salvas neste aparelho enquanto você preenche, então pode parar e voltar depois pelo mesmo link.</p>
+        <div class="chips">${forms.map(f => `<span>${f.icon} ${esc(f.nome)}</span>`).join('')}</div></div>
+        <div class="card">${prog()}<h2>Seus dados</h2><p class="muted">Para sabermos quem está respondendo.</p>
+        <div id="b"><div class="q"><label class="qt">Seu nome <span class="req">*</span></label><input type="text" name="nome" value="${esc(st.ident.nome)}" autocomplete="name"></div>
+        <div class="q"><label class="qt">Nome do negócio</label><input type="text" name="negocio" value="${esc(st.ident.negocio)}" autocomplete="organization"></div>
+        <div class="q"><label class="qt">WhatsApp <span class="req">*</span></label><input type="tel" name="whatsapp" value="${esc(st.ident.whatsapp)}" autocomplete="tel" placeholder="(00) 00000-0000"></div></div>
+        <div class="nav"><span></span><button class="btn pri" id="nx">Começar →</button></div></div>
+        <p class="lgpd">🔒 Usaremos seus dados apenas para criar o seu projeto (LGPD). Não envie senhas por aqui.</p>`;
+      const b = app.querySelector('#b');
+      b.addEventListener('input', () => { st.ident = ler(b); save(); });
+      app.querySelector('#nx').onclick = () => {
+        st.ident = ler(b); let ok = true;
+        ['nome', 'whatsapp'].forEach(k => { const q = b.querySelector(`[name=${k}]`).closest('.q'); const bad = !st.ident[k]; q.classList.toggle('err', bad); if (bad) ok = false; });
+        if (!ok) return; st.step = 1; save(); render();
+      };
+      return;
+    }
+    const f = forms[st.step - 1], r = st.r[f.id] = st.r[f.id] || {};
+    app.innerHTML = `<div class="card head">${prog()}<h1>${f.icon} ${esc(f.nome)}</h1><p class="muted">${esc(f.desc)}</p></div>
+      <div class="card" id="b">${f.secoes.map(s => `<div class="sec">${esc(s.t)}</div>${s.qs.map(q => `<div class="q" data-c="${q.c}"><label class="qt">${esc(q.t)}${q.req ? ' <span class="req">*</span>' : ''}</label>${campo(q, r[q.c], q.c)}${q.hint ? `<div class="hint">💡 ${esc(q.hint)}</div>` : ''}${/📎/.test(q.t) ? '<div class="hint">Cole o link de uma pasta do Google Drive (PNG/JPG, de boa qualidade). Se não tiver, escreva "não tenho".</div>' : ''}</div>`).join('')}`).join('')}
+      <div class="nav" style="margin-top:18px"><button class="btn" id="bk">← Voltar</button><button class="btn ${st.step === total - 1 ? 'lime' : 'pri'}" id="nx">${st.step === total - 1 ? 'Enviar respostas ✓' : 'Próximo →'}</button></div></div>`;
+    const b = app.querySelector('#b');
+    b.addEventListener('change', () => { st.r[f.id] = ler(b); save(); });
+    b.addEventListener('input', () => { st.r[f.id] = ler(b); save(); });
+    app.querySelector('#bk').onclick = () => { st.r[f.id] = ler(b); st.step--; save(); render(); };
+    app.querySelector('#nx').onclick = () => {
+      st.r[f.id] = ler(b); save();
+      const falta = f.secoes.flatMap(s => s.qs).filter(q => q.req && (!st.r[f.id][q.c] || (Array.isArray(st.r[f.id][q.c]) && !st.r[f.id][q.c].length)));
+      b.querySelectorAll('.q').forEach(q => q.classList.toggle('err', falta.some(x => x.c === q.dataset.c)));
+      if (falta.length) { b.querySelector('.q.err').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (st.step < total - 1) { st.step++; save(); render(); } else enviar();
+    };
+  }
+
+  async function enviar() {
+    const btn = app.querySelector('#nx'); btn.disabled = true; btn.textContent = 'Enviando…';
+    const payload = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), envio: ENVIO, enviadoEm: new Date().toISOString(), ident: st.ident, forms: {} };
+    forms.forEach(f => payload.forms[f.id] = st.r[f.id] || {});
+    st.payload = payload;
+    if (window.google && google.script && google.script.run) {
+      // página servida pelo próprio Apps Script: grava direto na planilha
+      await new Promise(ok => google.script.run.withSuccessHandler(() => { st.online = true; ok(); }).withFailureHandler(() => { st.online = false; ok(); }).receber(JSON.stringify(payload)));
+    } else if (ENDPOINT) {
+      try { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); st.online = true; }
+      catch (e) { st.online = false; }
+    }
+    st.enviado = true; save(); fim();
+  }
+  function fim() {
+    const quem = `${st.ident.nome}${st.ident.negocio ? ' · ' + st.ident.negocio : ''}`;
+    const fmt = v => (Array.isArray(v) ? v.join('; ') : String(v || '')).replace(/\s*\n+\s*/g, ' / ').trim();
+    const wtxt = st.online
+      ? `Olá! Acabei de responder o formulário da PROCTYPE (${forms.map(f => f.nome).join(', ')}) 😊\n— ${quem}`
+      : `Olá! Respondi o formulário da PROCTYPE 😊\n\n👤 Nome: ${st.ident.nome}\n🏪 Negócio: ${st.ident.negocio || '-'}\n📱 WhatsApp: ${st.ident.whatsapp}\n` +
+        forms.map(f => { const r = st.r[f.id] || {};
+          const linhas = f.secoes.flatMap(s => s.qs).filter(q => fmt(r[q.c])).map(q => `▫️ ${q.t}\n[${q.c}] ${fmt(r[q.c])}`);
+          return `\n📋 *${f.nome}* [${f.id}]\n` + (linhas.join('\n') || '(sem respostas)'); }).join('\n') +
+        `\n\nRef: ${ENVIO || '-'} · ${st.payload ? st.payload.id : '-'}`;
+    const wa = WHATS ? `https://wa.me/${WHATS}?text=${encodeURIComponent(wtxt)}` : '';
+    app.innerHTML = `<div class="card head ok"><div class="big">💜</div><h1>${st.online ? 'Recebemos as <em>suas respostas!</em>' : 'Quase <em>lá!</em>'}</h1>
+      ${st.online ? `<p class="muted">Obrigado, ${esc(st.ident.nome.split(' ')[0])}! A equipe PROCTYPE já recebeu tudo e vai te chamar no WhatsApp em breve.</p>${wa ? `<p class="muted">Se quiser, avise a gente por lá também:</p><a class="btn" href="${wa}" target="_blank">Avisar no WhatsApp</a>` : ''}`
+        : `<p class="muted">Falta só um toque: envie as respostas para a nossa equipe pelo WhatsApp. A mensagem já vai pronta.</p>${wa ? `<a class="btn lime" href="${wa}" target="_blank" style="display:inline-block;text-decoration:none">📲 Enviar pelo WhatsApp</a>` : ''}
+          <div class="alert">Se o WhatsApp não abrir, toque em <b>Copiar respostas</b> e cole na conversa com a PROCTYPE.</div><p><button class="btn" id="cp">Copiar respostas</button></p>`}
+      <p style="margin-top:22px"><button class="btn" id="ed">Editar respostas</button></p></div>
+      <p class="foot">PROCTYPE · Sites · Lojas · Agendamento · Vídeos 3D</p>`;
+    const cp = app.querySelector('#cp'); if (cp) cp.onclick = () => { navigator.clipboard.writeText(wtxt).then(() => cp.textContent = 'Copiado ✓'); };
+    app.querySelector('#ed').onclick = () => { st.enviado = false; st.step = 1; save(); render(); };
+  }
+  render();
+})();
+</script>
+</body>
+</html>

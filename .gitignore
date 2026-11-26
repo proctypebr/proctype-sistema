@@ -1,0 +1,6 @@
+desktop.ini
+Thumbs.db
+.DS_Store
+*.tmp
+# backups do sistema (têm dados de clientes)
+*backup*.json
