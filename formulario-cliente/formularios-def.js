@@ -23,21 +23,21 @@ REF.formularios = [
       q('P04', 'WhatsApp para contato', 'text', { req: 1 }), q('P05', 'Instagram (se tiver)'),
       q('P06', 'O que você mais quer que o site faça?', 'check', { req: 1, opts: ['Aparecer no Google', 'Receber mensagens no WhatsApp', 'Mostrar produtos/cardápio', 'Receber agendamentos', 'Passar mais profissionalismo', 'Vender online'] }),
       q('P07', 'Quais cores combinam com o seu negócio?'), q('P08', 'Que estilo você prefere?', 'radio', { opts: ['Moderno e escuro', 'Claro e clean', 'Colorido e alegre', 'Elegante/luxo', 'Rústico/artesanal', 'Deixo com vocês'] }),
-      q('P09', '3 produtos/serviços principais (com preço, se quiser mostrar)', 'area'), q('IMG01', '📎 Logo (link do Drive ou "não tenho")'), q('IMG02', '📎 Até 3 fotos (link do Drive)'), q('P10', 'Algum site que você acha bonito?')] }] },
+      q('P09', '3 produtos/serviços principais (com preço, se quiser mostrar)', 'area'), q('IMG01', 'Seu logo (se não tiver, tudo bem)', 'arquivo'), q('IMG02', 'Até 3 fotos do negócio ou dos produtos', 'arquivo'), q('P10', 'Algum site que você acha bonito?')] }] },
   { id: 'site', nome: 'Briefing de Site', icon: '🌐', uso: 'Depois de fechar · 10 min',
     desc: 'One-page, institucional ou landing page. Quanto mais detalhes, mais o site vai ter a cara do cliente.',
     secoes: [
       { t: 'Dados da empresa', qs: [q('S01', 'Nome da empresa (como deve aparecer no site)', 'text', { req: 1 }), q('S02', 'Responsável e cargo'), q('S03', 'WhatsApp para o botão do site'), q('S04', 'E-mail para receber os contatos do formulário'), q('S05', 'Endereço completo e bairros/cidades que atende', 'area'), q('S06', 'Horário de funcionamento'), q('S07', 'Instagram / Facebook / TikTok / outros links'), q('S08', 'Já possui domínio? Qual e onde foi registrado?'), q('S09', 'CNPJ ou CPF para registro do domínio (o domínio será seu)')] },
       { t: 'O negócio', qs: [q('S10', 'Descreva sua empresa em 3 a 5 frases', 'area'), q('S11', 'Produtos/serviços para mostrar (com descrição e preço)', 'area'), q('S12', 'Principal diferencial: por que o cliente escolhe você?', 'area'), q('S13', 'Quem é o cliente ideal?'), q('S14', 'As 5 dúvidas mais perguntadas (vira o FAQ)', 'area'), q('S15', 'Depoimentos/avaliações que podemos usar', 'area'), q('S16', 'Números que impressionam (anos, clientes, avaliações)')] },
       { t: 'Objetivo do site', qs: [q('S17', 'Principal ação do visitante', 'check', { opts: ['Chamar no WhatsApp', 'Agendar', 'Pedir orçamento', 'Comprar', 'Ligar', 'Ir até a loja'] }), q('S18', 'Promoção ou serviço para destacar'), q('S19', 'Seções desejadas', 'check', { opts: ['Sobre', 'Serviços', 'Galeria', 'Depoimentos', 'Equipe', 'FAQ', 'Mapa', 'Blog'] })] },
-      { t: 'Visual', qs: [q('S20', '📎 Logotipo (PNG/SVG — link)'), q('S21', 'Cores da marca (ou que gosta/não gosta)'), q('S22', '3 sites que acha bonitos e o que gosta neles', 'area'), q('S23', 'Sites de concorrentes'), q('S24', 'Estilo desejado', 'radio', { opts: ['Moderno/tecnológico', 'Elegante/luxo', 'Divertido/colorido', 'Minimalista', 'Rústico/aconchegante', 'Outro'] }), q('S25', 'Tem fotos profissionais? Ou prefere banco/IA?')] },
+      { t: 'Visual', qs: [q('S20', 'Logotipo (PNG ou SVG, de boa qualidade)', 'arquivo'), q('S21', 'Cores da marca (ou que gosta/não gosta)'), q('S22', '3 sites que acha bonitos e o que gosta neles', 'area'), q('S23', 'Sites de concorrentes'), q('S24', 'Estilo desejado', 'radio', { opts: ['Moderno/tecnológico', 'Elegante/luxo', 'Divertido/colorido', 'Minimalista', 'Rústico/aconchegante', 'Outro'] }), q('S25', 'Tem fotos profissionais? Ou prefere banco/IA?')] },
       { t: 'Extras', qs: [q('S26', 'Precisa de', 'check', { opts: ['Vídeo no topo (IA 3D)', 'Google Meu Negócio', 'E-mail profissional', 'Manutenção mensal'] }), q('S27', 'Data ideal para o site estar no ar', 'date'), q('S28', 'Algo mais que devemos saber?', 'area'), q('S29', 'Autoriza usar o site no portfólio da PROCTYPE?', 'radio', { opts: ['Sim', 'Não'] })] }
     ] },
   { id: 'loja', nome: 'Briefing de Loja / Cardápio', icon: '🛍️', uso: 'Depois de fechar · 15 min',
     desc: 'Vitrine, catálogo com WhatsApp, cardápio digital ou loja completa.',
     secoes: [
       { t: 'Tipo de loja', qs: [q('L01', 'Como quer vender?', 'radio', { opts: ['Vitrine (só divulgação)', 'Catálogo com carrinho → WhatsApp', 'Cardápio digital QR Code', 'Loja completa (checkout + frete)'] }), q('L02', 'Já vende online hoje? Onde?'), q('L03', 'Quantos pedidos por semana, em média?')] },
-      { t: 'Produtos', qs: [q('L04', 'Quantos produtos/itens no total? Quantas categorias?'), q('L05', 'Os produtos têm variações? (tamanho, cor, sabor, adicionais)'), q('L06', '📎 Planilha de produtos (nome · categoria · descrição · preço · variações · foto)'), q('L07', 'Os preços mudam com frequência? Quem vai atualizar?'), q('L08', 'Tem controle de estoque hoje? Como?')] },
+      { t: 'Produtos', qs: [q('L04', 'Quantos produtos/itens no total? Quantas categorias?'), q('L05', 'Os produtos têm variações? (tamanho, cor, sabor, adicionais)'), q('L06', 'Planilha de produtos (nome · categoria · descrição · preço · variações · foto)', 'arquivo'), q('L07', 'Os preços mudam com frequência? Quem vai atualizar?'), q('L08', 'Tem controle de estoque hoje? Como?')] },
       { t: 'Pedidos, pagamento e entrega', qs: [q('L09', 'Formas de pagamento aceitas', 'check', { opts: ['Pix', 'Cartão', 'Dinheiro', 'Boleto'] }), q('L10', 'Entrega', 'check', { opts: ['Retirada', 'Entrega própria', 'Correios/transportadora', 'Motoboy app'] }), q('L11', 'Pedido mínimo? Horário para pedidos?'), q('L12', '(Loja completa) Conta em Mercado Pago/PagBank? CNPJ ou CPF?'), q('L13', '(Loja completa) Política de troca e devolução', 'area'), q('L14', '(Cardápio) Quantas mesas? Precisa imprimir os QR Codes?')] },
       { t: 'Operação', qs: [q('L15', 'Quem vai receber os pedidos (WhatsApp de quem)?'), q('L16', 'Precisa de painel para alterar produtos/preços?', 'radio', { opts: ['Sim', 'Não'] }), q('L17', 'Precisa de fotos melhores dos produtos (IA)?', 'radio', { opts: ['Sim', 'Não'] }), q('L18', 'Quer vídeos 3D de produtos?', 'radio', { opts: ['Sim', 'Não'] })] }
     ] },
@@ -48,13 +48,13 @@ REF.formularios = [
       q('A04', 'Antecedência: até quantos dias e mínimo quantas horas antes?'), q('A05', 'Cliente pode cancelar/remarcar sozinho? Até quando?'),
       q('A06', 'Precisa de pagamento antecipado/sinal?', 'radio', { opts: ['Sim', 'Não'] }), q('A07', 'Como quer ser avisado de novos agendamentos?', 'check', { opts: ['WhatsApp', 'E-mail', 'Painel'] }),
       q('A08', 'Lembrete automático para o cliente final', 'check', { opts: ['E-mail', 'WhatsApp (custo de API)'] }), q('A09', 'Dados que o cliente final informa', 'check', { opts: ['Nome', 'Telefone', 'E-mail', 'Observação'] }),
-      q('A10', 'Usa algum sistema hoje? Precisa importar clientes?'), q('A11', 'Quantos agendamentos por semana?'), q('A12', 'Onde o link vai aparecer?', 'check', { opts: ['Bio do Instagram', 'Site', 'Google'] }), q('IMG01', '📎 Fotos dos profissionais e do espaço (link)')] }] },
+      q('A10', 'Usa algum sistema hoje? Precisa importar clientes?'), q('A11', 'Quantos agendamentos por semana?'), q('A12', 'Onde o link vai aparecer?', 'check', { opts: ['Bio do Instagram', 'Site', 'Google'] }), q('IMG01', 'Fotos dos profissionais e do espaço', 'arquivo')] }] },
   { id: 'sistema', nome: 'Briefing de Sistema sob medida', icon: '⚙️', uso: 'Diagnóstico · 20 min',
     desc: 'Controle de pedidos, estoque, orçamentos, área do aluno, painel admin…',
     secoes: [{ t: 'Diagnóstico do sistema', qs: [
       q('X01', 'Qual processo vamos melhorar? Como é feito hoje, passo a passo', 'area', { req: 1 }), q('X02', 'Quem vai usar? Quantas pessoas? Tipos de usuário', 'area'),
       q('X03', 'Quais informações o sistema precisa guardar?', 'area'), q('X04', 'O que o sistema precisa gerar? (relatórios, PDFs, notificações)', 'area'),
-      q('X05', '📎 Planilha atual de exemplo (sem dados sensíveis)'), q('X06', 'Precisa funcionar no celular? Offline?'), q('X07', 'Integrações (WhatsApp, pagamento, nota fiscal, outro sistema)'),
+      q('X05', 'Planilha atual de exemplo (sem dados sensíveis)', 'arquivo'), q('X06', 'Precisa funcionar no celular? Offline?'), q('X07', 'Integrações (WhatsApp, pagamento, nota fiscal, outro sistema)'),
       q('X08', 'As 3 funções indispensáveis do MVP', 'area', { req: 1 }), q('X09', 'O que seria "bom ter" depois?', 'area'), q('X10', 'Prazo e orçamento previsto'),
       q('X11', 'Dados pessoais/sensíveis envolvidos? (saúde, financeiro → LGPD)')] }] },
   { id: 'video', nome: 'Briefing de Vídeo 3D', icon: '🎬', uso: 'Antes de produzir · 5 min',
@@ -62,7 +62,7 @@ REF.formularios = [
     secoes: [{ t: 'Vídeo', qs: [
       q('V01', 'Objetivo do vídeo', 'check', { opts: ['Divulgar produto', 'Promoção', 'Apresentar a empresa', 'Anúncio pago', 'Data comemorativa', 'Abertura (logo)', 'Outro'] }),
       q('V02', 'Onde vai ser usado', 'check', { opts: ['Reels/TikTok', 'Stories', 'Feed', 'Topo do site', 'Anúncio', 'TV/telão da loja'] }),
-      q('V03', 'Duração', 'radio', { opts: ['Até 15 s', 'Até 30 s', '60 s'] }), q('V04', 'Produto/serviço em destaque (📎 fotos de vários ângulos)', 'area'),
+      q('V03', 'Duração', 'radio', { opts: ['Até 15 s', 'Até 30 s', '60 s'] }), q('V04', 'Produto/serviço em destaque', 'area'), q('V15', 'Fotos do produto (vários ângulos, fundo limpo)', 'arquivo'),
       q('V05', 'Mensagem principal em uma frase'), q('V06', 'Texto na tela (preço, endereço, @, telefone)'),
       q('V07', 'CTA final', 'radio', { opts: ['Peça pelo WhatsApp', 'Agende agora', 'Link na bio', 'Outro'] }),
       q('V08', 'Estilo', 'radio', { opts: ['3D cinematográfico', 'Divertido/cartoon', 'Luxo/elegante', 'Futurista', 'Minimalista'] }), q('V09', 'Referências (links de vídeos que gosta)'),
@@ -79,7 +79,7 @@ REF.formularios = [
     secoes: [{ t: 'Pedido', qs: [
       q('M01', 'Nome do negócio', 'text', { req: 1 }), q('M02', 'Tipo de pedido', 'radio', { opts: ['Trocar texto', 'Trocar/adicionar foto', 'Mudar preço', 'Adicionar produto/serviço', 'Promoção/banner', 'Algo quebrou', 'Nova seção/página', 'Outro'] }),
       q('M03', 'Em qual página/seção? (link ou print)'), q('M04', 'O que está hoje → como deve ficar', 'area', { req: 1 }), q('M05', 'Urgência', 'radio', { opts: ['Normal', 'Urgente (algo errado no ar)'] }),
-      q('M06', 'Data para entrar no ar (ou sair)', 'date'), q('IMG01', '📎 Imagens novas (link)'), q('M07', 'Observações', 'area')] }] },
+      q('M06', 'Data para entrar no ar (ou sair)', 'date'), q('IMG01', 'Imagens novas ou print do que mudar', 'arquivo'), q('M07', 'Observações', 'area')] }] },
   { id: 'pesquisa_satisfacao', nome: 'Pesquisa de satisfação', icon: '⭐', uso: 'Pós-entrega · 2 min',
     desc: 'Queremos saber como foi trabalhar com a gente. Leva 2 minutos e ajuda muito!',
     secoes: [{ t: 'Sua experiência', qs: [
@@ -99,6 +99,47 @@ REF.formularios = [
       q('R05', 'O que mais te toma tempo no atendimento?', 'radio', { opts: ['Responder preço/horário no WhatsApp', 'Agendar horários', 'Anotar pedidos', 'Divulgar nas redes', 'Nada disso'] }),
       q('R06', 'Qual dessas soluções mais ajudaria?', 'check', { opts: ['Site profissional', 'Agendamento online', 'Cardápio / catálogo online', 'Vídeos para redes sociais', 'Aparecer no Google'] }),
       q('R07', 'De 0 a 10, quanto a presença digital é prioridade este ano?', 'scale', { min: 0, max: 10 }),
-      q('R08', 'Quer receber uma prévia grátis do seu site?', 'radio', { opts: ['Sim!', 'Talvez depois', 'Não'] })] }] }
+      q('R08', 'Quer receber uma prévia grátis do seu site?', 'radio', { opts: ['Sim!', 'Talvez depois', 'Não'] })] }] },
+
+  /* ---- Vídeos: um bloco por vídeo (o cliente adiciona quantos precisar) ---- */
+  { id: 'video_criacao', nome: 'Pedido de vídeo (ideia e roteiro)', icon: '🎬', uso: 'Antes de produzir · 1 bloco por vídeo',
+    desc: 'Conte a ideia de cada vídeo. Se for mais de um, use "Adicionar outro vídeo": cada um fica separado e organizado. Não tem roteiro? Tudo bem, a gente cria.',
+    secoes: [
+      { t: 'Sobre o pedido', qs: [
+        q('VC01', 'Para quando precisa dos vídeos?', 'date'),
+        q('VC02', 'Onde vão ser postados?', 'check', { opts: ['Reels / TikTok', 'Stories', 'Feed', 'Anúncio pago', 'Site', 'TV / telão da loja', 'WhatsApp'] }),
+        q('VC03', 'Seu logo e identidade (se ainda não mandou)', 'arquivo')] },
+      { t: 'Os vídeos', qs: [
+        q('VID', 'Vídeos', 'grupo', { item: 'Vídeo', titulo: 'C01', min: 1, max: 12, qs: [
+          q('C01', 'Nome curto do vídeo', 'text', { req: 1, hint: 'Ex.: "Bolo de Natal", "Promoção de terça"' }),
+          q('C02', 'Objetivo', 'radio', { opts: ['Divulgar produto', 'Promoção', 'Apresentar a empresa', 'Anúncio pago', 'Data comemorativa', 'Abertura (logo)', 'Outro'] }),
+          q('C03', 'Duração', 'radio', { opts: ['Até 15 s', 'Até 30 s', '60 s'] }),
+          q('C04', 'Formato', 'check', { opts: ['Vertical 9:16 (Reels/Stories)', 'Quadrado 1:1 (Feed)', 'Horizontal 16:9 (site/YouTube)'] }),
+          q('C05', 'A ideia: o que deve acontecer no vídeo?', 'area', { req: 1, hint: 'Ex.: o bolo gira em 3D, aparece o preço e termina com o logo' }),
+          q('C06', 'Roteiro ou falas (se já tiver)', 'area', { hint: 'Se não tiver, deixe em branco que a gente escreve e manda para você aprovar' }),
+          q('C07', 'Mensagem principal em uma frase'),
+          q('C08', 'Texto que aparece na tela (preço, @, endereço, telefone)'),
+          q('C09', 'Chamada final', 'radio', { opts: ['Peça pelo WhatsApp', 'Agende agora', 'Link na bio', 'Visite a loja', 'Outro'] }),
+          q('C10', 'Estilo', 'radio', { opts: ['3D cinematográfico', 'Divertido / cartoon', 'Luxo / elegante', 'Futurista', 'Minimalista', 'Vocês escolhem'] }),
+          q('C11', 'Locução', 'radio', { opts: ['Voz feminina', 'Voz masculina', 'Sem locução, só música'] }),
+          q('C12', 'Referências (links de vídeos que você gosta)'),
+          q('C13', 'Fotos do produto ou referências', 'arquivo'),
+          q('C14', 'Evitar / observações', 'area')] })] }
+    ] },
+  { id: 'video_ajuste', nome: 'Pedido de ajuste em vídeo', icon: '✂️', uso: 'Revisão · 1 bloco por vídeo',
+    desc: 'Um bloco para cada vídeo que precisa de ajuste. Seja específico: o momento do vídeo e como deve ficar. Lembrete: 1 rodada de ajustes por vídeo está inclusa; mudar a ideia inteira conta como vídeo novo.',
+    secoes: [
+      { t: 'Sobre o pedido', qs: [q('VA01', 'Pacote ou projeto', 'text', { hint: 'Ex.: Pack 8 de Natal' })] },
+      { t: 'Vídeos a ajustar', qs: [
+        q('AJ', 'Ajustes', 'grupo', { item: 'Vídeo', titulo: 'D01', min: 1, max: 12, qs: [
+          q('D01', 'Qual vídeo? (nome ou número)', 'text', { req: 1, hint: 'Ex.: "Vídeo 3 - Panetone"' }),
+          q('D02', 'Link do vídeo (se tiver)'),
+          q('D03', 'O que precisa ajustar?', 'check', { req: 1, opts: ['Texto na tela', 'Cores', 'Música', 'Locução / voz', 'Cortes / ritmo', 'Imagem do produto', 'Logo', 'Duração', 'Formato', 'Outro'] }),
+          q('D04', 'Em que momento do vídeo?', 'text', { hint: 'Ex.: de 0:05 a 0:08, ou "no final"' }),
+          q('D05', 'Como está → como deve ficar', 'area', { req: 1, hint: 'Ex.: o preço aparece R$ 49,90 → trocar para R$ 45,90' }),
+          q('D06', 'Prints ou imagens novas', 'arquivo'),
+          q('D07', 'Prioridade', 'radio', { opts: ['Normal', 'Urgente'] })] })] },
+      { t: 'Para fechar', qs: [q('VA02', 'Observações gerais', 'area')] }
+    ] }
 ];
 })();

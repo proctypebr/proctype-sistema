@@ -32,6 +32,7 @@
       <div class="sep">// DINHEIRO</div>
       <a href="#/financeiro" data-r="financeiro"><span class="ic">$</span>Financeiro</a>
       <div class="sep">// SISTEMA</div>
+      <a href="#/equipe" data-r="equipe" hidden><span class="ic">☷</span>Equipe</a>
       <a href="#/config" data-r="config"><span class="ic">⚑</span>Configurações</a>
     </nav>
     <div class="sidebar-foot" id="sb-foot">dados salvos neste navegador</div>
@@ -41,10 +42,14 @@
 <div id="modal-root"></div>
 <div id="print-area"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
 <script src="formulario-cliente/formularios-def.js"></script>
 <script src="js/data.js"></script>
 <script src="assets/timbrado.js"></script>
 <script src="js/core.js"></script>
+<script src="js/cargos.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/painel.js"></script>
 <script src="js/clientes.js"></script>
 <script src="js/calculadora.js"></script>
@@ -59,6 +64,7 @@
 <script src="js/catalogo.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/config.js"></script>
+<script src="js/equipe.js"></script>
 <script>App.start();</script>
 </body>
 </html>

@@ -78,7 +78,7 @@ App.routes.config = function (el) {
     const file = e.target.files[0]; if (!file) return;
     const rd = new FileReader(); rd.onload = () => {
       try { const d = JSON.parse(rd.result); if (!d.config || !Array.isArray(d.clientes)) throw 0;
-        A.confirmBox(`Substituir os dados atuais pelo backup (${d.clientes.length} clientes, ${(d.lancamentos || []).length} lançamentos)?`, () => { localStorage.setItem(A.KEY, JSON.stringify(d)); A.load(); A.toast('Backup importado'); A.go('painel'); }, 'Importar');
+        A.confirmBox(`Substituir os dados atuais pelo backup (${d.clientes.length} clientes, ${(d.lancamentos || []).length} lançamentos)?`, () => { localStorage.setItem(A.KEY, JSON.stringify(d)); A.load(); A.save(); A.toast('Backup importado'); A.go('painel'); }, 'Importar');
       } catch (err) { A.toast('Arquivo inválido'); }
     }; rd.readAsText(file);
   };
@@ -87,6 +87,13 @@ App.routes.config = function (el) {
   // aviso de backup na barra lateral
 };
 (function () {
-  const foot = () => { const u = localStorage.getItem('proctype-ultimo-backup'); const d = u ? App.daysUntil(u) : null; const el = document.getElementById('sb-foot'); if (el) el.innerHTML = 'dados salvos neste navegador<br>' + (u ? `backup: ${App.fdate(u)}${d < -7 ? ' ⚠️' : ''}` : '<a href="#/config">⚠️ faça um backup</a>'); };
+  const foot = () => {
+    const el = document.getElementById('sb-foot'); if (!el) return;
+    const nuvem = window.Sync && Sync.rodape();
+    if (nuvem) { el.innerHTML = nuvem; return; }
+    const u = localStorage.getItem('proctype-ultimo-backup'); const d = u ? App.daysUntil(u) : null;
+    el.innerHTML = 'dados salvos neste navegador<br>' + (u ? `backup: ${App.fdate(u)}${d < -7 ? ' ⚠️' : ''}` : '<a href="#/config">⚠️ faça um backup</a>');
+  };
+  App.ui.foot = foot;
   window.addEventListener('hashchange', foot); document.addEventListener('DOMContentLoaded', foot); setTimeout(foot, 50);
 })();

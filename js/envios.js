@@ -59,9 +59,15 @@ App.lerMensagem = function (texto) {
   let atual = null;
   texto.split(/\r?\n/).forEach(l => {
     const h = /\[([a-z_]+)\]\s*$/.exec(l); if (h && App.formDef(h[1])) { atual = h[1]; p.forms[atual] = {}; return; }
-    const a = /^\s*\[([A-Z]+\d+)\]\s?(.*)$/.exec(l); if (!a || !atual) return;
-    const q = App.formDef(atual).secoes.flatMap(s => s.qs).find(x => x.c === a[1]); if (!q) return;
-    p.forms[atual][q.c] = q.type === 'check' ? a[2].split('; ').filter(Boolean) : a[2].trim();
+    if (!atual) return;
+    const valor = (q, s) => q.type === 'check' ? s.split('; ').filter(Boolean) : q.type === 'arquivo' ? s.split('; ').filter(Boolean).map(u => ({ nome: 'arquivo', url: u.trim() })) : s.trim();
+    const todas = App.formDef(atual).secoes.flatMap(s => s.qs);
+    const g = /^\s*\[([A-Z0-9]+)#(\d+)\.([A-Z0-9]+)\]\s?(.*)$/.exec(l);
+    if (g) { const gq = todas.find(x => x.c === g[1]); const sq = gq && gq.qs.find(x => x.c === g[3]); if (!sq) return;
+      const arr = p.forms[atual][g[1]] = p.forms[atual][g[1]] || []; const it = arr[+g[2] - 1] = arr[+g[2] - 1] || {}; it[sq.c] = valor(sq, g[4]); return; }
+    const a = /^\s*\[([A-Z0-9]+)\]\s?(.*)$/.exec(l); if (!a) return;
+    const q = todas.find(x => x.c === a[1]); if (!q) return;
+    p.forms[atual][q.c] = valor(q, a[2]);
   });
   if (!Object.keys(p.forms).length) throw new Error('Não encontrei respostas na mensagem. Cole a mensagem inteira que o cliente mandou.');
   if (!p.id) p.id = 'msg-' + Array.from(texto).reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7).toString(36);
@@ -143,6 +149,25 @@ function planilha_() {
 function configurar() {
   aba_();
   Logger.log('Planilha pronta: ' + planilha_().getUrl());
+  Logger.log('Pasta das fotos: ' + pastaRaiz_().getUrl());
+}
+// Fotos e arquivos que o cliente anexa: ficam no SEU Drive, numa pasta por cliente/pedido (não ficam públicos)
+function pastaRaiz_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PASTA');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }
+  const f = DriveApp.createFolder('PROCTYPE · Arquivos dos clientes');
+  props.setProperty('PASTA', f.getId());
+  return f;
+}
+function salvarArquivo(o) {
+  if (!o || !o.b64 || o.b64.length > 28000000) throw new Error('Arquivo grande demais (máx. ~20 MB)');
+  const raiz = pastaRaiz_();
+  const nomePasta = String(o.pasta || 'Sem nome').slice(0, 120);
+  const it = raiz.getFoldersByName(nomePasta);
+  const pasta = it.hasNext() ? it.next() : raiz.createFolder(nomePasta);
+  const arq = pasta.createFile(Utilities.newBlob(Utilities.base64Decode(o.b64), o.mime || 'application/octet-stream', String(o.nome || 'arquivo').slice(0, 120)));
+  return { id: arq.getId(), url: arq.getUrl(), nome: arq.getName() };
 }
 function aba_() {
   const ss = planilha_();

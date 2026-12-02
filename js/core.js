@@ -6,14 +6,20 @@ window.App = (function () {
     clientes: [], orcamentos: [], projetos: [], contas: [], lancamentos: [], recorrentes: [], assinaturas: [], eventos: [], formularios: [], documentos: [], envios: [], importados: []
   });
   let db;
-  function load() {
-    try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
+  /* load() lê a cópia deste navegador; load(dados) usa os dados vindos do banco on-line */
+  function load(data) {
+    if (data === undefined) { try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; } }
+    else db = data;
     if (!db) db = empty();
     const base = empty();
     for (const k in base) if (db[k] === undefined) db[k] = base[k];
     db.config = Object.assign({}, REF.config, db.config);
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+  /* salva neste navegador (cópia) e, com o banco on-line ligado, envia só o que mudou */
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { }
+    if (window.Sync && Sync.ativo) Sync.agendar();
+  }
 
   /* ---------- utilidades ---------- */
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -193,6 +199,7 @@ window.App = (function () {
   function render() {
     const h = location.hash.replace(/^#\/?/, '') || 'painel';
     const [r, qs] = h.split('?'); current = routes[r] ? r : 'painel';
+    if (window.Cargos) { Cargos.aplicarMenu(); if (!Cargos.podeTela(current)) current = 'painel'; }
     params = Object.fromEntries(new URLSearchParams(qs || ''));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.r === current));
     const view = document.getElementById('view');
@@ -203,9 +210,14 @@ window.App = (function () {
   function refresh() { const view = document.getElementById('view'); const y = window.scrollY; view.innerHTML = ''; routes[current](view, params); window.scrollTo(0, y); }
   function go(r) { if (location.hash === '#/' + r) refresh(); else location.hash = '#/' + r; }
   function start() {
-    load();
-    window.addEventListener('hashchange', render);
-    render();
+    const abrir = () => { window.addEventListener('hashchange', render); render(); if (App.ui.foot) App.ui.foot(); };
+    if (!(window.Sync && Sync.ativo)) { load(); abrir(); return; }
+    document.getElementById('view').innerHTML = '<div class="card" style="margin:40px auto;max-width:420px;text-align:center">Conectando ao banco de dados…</div>';
+    Sync.iniciar().then(r => {
+      if (r) { load(r.db); if (r.subir) save(); }
+      else { load(); toast('Sem conexão com o banco: usando a cópia deste navegador'); }
+      abrir();
+    }).catch(e => { console.error(e); load(); abrir(); toast('Erro ao conectar ao banco'); });
   }
 
   return {

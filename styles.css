@@ -256,3 +256,32 @@ input.yellow{border-color:rgba(178,255,79,.45)}
 mark.ph{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 @media print{mark.ph,mark{background:none!important;color:inherit!important;padding:0}}
+
+/* Formulários com vários itens (ex.: um bloco por vídeo) e anexos */
+.gbox{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.gitem-s{border:1px solid var(--graphite);border-left:4px solid var(--purple2);border-radius:10px;padding:10px 14px;background:rgba(93,22,236,.06)}
+.gn-s{font:18px var(--f-title);text-transform:uppercase;letter-spacing:.3px;color:var(--soft)}
+.fotos-mini{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.fotos-mini a{display:flex;flex-direction:column;width:84px;font-size:10px;color:var(--slate);text-decoration:none}
+.fotos-mini img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--graphite)}
+.tb-body .gresumo{display:flex;flex-wrap:wrap;gap:2mm;margin:0 0 3mm}
+.tb-body .gresumo span{background:#F4F1FE;border:1px solid #E4DDFC;border-radius:99px;padding:1mm 3mm;font-size:8.5pt;font-weight:600;color:#5D16EC}
+.tb-body .gcard{border:1px solid #E4DDFC;border-left:1.4mm solid #5D16EC;border-radius:2.5mm;padding:3.5mm 4.5mm 1.5mm;margin:0 0 4mm;background:#FCFBFF}
+.tb-body .gcard-h{display:flex;align-items:baseline;gap:3mm;margin-bottom:2.5mm;padding-bottom:2mm;border-bottom:1px dashed #E4DDFC}
+.tb-body .gcard-h .n{font:13pt var(--f-title);text-transform:uppercase;color:#5D16EC;letter-spacing:.3pt}
+.tb-body .gcard-h .t{font-weight:700;font-size:11pt;color:#08070D}
+.tb-body .fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm;margin-top:1.5mm}
+.tb-body .fotos a{display:flex;flex-direction:column;gap:1mm;text-decoration:none;color:#5B5670;font-size:7.5pt;word-break:break-all}
+.tb-body .fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:2mm;border:1px solid #E4DDFC;background:#F6F3FF}
+
+/* ---------- login (banco on-line) ---------- */
+.login-bg{position:fixed;inset:0;z-index:1000;background:var(--black);display:grid;place-items:center;padding:20px}
+.login-box{width:100%;max-width:360px;background:var(--ink);border:1px solid var(--graphite);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:12px}
+.login-box .brand{margin-bottom:6px}
+.login-box p{margin:0;color:var(--slate);font-size:13px}
+.login-box .btn{width:100%;justify-content:center}
+.login-msg{min-height:18px;font-size:12px;color:var(--coral)}
+.login-troca{font-size:12px;color:var(--lavender);text-align:center;text-decoration:none}
+.login-troca:hover{text-decoration:underline}
+.login-box [hidden]{display:none!important}
+#nav [hidden]{display:none!important}

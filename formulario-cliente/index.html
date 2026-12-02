@@ -52,6 +52,26 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
 .foot{text-align:center;font:12px var(--fm);color:var(--slate);margin-top:24px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:var(--soft);border:1px solid var(--lilac);border-radius:99px;padding:3px 10px;font-size:13px}
 .alert{background:#FFF7E0;border:1px solid #F5D27A;border-radius:10px;padding:12px;font-size:14px;margin-top:12px}
+/* blocos repetidos (um por vídeo) */
+.grp{margin-top:6px}
+.gnav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;position:sticky;top:0;background:#fff;z-index:2}
+.gnav a{flex:none;font:600 13px var(--fb);color:var(--purple);background:var(--soft);border:1px solid var(--lilac);border-radius:99px;padding:6px 12px;text-decoration:none;white-space:nowrap}
+.gitem{border:1px solid var(--lilac);border-left:5px solid var(--purple);border-radius:14px;padding:16px 16px 4px;margin-bottom:14px;background:linear-gradient(180deg,#FBFAFF,#fff 120px);scroll-margin-top:60px}
+.gh{display:flex;align-items:center;gap:10px;margin:-2px 0 14px;flex-wrap:wrap}
+.gn{font:20px var(--ft);text-transform:uppercase;letter-spacing:.3px;color:var(--purple)}
+.gt{font-weight:700;color:var(--black);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmg{border:0;background:none;color:var(--coral);font:600 13px var(--fb);cursor:pointer;padding:4px}
+.addg{width:100%;border-style:dashed!important;border-color:var(--purple)!important;background:#F6F3FF!important}
+.gcount{text-align:center}
+/* anexos */
+.files .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:10px}
+.files .th{position:relative;border:1px solid var(--lilac);border-radius:10px;overflow:hidden;background:var(--soft);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.files .th img{width:100%;height:100%;object-fit:cover}
+.files .th .ic{font-size:30px}
+.files .th .fn{position:absolute;left:0;right:0;bottom:0;background:rgba(8,7,13,.65);color:#fff;font-size:10px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.files .th .rm{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(8,7,13,.7);color:#fff;cursor:pointer;font-size:12px}
+.files .up{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;cursor:pointer}
+
 @media(max-width:520px){h1{font-size:28px}.scale{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
@@ -65,6 +85,7 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
   const ids = (P.get('f') || '').split(',').filter(Boolean);
   const forms = ids.map(id => REF.formularios.find(f => f.id === id)).filter(Boolean);
   const ENVIO = P.get('e') || '', ENDPOINT = (s => !s ? '' : /^https?:/.test(s) ? s : 'https://script.google.com/macros/s/' + s + '/exec')(P.get('s')), WHATS = (P.get('w') || '').replace(/\D/g, ''), CLI = P.get('c') || '', NEG = P.get('n') || '';
+  const GOOGLE = !!(window.google && google.script && google.script.run);
   const KEY = 'proctype-form-' + (ENVIO || ids.join('-'));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const app = document.getElementById('app');
@@ -73,31 +94,102 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
   st = st || { step: 0, ident: { nome: CLI, negocio: NEG, whatsapp: '' }, r: {}, enviado: false };
   const save = () => LS.set(KEY, JSON.stringify(st));
   const total = forms.length + 1;
+  const vazio = v => v == null || v === '' || (Array.isArray(v) && !v.length);
 
   if (!forms.length) { app.innerHTML = `<div class="card head"><h1>Link <em>incompleto</em></h1><p class="muted">Este link não indica nenhum formulário. Peça um novo link para a equipe PROCTYPE.</p></div>`; return; }
 
+  /* ---------- campos ---------- */
   function campo(q, v, nm) {
     if (q.type === 'area') return `<textarea name="${nm}">${esc(v || '')}</textarea>`;
     if (q.type === 'date') return `<input type="date" name="${nm}" value="${esc(v || '')}">`;
     if (q.type === 'radio') return `<div class="opts">${q.opts.map(o => `<label><input type="radio" name="${nm}" value="${esc(o)}" ${v === o ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>`;
     if (q.type === 'check') return `<div class="opts">${q.opts.map(o => `<label><input type="checkbox" name="${nm}" value="${esc(o)}" ${(v || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>`;
     if (q.type === 'scale') { let h = ''; for (let i = q.min ?? 0; i <= (q.max ?? 10); i++) h += `<label><input type="radio" name="${nm}" value="${i}" ${String(v) === String(i) ? 'checked' : ''}>${i}</label>`; return `<div class="scale">${h}</div><div class="scale-l"><span>Nada provável</span><span>Com certeza</span></div>`; }
+    if (q.type === 'arquivo') return arquivo(v, nm);
     return `<input type="text" name="${nm}" value="${esc(v || '')}">`;
   }
+  /* anexos: no link do Google as fotos sobem para o Drive da PROCTYPE; fora dele, o cliente cola um link */
+  function arquivo(v, nm) {
+    if (!GOOGLE) return `<textarea name="${nm}" placeholder="Cole aqui o link das fotos (Google Drive, Dropbox…)">${esc(Array.isArray(v) ? v.map(x => x.url || x).join('\n') : (v || ''))}</textarea><div class="hint">📎 Ou mande as fotos direto na conversa do WhatsApp depois de enviar.</div>`;
+    const lista = Array.isArray(v) ? v : [];
+    return `<div class="files" data-nm="${nm}"><input type="hidden" name="${nm}" data-json="1" value="${esc(JSON.stringify(lista))}">
+      <div class="thumbs">${lista.map((x, i) => `<div class="th">${x.thumb ? `<img src="${esc(x.thumb)}" alt="">` : `<span class="ic">📄</span>`}<span class="fn">${esc(x.nome)}</span><button type="button" class="rm" data-rm="${i}" title="Remover">✕</button></div>`).join('')}</div>
+      <label class="btn up">📷 ${lista.length ? 'Adicionar mais' : 'Anexar fotos'}<input type="file" accept="image/*,.pdf,.xlsx,.xls,.csv,.doc,.docx" multiple hidden></label>
+      <div class="hint st"></div></div>`;
+  }
+  function lerArquivo(f) {
+    return new Promise((ok, fail) => {
+      const rd = new FileReader();
+      if (!/^image\//.test(f.type) || /gif|svg/.test(f.type)) { if (f.size > 15e6) return fail(new Error('Arquivo maior que 15 MB')); rd.onload = () => ok({ b64: rd.result.split(',')[1], mime: f.type || 'application/octet-stream', nome: f.name, thumb: '' }); rd.onerror = fail; rd.readAsDataURL(f); return; }
+      rd.onload = () => { const img = new Image(); img.onload = () => {
+        const sc = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const t = document.createElement('canvas'), ts = 160 / Math.max(img.width, img.height); t.width = Math.round(img.width * ts); t.height = Math.round(img.height * ts); t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+        ok({ b64: c.toDataURL('image/jpeg', .86).split(',')[1], mime: 'image/jpeg', nome: f.name.replace(/\.\w+$/, '') + '.jpg', thumb: t.toDataURL('image/jpeg', .7) });
+      }; img.onerror = () => fail(new Error('Imagem inválida')); img.src = rd.result; };
+      rd.onerror = fail; rd.readAsDataURL(f);
+    });
+  }
+  function ligarArquivos(box, aoMudar) {
+    box.querySelectorAll('.files').forEach(w => {
+      const hid = w.querySelector('input[type=hidden]'), stt = w.querySelector('.st');
+      const lista = () => JSON.parse(hid.value || '[]');
+      const grava = l => { hid.value = JSON.stringify(l); aoMudar(); };
+      w.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const l = lista(); l.splice(+b.dataset.rm, 1); grava(l); render(); });
+      w.querySelector('input[type=file]').onchange = async e => {
+        const fs = [...e.target.files]; if (!fs.length) return;
+        const pasta = `${st.ident.negocio || st.ident.nome || 'Cliente'} · ${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}${ENVIO ? ' · ' + ENVIO : ''}`;
+        let l = lista();
+        for (let i = 0; i < fs.length; i++) {
+          stt.textContent = `⏳ Enviando ${i + 1} de ${fs.length}…`;
+          try {
+            const a = await lerArquivo(fs[i]);
+            const r = await new Promise((ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).salvarArquivo({ nome: a.nome, mime: a.mime, b64: a.b64, pasta }));
+            l.push({ nome: r.nome, url: r.url, id: r.id, thumb: a.thumb }); grava(l);
+          } catch (err) { stt.textContent = '⚠️ Não consegui enviar "' + fs[i].name + '": ' + (err.message || err); return; }
+        }
+        render();
+      };
+    });
+  }
+
+  /* ---------- leitura (inclui blocos repetidos: nome__índice__código) ---------- */
   function ler(box) {
     const o = {};
+    const put = (alvo, k, i) => {
+      if (i.type === 'checkbox') { alvo[k] = alvo[k] || []; if (i.checked) alvo[k].push(i.value); }
+      else if (i.type === 'radio') { if (i.checked) alvo[k] = i.value; else if (!(k in alvo)) alvo[k] = ''; }
+      else if (i.dataset.json) { try { alvo[k] = JSON.parse(i.value || '[]'); } catch (e) { alvo[k] = []; } }
+      else alvo[k] = i.value.trim();
+    };
     box.querySelectorAll('[name]').forEach(i => {
-      if (i.type === 'checkbox') { o[i.name] = o[i.name] || []; if (i.checked) o[i.name].push(i.value); }
-      else if (i.type === 'radio') { if (i.checked) o[i.name] = i.value; else if (!(i.name in o)) o[i.name] = ''; }
-      else o[i.name] = i.value.trim();
+      const m = /^([A-Z0-9]+)__(\d+)__([A-Z0-9]+)$/.exec(i.name);
+      if (m) { o[m[1]] = o[m[1]] || []; const it = o[m[1]][+m[2]] = o[m[1]][+m[2]] || {}; put(it, m[3], i); }
+      else put(o, i.name, i);
     });
+    Object.keys(o).forEach(k => { if (Array.isArray(o[k]) && o[k].some(x => x && typeof x === 'object' && !x.url)) o[k] = o[k].filter(Boolean); });
     return o;
   }
   const prog = () => `<div class="prog"><span>Etapa ${st.step + 1} de ${total}</span><div class="t"><i style="width:${(st.step + 1) / total * 100}%"></i></div></div>`;
 
-  function render() {
+  function pergunta(q, v, nm, dc) {
+    return `<div class="q" data-c="${dc}"><label class="qt">${esc(q.t)}${q.req ? ' <span class="req">*</span>' : ''}</label>${campo(q, v, nm)}${q.hint ? `<div class="hint">💡 ${esc(q.hint)}</div>` : ''}</div>`;
+  }
+  function grupo(q, v) {
+    const itens = Array.isArray(v) && v.length ? v : Array.from({ length: q.min || 1 }, () => ({}));
+    const ico = q.item === 'Vídeo' ? '🎬' : '▣';
+    return `<div class="grp" data-g="${q.c}">
+      ${itens.length > 1 ? `<div class="gnav">${itens.map((it, i) => `<a href="#g-${q.c}-${i}" target="_self">${ico} ${q.item} ${i + 1}${it[q.titulo] ? ' · ' + esc(it[q.titulo]) : ''}</a>`).join('')}</div>` : ''}
+      ${itens.map((it, i) => `<div class="gitem" id="g-${q.c}-${i}"><div class="gh"><span class="gn">${ico} ${q.item} ${i + 1}</span><span class="gt" data-gt="${q.c}-${i}">${esc(it[q.titulo] || '')}</span>
+          ${itens.length > (q.min || 1) ? `<button type="button" class="rmg" data-rmg="${i}" title="Remover este ${q.item.toLowerCase()}">Remover</button>` : ''}</div>
+          ${q.qs.map(s => pergunta(s, it[s.c], `${q.c}__${i}__${s.c}`, `${q.c}__${i}__${s.c}`)).join('')}</div>`).join('')}
+      ${itens.length < (q.max || 20) ? `<button type="button" class="btn addg">+ Adicionar outro ${q.item.toLowerCase()}</button>` : ''}
+      <div class="hint gcount">${itens.length} ${q.item.toLowerCase()}${itens.length > 1 ? 's' : ''} neste pedido</div></div>`;
+  }
+
+  function render(foco) {
     if (st.enviado) return fim();
-    window.scrollTo(0, 0);
+    if (!foco) window.scrollTo(0, 0);
     if (st.step === 0) {
       app.innerHTML = `<div class="card head"><h1>${CLI ? 'Olá, <em>' + esc(CLI) + '</em>!' : NEG ? 'Olá, <em>' + esc(NEG) + '</em>!' : 'Vamos <em>começar</em>?'}</h1>
         <p class="muted">Preparamos ${forms.length > 1 ? 'alguns formulários rápidos' : 'um formulário rápido'} para entender o seu negócio. Suas respostas ficam salvas neste aparelho enquanto você preenche, então pode parar e voltar depois pelo mesmo link.</p>
@@ -119,28 +211,46 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
     }
     const f = forms[st.step - 1], r = st.r[f.id] = st.r[f.id] || {};
     app.innerHTML = `<div class="card head">${prog()}<h1>${f.icon} ${esc(f.nome)}</h1><p class="muted">${esc(f.desc)}</p></div>
-      <div class="card" id="b">${f.secoes.map(s => `<div class="sec">${esc(s.t)}</div>${s.qs.map(q => `<div class="q" data-c="${q.c}"><label class="qt">${esc(q.t)}${q.req ? ' <span class="req">*</span>' : ''}</label>${campo(q, r[q.c], q.c)}${q.hint ? `<div class="hint">💡 ${esc(q.hint)}</div>` : ''}${/📎/.test(q.t) ? '<div class="hint">Cole o link de uma pasta do Google Drive (PNG/JPG, de boa qualidade). Se não tiver, escreva "não tenho".</div>' : ''}</div>`).join('')}`).join('')}
+      <div class="card" id="b">${f.secoes.map(s => `<div class="sec">${esc(s.t)}</div>${s.qs.map(q => q.type === 'grupo' ? grupo(q, r[q.c]) : pergunta(q, r[q.c], q.c, q.c)).join('')}`).join('')}
       <div class="nav" style="margin-top:18px"><button class="btn" id="bk">← Voltar</button><button class="btn ${st.step === total - 1 ? 'lime' : 'pri'}" id="nx">${st.step === total - 1 ? 'Enviar respostas ✓' : 'Próximo →'}</button></div></div>`;
     const b = app.querySelector('#b');
-    b.addEventListener('change', () => { st.r[f.id] = ler(b); save(); });
-    b.addEventListener('input', () => { st.r[f.id] = ler(b); save(); });
-    app.querySelector('#bk').onclick = () => { st.r[f.id] = ler(b); st.step--; save(); render(); };
+    const grava = () => { st.r[f.id] = ler(b); save(); };
+    b.addEventListener('change', grava);
+    b.addEventListener('input', e => {
+      grava();
+      const m = /^([A-Z0-9]+)__(\d+)__([A-Z0-9]+)$/.exec(e.target.name || ''); if (!m) return;
+      const g = f.secoes.flatMap(s => s.qs).find(q => q.c === m[1]);
+      if (g && g.titulo === m[3]) { const t = b.querySelector(`[data-gt="${m[1]}-${m[2]}"]`); if (t) t.textContent = e.target.value; }
+    });
+    ligarArquivos(b, grava);
+    b.querySelectorAll('.grp').forEach(gw => {
+      const g = f.secoes.flatMap(s => s.qs).find(q => q.c === gw.dataset.g);
+      const add = gw.querySelector('.addg');
+      if (add) add.onclick = () => { grava(); const l = st.r[f.id][g.c] || []; l.push({}); st.r[f.id][g.c] = l; save(); render(true); const n = document.getElementById(`g-${g.c}-${l.length - 1}`); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      gw.querySelectorAll('[data-rmg]').forEach(bt => bt.onclick = () => { if (!confirm('Remover este bloco e as respostas dele?')) return; grava(); st.r[f.id][g.c].splice(+bt.dataset.rmg, 1); save(); render(true); });
+    });
+    app.querySelector('#bk').onclick = () => { grava(); st.step--; save(); render(); };
     app.querySelector('#nx').onclick = () => {
-      st.r[f.id] = ler(b); save();
-      const falta = f.secoes.flatMap(s => s.qs).filter(q => q.req && (!st.r[f.id][q.c] || (Array.isArray(st.r[f.id][q.c]) && !st.r[f.id][q.c].length)));
-      b.querySelectorAll('.q').forEach(q => q.classList.toggle('err', falta.some(x => x.c === q.dataset.c)));
+      grava();
+      const falta = [];
+      f.secoes.flatMap(s => s.qs).forEach(q => {
+        if (q.type === 'grupo') (st.r[f.id][q.c] || [{}]).forEach((it, i) => q.qs.forEach(s => { if (s.req && vazio(it[s.c])) falta.push(`${q.c}__${i}__${s.c}`); }));
+        else if (q.req && vazio(st.r[f.id][q.c])) falta.push(q.c);
+      });
+      b.querySelectorAll('.q').forEach(q => q.classList.toggle('err', falta.includes(q.dataset.c)));
       if (falta.length) { b.querySelector('.q.err').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (st.step < total - 1) { st.step++; save(); render(); } else enviar();
     };
   }
 
+  /* respostas sem as miniaturas (só ficam no aparelho) */
+  const limpa = v => Array.isArray(v) ? v.map(x => x && typeof x === 'object' ? (x.url ? { nome: x.nome, url: x.url, id: x.id } : Object.fromEntries(Object.entries(x).map(([k, y]) => [k, limpa(y)]))) : x) : v;
   async function enviar() {
     const btn = app.querySelector('#nx'); btn.disabled = true; btn.textContent = 'Enviando…';
     const payload = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), envio: ENVIO, enviadoEm: new Date().toISOString(), ident: st.ident, forms: {} };
-    forms.forEach(f => payload.forms[f.id] = st.r[f.id] || {});
+    forms.forEach(f => { const r = st.r[f.id] || {}; payload.forms[f.id] = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, limpa(v)])); });
     st.payload = payload;
-    if (window.google && google.script && google.script.run) {
-      // página servida pelo próprio Apps Script: grava direto na planilha
+    if (GOOGLE) {
       await new Promise(ok => google.script.run.withSuccessHandler(() => { st.online = true; ok(); }).withFailureHandler(() => { st.online = false; ok(); }).receber(JSON.stringify(payload)));
     } else if (ENDPOINT) {
       try { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); st.online = true; }
@@ -150,18 +260,21 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
   }
   function fim() {
     const quem = `${st.ident.nome}${st.ident.negocio ? ' · ' + st.ident.negocio : ''}`;
-    const fmt = v => (Array.isArray(v) ? v.join('; ') : String(v || '')).replace(/\s*\n+\s*/g, ' / ').trim();
+    const fmt = v => (Array.isArray(v) ? v.map(x => x && x.url ? x.url : x).join('; ') : String(v || '')).replace(/\s*\n+\s*/g, ' / ').trim();
+    const blocoTxt = (f, r) => f.secoes.flatMap(s => s.qs).map(q => {
+      if (q.type !== 'grupo') return fmt(r[q.c]) ? `▫️ ${q.t}\n[${q.c}] ${fmt(r[q.c])}` : '';
+      return (r[q.c] || []).map((it, i) => `\n${q.item === 'Vídeo' ? '🎬' : '▣'} *${q.item} ${i + 1}${it[q.titulo] ? ' — ' + it[q.titulo] : ''}*\n` +
+        q.qs.filter(s => fmt(it[s.c])).map(s => `▫️ ${s.t}\n[${q.c}#${i + 1}.${s.c}] ${fmt(it[s.c])}`).join('\n')).join('\n');
+    }).filter(Boolean).join('\n');
     const wtxt = st.online
       ? `Olá! Acabei de responder o formulário da PROCTYPE (${forms.map(f => f.nome).join(', ')}) 😊\n— ${quem}`
       : `Olá! Respondi o formulário da PROCTYPE 😊\n\n👤 Nome: ${st.ident.nome}\n🏪 Negócio: ${st.ident.negocio || '-'}\n📱 WhatsApp: ${st.ident.whatsapp}\n` +
-        forms.map(f => { const r = st.r[f.id] || {};
-          const linhas = f.secoes.flatMap(s => s.qs).filter(q => fmt(r[q.c])).map(q => `▫️ ${q.t}\n[${q.c}] ${fmt(r[q.c])}`);
-          return `\n📋 *${f.nome}* [${f.id}]\n` + (linhas.join('\n') || '(sem respostas)'); }).join('\n') +
+        forms.map(f => `\n📋 *${f.nome}* [${f.id}]\n` + (blocoTxt(f, st.r[f.id] || {}) || '(sem respostas)')).join('\n') +
         `\n\nRef: ${ENVIO || '-'} · ${st.payload ? st.payload.id : '-'}`;
     const wa = WHATS ? `https://wa.me/${WHATS}?text=${encodeURIComponent(wtxt)}` : '';
     app.innerHTML = `<div class="card head ok"><div class="big">💜</div><h1>${st.online ? 'Recebemos as <em>suas respostas!</em>' : 'Quase <em>lá!</em>'}</h1>
-      ${st.online ? `<p class="muted">Obrigado, ${esc(st.ident.nome.split(' ')[0])}! A equipe PROCTYPE já recebeu tudo e vai te chamar no WhatsApp em breve.</p>${wa ? `<p class="muted">Se quiser, avise a gente por lá também:</p><a class="btn" href="${wa}" target="_blank">Avisar no WhatsApp</a>` : ''}`
-        : `<p class="muted">Falta só um toque: envie as respostas para a nossa equipe pelo WhatsApp. A mensagem já vai pronta.</p>${wa ? `<a class="btn lime" href="${wa}" target="_blank" style="display:inline-block;text-decoration:none">📲 Enviar pelo WhatsApp</a>` : ''}
+      ${st.online ? `<p class="muted">Obrigado, ${esc(st.ident.nome.split(' ')[0])}! A equipe PROCTYPE já recebeu tudo${GOOGLE ? ', inclusive as fotos,' : ''} e vai te chamar no WhatsApp em breve.</p>${wa ? `<p class="muted">Se quiser, avise a gente por lá também:</p><a class="btn" href="${wa}" target="_blank">Avisar no WhatsApp</a>` : ''}`
+        : `<p class="muted">Falta só um toque: envie as respostas para a nossa equipe pelo WhatsApp. A mensagem já vai pronta. Depois, mande as fotos na mesma conversa.</p>${wa ? `<a class="btn lime" href="${wa}" target="_blank" style="display:inline-block;text-decoration:none">📲 Enviar pelo WhatsApp</a>` : ''}
           <div class="alert">Se o WhatsApp não abrir, toque em <b>Copiar respostas</b> e cole na conversa com a PROCTYPE.</div><p><button class="btn" id="cp">Copiar respostas</button></p>`}
       <p style="margin-top:22px"><button class="btn" id="ed">Editar respostas</button></p></div>
       <p class="foot">PROCTYPE · Sites · Lojas · Agendamento · Vídeos 3D</p>`;

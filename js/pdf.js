@@ -22,8 +22,8 @@ App.pdfBlob = async function (inner, selo) {
     if (document.fonts) await document.fonts.ready;
     await Promise.all([...host.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
     const scale = 2;
-    const headCv = await html2canvas(head, { scale, backgroundColor: '#ffffff' });
-    const bodyCv = await html2canvas(body, { scale, backgroundColor: '#ffffff', windowWidth: host.offsetWidth });
+    const headCv = await html2canvas(head, { scale, backgroundColor: '#ffffff', useCORS: true });
+    const bodyCv = await html2canvas(body, { scale, backgroundColor: '#ffffff', windowWidth: host.offsetWidth, useCORS: true, imageTimeout: 8000 });
     // pontos de quebra: fim de cada bloco (não corta linha ao meio)
     const bTop = body.getBoundingClientRect().top;
     const breaks = [...body.querySelectorAll('p,li,tr,h1,h2,table,.tot,.box,.opts,.steps,.sign,.kicker,.sub,.ans,ul,ol,.keep')]
