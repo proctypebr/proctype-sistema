@@ -34,6 +34,8 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (x) { return json_({ erro: 'json' }); }
   const c = cfg_();
+  // Pareamento automático: sem CHAVE salva, guarda a do 1º aviso do Supabase (ninguém precisa copiar a chave à mão).
+  if (!c.chave && typeof d.chave === 'string' && d.chave.length >= 32) { P.setProperty('CHAVE', d.chave); c.chave = d.chave; }
   if (!c.chave || d.chave !== c.chave) return json_({ erro: 'chave' });
   if (d.acao !== 'aprovacao') return json_({ erro: 'acao' });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
