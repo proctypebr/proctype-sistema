@@ -215,7 +215,7 @@ window.App = (function () {
     document.getElementById('view').innerHTML = '<div class="card" style="margin:40px auto;max-width:420px;text-align:center">Conectando ao banco de dados…</div>';
     Sync.iniciar().then(r => {
       if (r) { load(r.db); if (r.subir) save(); }
-      else { load(); toast('Sem conexão com o banco: usando a cópia deste navegador'); }
+      else { load(); toast('Banco ainda não respondeu: tentando de novo sozinho…'); }
       abrir();
     }).catch(e => { console.error(e); load(); abrir(); toast('Erro ao conectar ao banco'); });
   }

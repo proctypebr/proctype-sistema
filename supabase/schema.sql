@@ -97,6 +97,14 @@ drop trigger if exists registros_carimbo on public.registros;
 create trigger registros_carimbo before insert or update on public.registros
   for each row execute function public.registros_carimbo();
 
+-- Acesso às tabelas só para quem fez login (as regras acima decidem o que cada um vê).
+-- Projetos novos do Supabase não dão esse acesso sozinhos. Visitante sem login: nada.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.registros to authenticated;
+grant select, insert, update, delete on public.membros   to authenticated;
+revoke all on public.registros from anon;
+revoke all on public.membros   from anon;
+
 -- 3) Tempo real: o que um sócio salva aparece na tela do outro
 do $$ begin
   alter publication supabase_realtime add table public.registros;

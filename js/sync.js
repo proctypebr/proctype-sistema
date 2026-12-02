@@ -134,11 +134,13 @@ window.Sync = (function () {
     user = session ? session.user : await telaLogin();
     marcar('carregando');
     try {
-      while (!(await carregarMembro())) {
+      // logo depois de criar a senha o Supabase às vezes recusa a 1ª leitura: tenta de novo antes de desistir
+      const tentar = async fn => { for (let i = 0; ; i++) { try { return await fn(); } catch (e) { if (i >= 3) throw e; await new Promise(r => setTimeout(r, 1500 * (i + 1))); } } };
+      while (!(await tentar(carregarMembro))) {
         await sb.auth.signOut(); localStorage.removeItem(App.KEY);
         user = await telaLogin('Este usuário não está na equipe. Peça para um CEO cadastrar você na tela Equipe.');
       }
-      const rows = await baixarTudo();
+      const rows = await tentar(baixarTudo);
       snap.clear(); rows.forEach(r => snap.set(kk(r.colecao, r.chave), sig(r)));
       ouvir(); marcar('ok', '');
       if (!rows.length) { // banco vazio: começa com o que houver neste navegador (ou o padrão)
@@ -148,8 +150,24 @@ window.Sync = (function () {
       return { db: montar(rows), subir: false };
     } catch (e) {
       marcar('erro', e.message || String(e)); console.error('[sync]', e);
+      reconectarDepois();
       return undefined;
     }
+  }
+  /* sem conexão na abertura: continua tentando. Quando o banco responder, junta os dois lados:
+     o que está no banco e não aqui entra na tela; o que foi mudado aqui é enviado (nada é apagado). */
+  function reconectarDepois() {
+    setTimeout(async () => {
+      try {
+        if (!(await carregarMembro())) return;
+        const rows = await baixarTudo();
+        snap.clear(); rows.forEach(r => snap.set(kk(r.colecao, r.chave), sig(r)));
+        const local = linhas(App.db);
+        rows.forEach(r => { if (!local.has(kk(r.colecao, r.chave))) aplicar(r, false); });
+        ouvir(); marcar('ok', ''); App.refresh(); App.toast('Conectado ao banco ✓');
+        agendar();
+      } catch (e) { marcar('erro', e.message || String(e)); reconectarDepois(); }
+    }, 10000);
   }
 
   /* ---------- salvar (só o que mudou) ---------- */
