@@ -338,3 +338,22 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .tar-kpis .lbl{display:block;font-size:12px;color:var(--slate)}
 .tar-kpis a.bad{border-color:var(--coral)}
 .tar-kpis a.bad .val{color:var(--coral)}
+
+/* Relatórios (Fase 3) */
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px;align-items:start}
+.rel-bloco{min-width:0}
+.rel-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}
+.rel-kpis>div{background:var(--ink2);border:1px solid var(--graphite);border-radius:10px;padding:8px 10px;min-width:0}
+.rel-kpis .val{display:block;font:700 18px var(--f-mono);overflow-wrap:anywhere}
+.rel-kpis .lbl{display:block;font-size:11px;color:var(--slate)}
+.rel-kpis .ok .val{color:var(--green)}
+.rel-kpis .bad .val,.rel-bad{color:var(--coral)}
+.rel-bars{display:grid;gap:6px}
+.rel-bar{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:8px;align-items:center;font-size:12px}
+.rel-bar .r{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel-bar .t{height:10px;background:var(--ink2);border-radius:9px;overflow:hidden}
+.rel-bar .t i{display:block;height:100%;min-width:2px;border-radius:9px;background:var(--slate)}
+.rel-bar .t i.ok{background:var(--green)}.rel-bar .t i.bad{background:var(--coral)}.rel-bar .t i.warn{background:var(--amber)}
+.rel-bar .t i.pur{background:var(--purple2)}.rel-bar .t i.lime{background:var(--lime)}
+.rel-bar .v{font:600 12px var(--f-mono);text-align:right;min-width:24px}
+.preco-aviso{margin:6px 0 0}

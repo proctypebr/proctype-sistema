@@ -2,7 +2,17 @@
    (supabase/fase1-aprovacoes.sql); a tela só lê e chama essas funções. Precisa do banco on-line. */
 (function () {
   const A = App;
-  const TIPOS = [['apresentacao', 'Apresentação'], ['demonstrativo', 'Demonstrativo'], ['orcamento', 'Orçamento'], ['contrato', 'Contrato']];
+  // "demonstrativo" continua sendo o valor gravado no banco; só o rótulo mudou (prévia de site sempre passa por aprovação)
+  const TIPOS = [['apresentacao', 'Apresentação'], ['demonstrativo', 'Prévia / demonstrativo'], ['orcamento', 'Orçamento'], ['contrato', 'Contrato']];
+  App.APR_TIPOS = TIPOS;
+  /* regra dos sócios: o agente não passa preço sem autorização. Só avisa; a aprovação do CEO é a autorização. */
+  const temPreco = t => /R\$|\breais\b|\d,\d{2}(?!\d)/i.test(t || '');
+  const AVISO_PRECO = 'Este texto tem preço. O agente não passa preços sem autorização dos sócios: só enviar ao cliente depois da aprovação do CEO.';
+  const ligarAvisoPreco = (m, sel) => {
+    const t = m.querySelector(sel), av = document.createElement('div');
+    av.className = 'alert warn preco-aviso'; av.setAttribute('role', 'status'); av.textContent = AVISO_PRECO;
+    t.after(av); const at = () => { av.hidden = !temPreco(t.value); }; t.addEventListener('input', at); at();
+  };
   const STATUS = [['aguardando', 'Aguardando', 'warn'], ['ajustes', 'Ajustes solicitados', 'pur'], ['aprovado', 'Aprovado', 'ok'], ['enviado', 'Enviado ao cliente', 'lime'], ['rejeitado', 'Rejeitado', 'bad']];
   const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -165,6 +175,7 @@
           </div>
           <div class="card"><h3>Descrição</h3><p class="pre">${A.esc(s.descricao)}</p>${s.escopo ? `<h3 style="margin-top:14px">Escopo</h3><p class="pre">${A.esc(s.escopo)}</p>` : ''}</div>
           <div class="card"><div class="row between"><h3 style="margin:0">Texto de apoio (vai ao cliente)</h3><button class="btn sm" id="copiar">Copiar</button></div>
+            ${temPreco(s.texto_apoio) ? '<div style="margin-top:8px"><span class="pill bad">Contém preço: só enviar após aprovação de CEO</span></div>' : ''}
             <p class="pre" style="margin-top:10px">${A.esc(s.texto_apoio)}</p>
             ${s.status === 'aguardando' || s.status === 'ajustes' ? '<div class="muted" style="font-size:12px">Ainda não aprovado: não envie ao cliente.</div>' : ''}</div>
           <div class="card"><h3>Anexos</h3>${versoes.length ? versoes.map(v => `<div class="lbl-sm" style="margin:8px 0 6px">Versão ${v}${v === s.versao ? ' (atual)' : ''}</div><div class="row">${anexos.filter(a => a.versao === v).map(a =>
@@ -247,7 +258,8 @@
     if (!aprov.length) { A.toast('Não há outro CEO para aprovar'); return; }
     if (!A.db.clientes.length) { A.toast('Cadastre o cliente ou lead antes'); return; }
     A.modal({ title: 'Nova solicitação de aprovação', wide: true, body: `<div class="form-grid">
-        <div class="field"><label for="n-tipo">Tipo</label><select id="n-tipo" name="tipo">${A.opts(TIPOS, 'orcamento')}</select></div>
+        <div class="field"><label for="n-tipo">Tipo</label><select id="n-tipo" name="tipo" aria-describedby="n-tipo-dica">${A.opts(TIPOS, 'orcamento')}</select>
+          <small id="n-tipo-dica" class="muted">Prévia de site para cliente sempre passa por aprovação antes de ser enviada.</small></div>
         <div class="field"><label for="n-cli">Cliente ou lead</label><select id="n-cli" name="cliente">${A.clienteOpts('', '— escolha —')}</select></div>
         <div class="field full"><label for="n-tit">Título (5 a 120 letras)</label><input id="n-tit" name="titulo" maxlength="120" placeholder="ex.: Proposta de site institucional"></div>
         <div class="field full"><label for="n-desc">Descrição (até 1000 letras)</label><textarea id="n-desc" name="descricao" maxlength="1000"></textarea></div>
@@ -258,6 +270,7 @@
         <div class="field"><label for="n-resp">Responsável</label><input id="n-resp" name="responsavel" value="${A.esc(nomeDe(eu()))}"></div>
         <div class="field"><label for="n-apr">Aprovador (CEO)</label><select id="n-apr" name="aprovador">${A.opts(aprov.map(c => [c.email, c.nome || Sync.equipe.usuario(c.email)]))}</select></div>
         ${campoArquivos}</div>`,
+      onMount: m => ligarAvisoPreco(m, '#n-txt'),
       buttons: [{ label: 'Cancelar' }, { label: 'Enviar para aprovação', cls: 'pri', onClick: (m, close) => { enviarNova(m, close); return false; } }] });
   }
   async function enviarNova(m, close) {
@@ -288,6 +301,7 @@
         <div class="field full"><label for="v-esc">Escopo</label><input id="v-esc" name="escopo" value="${A.esc(s.escopo || '')}"></div>
         ${campoArquivos}
         <div class="field full"><label for="v-com">O que mudou</label><input id="v-com" name="comentario" placeholder="ex.: valor de manutenção reduzido"></div></div>`,
+      onMount: m => ligarAvisoPreco(m, '#v-txt'),
       buttons: [{ label: 'Cancelar' }, { label: 'Enviar nova versão', cls: 'pri', onClick: (m, close) => {
         (async () => {
           const d = A.formData(m), files = [...m.querySelector('#arq').files], erro = conferirArquivos(files);

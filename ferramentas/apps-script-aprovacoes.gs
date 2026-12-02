@@ -9,7 +9,7 @@
    Fuso do projeto: America/Sao_Paulo (Configurações do projeto). */
 
 const P = PropertiesService.getScriptProperties();
-const TIPOS = { apresentacao: 'Apresentação', demonstrativo: 'Demonstrativo', orcamento: 'Orçamento', contrato: 'Contrato' };
+const TIPOS = { apresentacao: 'Apresentação', demonstrativo: 'Prévia / demonstrativo', orcamento: 'Orçamento', contrato: 'Contrato' };
 const RESULTADO = { aprovado: '[APROVADO] ', rejeitado: '[REJEITADO] ', ajustes: '[AJUSTES] ', enviado: '[ENVIADO] ' };
 
 function cfg_() {
