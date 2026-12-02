@@ -285,3 +285,28 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .login-troca:hover{text-decoration:underline}
 .login-box [hidden]{display:none!important}
 #nav [hidden]{display:none!important}
+
+/* Fase 1: aprovações e notificações */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pre{white-space:pre-wrap;margin:0}
+.seg{display:inline-flex;gap:4px}
+.filtros-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.apr-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.apr-card{display:block;color:inherit;text-decoration:none;cursor:pointer}
+.apr-card.late{border-color:var(--coral)}
+.apr-card:focus-visible,.sino:focus-visible,tr.click:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.nav-badge{margin-left:auto;background:var(--amber);color:var(--black);border-radius:99px;font:700 11px var(--f-mono);padding:1px 7px}
+.nav-badge.bad{background:var(--coral);color:#fff}
+.sino{position:fixed;top:14px;right:16px;z-index:40;width:42px;height:42px;border-radius:50%;border:1px solid var(--graphite);background:var(--ink2);color:#E9E6F5;display:grid;place-items:center;cursor:pointer}
+.sino:hover{border-color:var(--lavender)}
+.sino-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--coral);color:#fff;font:700 11px/20px var(--f-mono);text-align:center}
+.sino-painel{position:fixed;top:62px;right:16px;z-index:45;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--ink);border:1px solid var(--graphite);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.sino-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--graphite);position:sticky;top:0;background:var(--ink)}
+.sino-lista{list-style:none;margin:0;padding:0}
+.sino-lista li{display:flex;align-items:flex-start;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(33,29,48,.7)}
+.sino-lista a{flex:1;display:flex;gap:10px;color:inherit;text-decoration:none;min-width:0}
+.sino-lista a:hover b{color:var(--soft)}
+.sino-lista small{display:block;color:var(--slate);font-size:12px;overflow-wrap:anywhere}
+.sino-ic{width:26px;height:26px;flex:none;border-radius:8px;background:var(--graphite);display:grid;place-items:center;font-size:13px}
+.main{padding-right:72px}
+@media (max-width:760px){.main{padding-right:18px}.sidebar{padding-right:64px}}

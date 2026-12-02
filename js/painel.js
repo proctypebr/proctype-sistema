@@ -41,6 +41,7 @@ App.routes.painel = function (el) {
         <div class="card"><h3>Serviços em andamento</h3>${ativos.length ? ativos.slice(0, 6).map(p => { const d = A.daysUntil(p.entrega); const prog = Math.round((p.check || []).filter(Boolean).length / REF.checklistProjeto.length * 100); return `<div class="list-item"><div style="flex:1"><div class="t">${A.esc(p.titulo)}</div><div class="s">${REF.etapasProjeto.find(e => e[0] === p.etapa)[1]} · entrega ${A.fdate(p.entrega)} ${d !== null && d < 0 ? '<span class="pill bad">atrasado</span>' : ''}</div><div class="progress"><i style="width:${prog}%"></i></div></div></div>`; }).join('') : '<div class="muted">Nenhum serviço em andamento.</div>'}</div>
       </div>
     </div>`;
+  if (App.aprPainel) App.aprPainel(el);
   const demo = el.querySelector('#demo');
   if (demo) demo.onclick = () => App.carregarExemplo();
 };

@@ -10,10 +10,10 @@ create table if not exists public.membros (
 );
 alter table public.membros add column if not exists papel text not null default 'operacao';
 alter table public.membros alter column papel set default 'operacao';
-update public.membros set papel = 'operacao' where papel not in ('ceo','gerente','comercial','financeiro','operacao');
+update public.membros set papel = 'operacao' where papel not in ('ceo','gerente','comercial','financeiro','operacao','agente');
 alter table public.membros drop constraint if exists membros_papel_ok;
 alter table public.membros add constraint membros_papel_ok
-  check (papel in ('ceo','gerente','comercial','financeiro','operacao'));
+  check (papel in ('ceo','gerente','comercial','financeiro','operacao','agente'));
 alter table public.membros enable row level security;
 
 create or replace function public.meu_papel() returns text
@@ -41,6 +41,7 @@ language sql stable security definer set search_path = public as $$
     when 'operacao' then
       col in ('projetos','eventos','formularios','documentos')
       or (not gravar and col in ('config','catalogo','clientes','orcamentos'))
+    when 'agente' then (not gravar and col = 'clientes') -- agentes de IA: só leem clientes/leads
     else false
   end;
 $$;

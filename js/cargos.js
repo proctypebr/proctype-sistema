@@ -8,12 +8,14 @@ window.Cargos = (function () {
     ['gerente', 'Gerente', 'Tudo, menos a equipe'],
     ['comercial', 'Comercial', 'Clientes, orçamentos, formulários, documentos e agenda'],
     ['financeiro', 'Financeiro', 'Financeiro, documentos e agenda (vê clientes, orçamentos e serviços)'],
-    ['operacao', 'Operação', 'Serviços em andamento, formulários, documentos e agenda']
+    ['operacao', 'Operação', 'Serviços em andamento, formulários, documentos e agenda'],
+    ['agente', 'Agente de IA', 'Cria solicitações de aprovação e lê clientes (não edita nada)']
   ];
   const MATRIZ = { // [grava, só lê]
     comercial: [['clientes', 'orcamentos', 'formularios', 'documentos', 'envios', 'importados', 'eventos'], ['config', 'catalogo', 'projetos']],
     financeiro: [['contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'documentos'], ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos']],
-    operacao: [['projetos', 'eventos', 'formularios', 'documentos'], ['config', 'catalogo', 'clientes', 'orcamentos']]
+    operacao: [['projetos', 'eventos', 'formularios', 'documentos'], ['config', 'catalogo', 'clientes', 'orcamentos']],
+    agente: [[], ['clientes']]
   };
   /* tela -> coleção principal (a tela aparece no menu se o cargo puder LER essa coleção) */
   const TELAS = { clientes: 'clientes', calculadora: 'catalogo', orcamentos: 'orcamentos', formularios: 'formularios', documentos: 'documentos', catalogo: 'catalogo', servicos: 'projetos', agenda: 'eventos', financeiro: 'lancamentos' };
@@ -28,6 +30,7 @@ window.Cargos = (function () {
     if (r === 'painel') return true;
     if (r === 'config') return papel === null || papel === 'ceo' || papel === 'gerente';
     if (r === 'equipe') return papel === 'ceo';
+    if (r === 'aprovacoes') return papel !== null; // precisa do banco on-line; o banco filtra o que cada um vê
     return TELAS[r] ? pode(TELAS[r], false) : true;
   }
   function aplicarMenu() {

@@ -250,5 +250,5 @@ window.Sync = (function () {
   document.addEventListener('click', e => { if (e.target && e.target.id === 'sb-sair') { e.preventDefault(); sair(); } });
   window.addEventListener('beforeunload', e => { if (ativo && (timer || enviando)) { e.preventDefault(); e.returnValue = ''; } });
 
-  return { ativo, iniciar, agendar, rodape, sair, equipe, get estado() { return estado; }, get eu() { return eu; } };
+  return { ativo, iniciar, agendar, rodape, sair, equipe, get estado() { return estado; }, get eu() { return eu; }, get sb() { return sb; }, get user() { return user; } };
 })();
