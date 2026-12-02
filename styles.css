@@ -310,3 +310,31 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .sino-ic{width:26px;height:26px;flex:none;border-radius:8px;background:var(--graphite);display:grid;place-items:center;font-size:13px}
 .main{padding-right:72px}
 @media (max-width:760px){.main{padding-right:18px}.sidebar{padding-right:64px}}
+
+/* Fase 2: tarefas */
+.tar-box{min-width:0}
+.tar-lista{display:flex;flex-direction:column;gap:8px}
+.tar-item{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--ink2);border:1px solid var(--graphite);border-left:4px solid var(--graphite);border-radius:10px;padding:10px 12px}
+.tar-item.fechada{opacity:.6}
+.tar-item.late,.tar-k.late{border-color:var(--coral)}
+.tar-k{border-left-width:4px;cursor:default}
+.tar-k[draggable="true"]{cursor:grab}
+.pr-urgente{border-left-color:var(--coral)!important}
+.pr-alta{border-left-color:var(--amber)!important}
+.pr-media{border-left-color:var(--purple2)!important}
+.pr-baixa{border-left-color:var(--slate)!important}
+.tar-t{flex:1 1 220px;min-width:0;text-align:left;background:none;border:0;color:inherit;padding:0;cursor:pointer;font:inherit}
+.tar-t b{display:block;font-size:14px;overflow-wrap:anywhere}
+.tar-t .meta{display:block;font-size:12px;color:var(--slate);margin-top:3px}
+.tar-t:hover b{color:var(--soft)}
+.tar-t:focus-visible,.tar-kpis a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.tar-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tar-acoes select,.tar-k select{width:auto;padding:4px 8px;font-size:12px}
+.tar-k .row{margin-top:8px;gap:6px}
+.tar-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tar-kpis a{display:block;text-decoration:none;color:inherit;background:var(--ink2);border:1px solid var(--graphite);border-radius:10px;padding:10px 12px}
+.tar-kpis a:hover{border-color:var(--purple2)}
+.tar-kpis .val{display:block;font:700 24px var(--f-mono)}
+.tar-kpis .lbl{display:block;font-size:12px;color:var(--slate)}
+.tar-kpis a.bad{border-color:var(--coral)}
+.tar-kpis a.bad .val{color:var(--coral)}
