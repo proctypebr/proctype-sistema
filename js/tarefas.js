@@ -194,6 +194,15 @@
     cache = cache.filter(x => x.id !== t.id); contador(); A.toast('Tarefa excluída'); A.refresh();
   }
 
+  /* resumo para o bloco "Equipe e conteúdo" do Painel (js/painel-equipe.js): tarefas abertas dos sócios (CEOs), só lê */
+  App.tarResumo = async function () {
+    if (!cache) await carregar();
+    const socios = membros.filter(m => m.papel === 'ceo').map(m => m.email);
+    const itens = cache.filter(t => aberta(t) && socios.includes(t.responsavel)).sort(ordem)
+      .map(t => ({ titulo: t.titulo, resp: nomeDe(t.responsavel), prazo: prazoTxt(t), prio: (PRI.find(p => p[0] === t.prioridade) || [0, t.prioridade])[1], atrasada: atrasada(t) }));
+    return { itens, temSocios: socios.length > 0 };
+  };
+
   /* ---------- cartão "Minhas tarefas" no Painel ---------- */
   App.tarPainel = function (el) {
     if (!sb() || !Sync.eu) return;

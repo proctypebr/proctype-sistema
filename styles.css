@@ -357,3 +357,24 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .rel-bar .t i.pur{background:var(--purple2)}.rel-bar .t i.lime{background:var(--lime)}
 .rel-bar .v{font:600 12px var(--f-mono);text-align:right;min-width:24px}
 .preco-aviso{margin:6px 0 0}
+
+/* Painel: bloco "Equipe e conteúdo" */
+.eq-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.eq-title{font:400 22px var(--f-title);letter-spacing:.5px;margin:0;text-transform:uppercase}
+.eq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.eq-sec{min-width:0}
+.eq-body{margin-top:8px}
+.eq-sem{font-size:12px;padding:8px 0}
+.eq-sub{margin:14px 0 2px;font:600 12px var(--f-mono);color:var(--slate);text-transform:uppercase;letter-spacing:.5px}
+.eq-link{text-decoration:none;color:inherit}
+.eq-link:hover .t{color:var(--soft)}
+.eq-link:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.eq-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px}
+.eq-kpis>div,.eq-funil>div{background:var(--ink2);border:1px solid var(--graphite);border-radius:10px;padding:10px 12px}
+.eq-kpis .val,.eq-funil .val{display:block;font:700 22px var(--f-mono)}
+.eq-kpis .lbl,.eq-funil .lbl{display:block;font-size:12px;color:var(--slate)}
+.eq-kpis .warn{border-color:var(--amber)}.eq-kpis .bad{border-color:var(--coral)}.eq-kpis .bad .val{color:var(--coral)}
+.eq-funil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.eq-funil .val{font-size:20px}
+.eq-sec .list-item .t{overflow-wrap:anywhere}
+@media (max-width:1100px){.eq-grid{grid-template-columns:1fr}}

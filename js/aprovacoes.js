@@ -320,6 +320,14 @@
       } }] });
   }
 
+  /* resumo para o bloco "Equipe e conteúdo" do Painel (js/painel-equipe.js): só lê */
+  App.aprResumo = async function () {
+    if (!cache) await carregar();
+    const itens = cache.filter(s => s.status === 'aguardando').map(s => ({ numero: nro(s.numero), titulo: s.titulo, cliente: s.cliente_nome, tipo: tipoNome(s.tipo), aprovador: nomeDe(s.aprovador), est: estourado(s), vence: s.sla_vence_em }))
+      .sort((a, b) => (b.est - a.est) || String(a.vence).localeCompare(String(b.vence)));
+    return { itens, todas: cache.map(s => ({ titulo: s.titulo, status: s.status, numero: nro(s.numero) })) };
+  };
+
   /* cartão no Painel */
   App.aprPainel = function (el) {
     if (!cache || !['ceo', 'gerente'].includes(papel())) return;
