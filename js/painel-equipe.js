@@ -26,7 +26,21 @@
     <div class="eq-body">${corpo}</div></section>`;
 
   /* 1) peça de amanhã: evento de conteúdo na Agenda; status vem da Aprovação com título parecido */
+  const ST_CONT = { aguardando: ['Aguardando aprovação', 'warn'], aprovado: ['Aprovado', 'ok'], agendado: ['Agendado', 'ok'], postado: ['Postado', 'pur'], ajustes: ['Ajustes solicitados', 'pur'], cancelado: ['Cancelado', 'bad'] };
+  /* registros da coleção "conteudo" (preenchidos pela equipe de agentes): formato, data, status e propósito exatos */
+  function pecaConteudo() {
+    if (!Cargos.pode('conteudo', false)) return null;
+    const amanha = A.addDays(A.today(), 1);
+    const lista = (A.db.conteudo || []).filter(c => c && c.data === amanha).sort((a, b) => String(a.hora || '').localeCompare(String(b.hora || '')));
+    if (!lista.length) return null;
+    const linhas = lista.map(c => {
+      const [st, cl] = ST_CONT[c.status] || [c.status || 'Sem status', 'pur'];
+      return `<div class="list-item"><div><div class="t">${A.esc(c.titulo || 'Peça sem título')}</div><div class="s">${A.esc(c.formato || 'Formato não informado')} · ${A.fdate(c.data)}${c.hora ? ' · ' + A.esc(c.hora) : ''}${c.proposito ? ' · ' + A.esc(c.proposito) : ''}</div></div><span class="pill ${cl}">${A.esc(st)}</span></div>`;
+    }).join('');
+    return secao('peca', 'Peça de amanhã', linhas);
+  }
   function peca(ap) {
+    const cont = pecaConteudo(); if (cont) return cont;
     if (!Cargos.pode('eventos', false)) return null;
     const amanha = A.addDays(A.today(), 1);
     const ev = (A.db.eventos || []).filter(e => e.data === amanha && E_CONTEUDO.test(e.titulo || ''));

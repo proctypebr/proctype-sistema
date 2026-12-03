@@ -2,7 +2,7 @@
    o banco é quem garante; aqui é só para o menu e para não tentar gravar o que não pode.
    Ao mudar um cargo aqui, mude também no schema.sql e rode-o de novo no Supabase. */
 window.Cargos = (function () {
-  const TODAS = ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'formularios', 'documentos', 'envios', 'importados'];
+  const TODAS = ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'formularios', 'documentos', 'envios', 'importados', 'conteudo'];
   const LISTA = [
     ['ceo', 'CEO', 'Tudo, inclusive equipe e configurações'],
     ['gerente', 'Gerente', 'Tudo, menos a equipe'],
@@ -12,9 +12,9 @@ window.Cargos = (function () {
     ['agente', 'Agente de IA', 'Cria solicitações de aprovação e lê clientes (não edita nada)']
   ];
   const MATRIZ = { // [grava, só lê]
-    comercial: [['clientes', 'orcamentos', 'formularios', 'documentos', 'envios', 'importados', 'eventos'], ['config', 'catalogo', 'projetos']],
-    financeiro: [['contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'documentos'], ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos']],
-    operacao: [['projetos', 'eventos', 'formularios', 'documentos'], ['config', 'catalogo', 'clientes', 'orcamentos']],
+    comercial: [['clientes', 'orcamentos', 'formularios', 'documentos', 'envios', 'importados', 'eventos'], ['config', 'catalogo', 'projetos', 'conteudo']],
+    financeiro: [['contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'documentos'], ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'conteudo']],
+    operacao: [['projetos', 'eventos', 'formularios', 'documentos'], ['config', 'catalogo', 'clientes', 'orcamentos', 'conteudo']],
     agente: [[], ['clientes']]
   };
   /* tela -> coleção principal (a tela aparece no menu se o cargo puder LER essa coleção) */

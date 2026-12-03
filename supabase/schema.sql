@@ -34,13 +34,13 @@ language sql stable security definer set search_path = public as $$
     when 'gerente' then true
     when 'comercial' then
       col in ('clientes','orcamentos','formularios','documentos','envios','importados','eventos')
-      or (not gravar and col in ('config','catalogo','projetos'))
+      or (not gravar and col in ('config','catalogo','projetos','conteudo'))
     when 'financeiro' then
       col in ('contas','lancamentos','recorrentes','assinaturas','eventos','documentos')
-      or (not gravar and col in ('config','catalogo','clientes','orcamentos','projetos'))
+      or (not gravar and col in ('config','catalogo','clientes','orcamentos','projetos','conteudo'))
     when 'operacao' then
       col in ('projetos','eventos','formularios','documentos')
-      or (not gravar and col in ('config','catalogo','clientes','orcamentos'))
+      or (not gravar and col in ('config','catalogo','clientes','orcamentos','conteudo'))
     when 'agente' then (not gravar and col = 'clientes') -- agentes de IA: só leem clientes/leads
     else false
   end;
