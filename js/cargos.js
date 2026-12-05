@@ -31,7 +31,7 @@ window.Cargos = (function () {
     if (r === 'config') return papel === null || papel === 'ceo' || papel === 'gerente';
     if (r === 'equipe') return papel === 'ceo';
     if (r === 'relatorios') return papel === null || papel === 'ceo' || papel === 'gerente';
-    if (r === 'aprovacoes' || r === 'tarefas') return papel !== null; // precisa do banco on-line; o banco filtra o que cada um vê
+    if (r === 'aprovacoes' || r === 'tarefas' || r === 'sala') return papel !== null; // precisa do banco on-line; o banco filtra o que cada um vê
     return TELAS[r] ? pode(TELAS[r], false) : true;
   }
   function aplicarMenu() {
