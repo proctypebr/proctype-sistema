@@ -2,23 +2,23 @@
    o banco é quem garante; aqui é só para o menu e para não tentar gravar o que não pode.
    Ao mudar um cargo aqui, mude também no schema.sql e rode-o de novo no Supabase. */
 window.Cargos = (function () {
-  const TODAS = ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'formularios', 'documentos', 'envios', 'importados', 'conteudo', 'docs'];
+  const TODAS = ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'formularios', 'documentos', 'envios', 'importados', 'conteudo', 'docs', 'metricas_instagram'];
   const LISTA = [
     ['ceo', 'CEO', 'Tudo, inclusive equipe e configurações'],
     ['gerente', 'Gerente', 'Tudo, menos a equipe'],
     ['comercial', 'Comercial', 'Clientes, orçamentos, formulários, documentos e agenda'],
     ['financeiro', 'Financeiro', 'Financeiro, documentos e agenda (vê clientes, orçamentos e serviços)'],
     ['operacao', 'Operação', 'Serviços em andamento, formulários, documentos e agenda'],
-    ['agente', 'Agente de IA', 'Cria solicitações de aprovação e lê clientes (não edita nada)']
+    ['agente', 'Agente de IA', 'Cria solicitações de aprovação, lê clientes e grava conteúdo e métricas do Instagram']
   ];
   const MATRIZ = { // [grava, só lê]
-    comercial: [['clientes', 'orcamentos', 'formularios', 'documentos', 'envios', 'importados', 'eventos', 'docs'], ['config', 'catalogo', 'projetos', 'conteudo']],
-    financeiro: [['contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'documentos', 'docs'], ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'conteudo']],
-    operacao: [['projetos', 'eventos', 'formularios', 'documentos', 'docs'], ['config', 'catalogo', 'clientes', 'orcamentos', 'conteudo']],
-    agente: [[], ['clientes', 'docs']]
+  comercial: [['clientes', 'orcamentos', 'formularios', 'documentos', 'envios', 'importados', 'eventos', 'docs'], ['config', 'catalogo', 'projetos', 'conteudo', 'metricas_instagram']],
+  financeiro: [['contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'documentos', 'docs'], ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'conteudo', 'metricas_instagram']],
+  operacao: [['projetos', 'eventos', 'formularios', 'documentos', 'docs'], ['config', 'catalogo', 'clientes', 'orcamentos', 'conteudo', 'metricas_instagram']],
+  agente: [['conteudo', 'metricas_instagram'], ['clientes', 'conteudo', 'metricas_instagram', 'docs']]
   };
   /* tela -> coleção principal (a tela aparece no menu se o cargo puder LER essa coleção) */
-  const TELAS = { clientes: 'clientes', calculadora: 'catalogo', orcamentos: 'orcamentos', formularios: 'formularios', documentos: 'documentos', catalogo: 'catalogo', servicos: 'projetos', agenda: 'eventos', financeiro: 'lancamentos', conhecimento: 'docs' };
+  const TELAS = { clientes: 'clientes', calculadora: 'catalogo', orcamentos: 'orcamentos', formularios: 'formularios', documentos: 'documentos', catalogo: 'catalogo', servicos: 'projetos', agenda: 'eventos', financeiro: 'lancamentos', conhecimento: 'docs', conteudo: 'conteudo' };
 
   let papel = null; // null = sem banco on-line (tudo liberado, como antes)
   function pode(col, gravar) {
