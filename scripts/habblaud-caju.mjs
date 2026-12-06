@@ -41,6 +41,11 @@ const HABBLAUD_URL = process.env.HABBLAUD_URL || "http://localhost:4747/api/exte
 const SUPABASE_URL = process.env.SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "";
 const POLL_MS = Number(process.env.POLL_MS || 10000);
+// Sem gastar tokens: a cada 20 min sem mensagem nova, manda `idle` para
+// o Habblaud manter o Caju visível como ocioso, igual aos agentes do
+// Claude quando estão parados. 20 min < TTL padrão de 30 min.
+const HEARTBEAT_MS = Number(process.env.HEARTBEAT_MS || 20 * 60 * 1000);
+let lastEvent = 0;
 const TOOL = "caju";
 const SESSION = "caju-sala";
 
@@ -101,14 +106,23 @@ async function poll() {
       console.log(`[caju] prompt → Habblaud: ${m.texto.slice(0, 80)}`);
     }
     await habblaud("idle");
+    lastEvent = Date.now();
   } else if (rows.length) {
     since = rows[rows.length - 1].criado_em;
+  }
+  // Heartbeat sem tokens: sem mensagem nova há 20 min, manda `idle`
+  // para o Habblaud não tirar o Caju. Mostra ele ocioso, como o Claude.
+  if (Date.now() - lastEvent >= HEARTBEAT_MS) {
+    await habblaud("idle", { title: "Sala de debate" });
+    lastEvent = Date.now();
+    console.log("[caju] idle → Habblaud (heartbeat, sem tokens)");
   }
 }
 
 async function main() {
   await habblaud("start", { title: "Sala de debate" });
   started = true;
+  lastEvent = Date.now();
   console.log(`[caju] no Habblaud (sessão ${SESSION}, sala ${CWD}). A vigiar a Sala de ${since}. Ctrl+C para sair.`);
   for (;;) {
     try { await poll(); } catch (e) { console.warn("[caju] a tentar outra vez:", e.message); }
