@@ -31,15 +31,25 @@
 // - Timeout de 60 s por comando; saída limitada a 4000 caracteres,
 //   devolvida em mensagens de no máximo 400 caracteres (o limite
 //   da Sala), divididas em várias mensagens curtas.
-// - NUNCA contém token, senha ou service_role fixo. Precisa de
-//   SUPABASE_ACCESS_TOKEN (token JWT do CEO logado), que expira
-//   com a sessão. Sem ele, o Supabase dá 401 (RLS) e o script
-//   falha com mensagem clara. A chave publishable abaixo é a chave
-//   pública que já está em js/supabase-config.js — PODE ficar no
-//   código. NUNCA pôr aqui a chave "secret" / "service_role".
+// - NUNCA contém token, senha ou service_role fixo. A autenticação
+//   vem só por variável de ambiente, por uma de duas vias:
+//     (1) SUPABASE_SERVICE_ROLE_KEY — PREFERIDA. Chave "service_role"
+//         do Supabase, que não expira e ignora o RLS. Só no PC do
+//         CEO, nunca no chat, em foto ou no repo.
+//     (2) SUPABASE_ACCESS_TOKEN — token JWT do CEO logado, que expira
+//         com a sessão. Foi a via original; em 06/12/2026 o Yerardo
+//         pegou um token novo e mesmo assim recebeu 401, por isso
+//         a via (1) passou a ser a preferida. Causas possíveis do
+//         401 com token: expiração rápida, token truncado na
+//         colagem no PowerShell, ou chave publishable errada.
+//   Sem nenhuma das duas, o script falha com mensagem clara.
+//   A chave publishable abaixo é a chave pública que já está em
+//   js/supabase-config.js — PODE ficar no código. NUNCA pôr aqui
+//   a chave "secret" / "service_role".
 //
 // Uso (na máquina Proctype, na pasta do proctype-sistema):
-//   SUPABASE_ACCESS_TOKEN="<token do CEO logado>" node scripts/agente-local.mjs
+//   SUPABASE_SERVICE_ROLE_KEY="<service_role>" node scripts/agente-local.mjs
+//   # ou, em alternativa: SUPABASE_ACCESS_TOKEN="<token do CEO logado>" node scripts/agente-local.mjs
 //   # SUPABASE_URL e SUPABASE_ANON_KEY já têm os valores do projeto.
 // Parar: Ctrl+C (envia `end` ao Habblaud e sai).
 //
@@ -53,6 +63,11 @@ const SUPABASE_ANON_KEY =
   process.env.SUPABASE_ANON_KEY ||
   "sb_publishable_EySY0Rj3RBm4BTmTDajWvg_OA46yzPz"; // = js/supabase-config.js
 const ACCESS_TOKEN = process.env.SUPABASE_ACCESS_TOKEN || "";
+const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+// Via preferida: service_role não expira e ignora o RLS, por isso
+// é usada como Bearer e como apikey quando está definida.
+const AUTH_MODE = SERVICE_ROLE_KEY ? "service_role" : "access_token";
+const AUTH_TOKEN = SERVICE_ROLE_KEY || ACCESS_TOKEN;
 const HABBLAUD_URL =
   process.env.HABBLAUD_URL || "http://localhost:4747/api/external/events";
 const POLL_MS = Number(process.env.POLL_MS || 5000);
@@ -63,12 +78,18 @@ const TOOL = "caju";
 const SESSION = "caju-sala";
 const AGENT_NAME = "Caju (agente local)";
 
-if (!ACCESS_TOKEN) {
+if (!AUTH_TOKEN) {
   console.error(
-    "[agente-local] Falta SUPABASE_ACCESS_TOKEN: é preciso o token de um utilizador autenticado (Yerardo ou Natan)."
+    "[agente-local] Falta autenticação: defina SUPABASE_SERVICE_ROLE_KEY (preferida, não expira) ou SUPABASE_ACCESS_TOKEN (token do CEO logado)."
   );
   console.error(
-    "[agente-local] Como obter: entrar no site publicado como CEO, na consola do navegador correr"
+    "[agente-local] Via service_role: no Supabase Dashboard, projeto uyjqjacqgziqiuqqzfnt, Settings > API, copiar a chave \"service_role\" (secreta — só no PC do CEO, nunca no chat, em foto ou no repo) e correr:"
+  );
+  console.error(
+    "[agente-local]   SUPABASE_SERVICE_ROLE_KEY=\"<service_role>\" node scripts/agente-local.mjs"
+  );
+  console.error(
+    "[agente-local] Via token: entrar no site publicado como CEO, na consola do navegador correr"
   );
   console.error(
     "[agente-local]   JSON.parse(localStorage.getItem('sb-uyjqjacqgziqiuqqzfnt-auth-token')).access_token"
@@ -77,17 +98,62 @@ if (!ACCESS_TOKEN) {
     "[agente-local] e depois: SUPABASE_ACCESS_TOKEN=\"<token>\" node scripts/agente-local.mjs"
   );
   console.error(
-    "[agente-local] Sem token não dá para ler nem escrever: a chave publishable sozinha dá 401 (RLS)."
+    "[agente-local] Sem autenticação não dá para ler nem escrever: a chave publishable sozinha dá 401 (RLS)."
   );
   console.error(
-    "[agente-local] O token é uma credencial: não o partilhar, não o guardar em ficheiro, expira com a sessão."
+    "[agente-local] Token e service_role são credenciais: não os partilhar, não os guardar em ficheiro."
   );
   process.exit(1);
 }
 
+// Diagnóstico de 401 SEM vazar o token: só metadados — nunca o
+// valor do token ou da chave. Mostra a expiração (exp) do JWT, se
+// já expirou, o tamanho do token e o formato da chave publishable.
+// Um token colado a meio no PowerShell chega truncado (sem as 3
+// partes de um JWT) e dá 401 mesmo sendo "novo" — é o que isto
+// deteta sem expor o token.
+function decodeJwtExp(token) {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return { parts: parts.length, exp: null };
+    const payload = JSON.parse(Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"));
+    return { parts: 3, exp: typeof payload.exp === "number" ? payload.exp : null };
+  } catch {
+    return { parts: token.split(".").length, exp: null };
+  }
+}
+
+function anonKeyKind(key) {
+  if (!key) return "em falta";
+  if (key.startsWith("sb_publishable_")) return "sb_publishable_… (formato publishable atual)";
+  if (key.startsWith("eyJ")) return "eyJ… (JWT legado)";
+  return "outro formato";
+}
+
+function log401Diagnostics() {
+  const now = Math.floor(Date.now() / 1000);
+  console.warn(`[agente-local] 401 — via de autenticação: ${AUTH_MODE}.`);
+  console.warn(`[agente-local] 401 — chave publishable/anon: ${anonKeyKind(SUPABASE_ANON_KEY)} (tamanho ${SUPABASE_ANON_KEY.length}).`);
+  const { parts, exp } = decodeJwtExp(AUTH_TOKEN);
+  console.warn(`[agente-local] 401 — credencial: ${parts} parte(s), tamanho ${AUTH_TOKEN.length} caracteres.`);
+  if (exp === null) {
+    console.warn("[agente-local] 401 — não consegui ler a expiração (exp) do JWT: a credencial pode estar truncada na colagem ou não ser um JWT.");
+  } else {
+    const expDate = new Date(exp * 1000).toISOString();
+    const expired = exp < now;
+    console.warn(`[agente-local] 401 — exp do JWT: ${expDate}; agora: ${new Date(now * 1000).toISOString()}; expirado: ${expired ? "SIM" : "não"} (${expired ? Math.round((now - exp) / 60) : Math.round((exp - now) / 60)} min).`);
+  }
+  if (AUTH_MODE === "access_token") {
+    console.warn("[agente-local] 401 — com token, as causas habituais são: token expirado, token truncado na colagem, ou sessão de outro utilizador. Solução preferida: trocar para SUPABASE_SERVICE_ROLE_KEY (ver docs/agente-local.md).");
+  } else {
+    console.warn("[agente-local] 401 — com service_role a chave nunca expira: verificar se foi copiada por inteiro (sem espaços nem cortes) e se é do projeto uyjqjacqgziqiuqqzfnt (Settings > API).");
+  }
+}
+
 const headers = {
-  apikey: SUPABASE_ANON_KEY,
-  Authorization: `Bearer ${ACCESS_TOKEN}`,
+  // Com service_role, a própria chave é a apikey; com token, é a publishable.
+  apikey: SERVICE_ROLE_KEY || SUPABASE_ANON_KEY,
+  Authorization: `Bearer ${AUTH_TOKEN}`,
   "Content-Type": "application/json",
   Prefer: "return=representation",
 };
@@ -155,9 +221,11 @@ function splitIntoMessages(text) {
 }
 
 async function sendMessage(topicoId, texto) {
-  // autor: "caju" é um placeholder — o trigger sala_mensagens_carimbo
-  // substitui-o pelo e-mail de quem está autenticado (o CEO), e o
-  // autor_nome "Caju (agente local)" é preservado (ver docs/automacao-caju.md).
+  // autor: "caju" é um placeholder — com token de CEO, o trigger
+  // sala_mensagens_carimbo substitui-o pelo e-mail de quem está
+  // autenticado; com service_role não há utilizador autenticado,
+  // por isso o autor fica "caju". O autor_nome "Caju (agente
+  // local)" é preservado em ambos os casos (ver docs/automacao-caju.md).
   const inserted = await supabase("sala_mensagens", {
     method: "POST",
     body: { topico_id: topicoId, autor: "caju", autor_nome: AGENT_NAME, texto },
@@ -246,6 +314,13 @@ async function poll() {
 }
 
 async function main() {
+  // Aviso cedo, sem vazar nada: um token truncado na colagem
+  // (menos de 3 partes) nunca vai passar do 401.
+  if (AUTH_MODE === "access_token" && AUTH_TOKEN.split(".").length !== 3) {
+    console.warn(
+      `[agente-local] Aviso: o SUPABASE_ACCESS_TOKEN tem ${AUTH_TOKEN.split(".").length} parte(s) em vez de 3 — parece truncado na colagem. Se der 401, copiar o token outra vez por inteiro.`
+    );
+  }
   await habblaud("start", { title: "Sala de debate" });
   started = true;
   console.log(
@@ -259,9 +334,7 @@ async function main() {
         const now = Date.now();
         if (now - last401Warn > 60000) {
           last401Warn = now;
-          console.warn(
-            "[agente-local] 401 = token inválido ou expirado. Entrar outra vez no site como CEO e copiar um token novo (ver docs/agente-local.md)."
-          );
+          log401Diagnostics();
         }
       } else {
         console.warn("[agente-local] a tentar outra vez:", e.message);

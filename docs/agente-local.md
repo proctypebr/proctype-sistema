@@ -14,24 +14,45 @@ com o resultado.
 
 O agente local é o script `scripts/agente-local.mjs` (Node 22+,
 sem dependências). Roda **NA MÁQUINA Proctype**, na pasta do
-proctype-sistema, com o token do CEO logado:
+proctype-sistema, com uma credencial do Supabase por variável
+de ambiente — de preferência a `service_role`, que não expira:
 
 ```powershell
-SUPABASE_ACCESS_TOKEN="<token do CEO logado>" node scripts/agente-local.mjs
-```
-
-No PowerShell do Windows, as variáveis de ambiente põem-se
-antes, numa linha à parte:
-
-```powershell
-$env:SUPABASE_ACCESS_TOKEN="<token do CEO logado>"
+$env:SUPABASE_SERVICE_ROLE_KEY="<service_role>"
 node scripts/agente-local.mjs
 ```
 
 Para parar: `Ctrl+C` na janela onde está a correr (envia `end`
 ao Habblaud e sai).
 
-### Como obter o token
+### Via preferida: chave service_role (não expira)
+
+1. Abrir o **Supabase Dashboard** e escolher o projeto
+   `uyjqjacqgziqiuqqzfnt`.
+2. Ir a **Settings > API**.
+3. Em **Project API keys**, clicar em **Reveal** junto à chave
+   `service_role` (a chave `secret`) e copiá-la por inteiro.
+4. Colá-la como `SUPABASE_SERVICE_ROLE_KEY` no comando acima.
+
+**Aviso: a `service_role` é secreta e poderosa** — quem a tem
+passa por cima do RLS e lê/escreve em todas as tabelas do
+projeto. Só no PC do CEO, só por variável de ambiente, **nunca
+no chat, nunca em foto, nunca guardada em ficheiro e nunca no
+repositório**. Se ela vazar (foto, chat, ficheiro partilhado),
+gerar uma nova no mesmo ecrã do dashboard (Rotate / gerar de
+novo) e trocar a variável.
+
+### Via alternativa: token do CEO (expira)
+
+Se não quiser usar a `service_role`, o agente continua a
+aceitar o token JWT do CEO logado:
+
+```powershell
+$env:SUPABASE_ACCESS_TOKEN="<token do CEO logado>"
+node scripts/agente-local.mjs
+```
+
+#### Como obter o token
 
 O token é o JWT da sessão do CEO no site publicado:
 
@@ -47,14 +68,28 @@ O token é o JWT da sessão do CEO no site publicado:
 O token é uma credencial: **não o partilhar, não o guardar em
 ficheiro, não o colar no chat.** Expira com a sessão — se o
 agente começar a avisar `401`, entrar outra vez no site e copiar
-um token novo.
+um token novo. Em 06/12/2026 o Yerardo pegou um token novo e
+mesmo assim recebeu `401` — por isso a via `service_role` acima
+passou a ser a preferida. As causas possíveis do `401` com token
+são: expiração rápida, token truncado na colagem no PowerShell
+(o token é muito comprido e corta-se com facilidade), ou chave
+publishable errada.
+
+**Diagnóstico de 401 sem vazar o token:** quando dá `401`, o
+agente mostra só metadados no terminal — a expiração (`exp`)
+do JWT, se já expirou e há quantos minutos, o tamanho do token
+e se a chave publishable começa por `sb_publishable_` ou `eyJ`.
+Nunca mostra o token nem a chave. Se disser que o token tem
+menos de 3 partes, foi truncado na colagem: copiar outra vez
+por inteiro. Se disser que expirou, trocar para a via
+`service_role`.
 
 `SUPABASE_URL` e `SUPABASE_ANON_KEY` já têm os valores do
 projeto dentro do script (a chave publishable é pública, já está
-em `js/supabase-config.js`). Só o `SUPABASE_ACCESS_TOKEN` é
-que tem de ser passado por variável de ambiente — e sem ele o
-script nem arranca: falha logo com a mensagem a explicar como
-obter o token.
+em `js/supabase-config.js`). Só a credencial — `service_role`
+ou token — é que tem de ser passada por variável de ambiente.
+Sem nenhuma das duas, o script nem arranca: falha logo com a
+mensagem a explicar as duas vias.
 
 ## Como se usa na Sala
 
@@ -161,10 +196,20 @@ porquê**, e há uma via mais simples que não precisa dele.
   saída limitada a 4000 caracteres. Comandos que ficam
   pendurados (servidores, editores) são cortados ao fim
   do timeout.
-- **O token expira com a sessão.** Quando expirar, o
-  agente avisa `401` no terminal e continua a tentar de
-  5 em 5 s até receber um token novo (parar com `Ctrl+C`,
-  copiar um token novo e voltar a correr).
+- **A credencial é o verdadeiro controlo.** Com `service_role`,
+  quem a tem passa por cima do RLS: guardar só no PC do CEO,
+  só por variável de ambiente, nunca no chat, em foto, em
+  ficheiro ou no repo. Se vazar, gerar uma nova no dashboard
+  e trocar a variável. Com token, a exposição é menor (só
+  vale para a sessão do CEO) mas ele expira.
+- **O token expira com a sessão (via alternativa).** Quando
+  expirar, o agente avisa `401` no terminal, mostra o
+  diagnóstico (exp, tamanho, formato da chave — sem vazar
+  o token) e continua a tentar de 5 em 5 s até receber uma
+  credencial nova (parar com `Ctrl+C`, copiar um token novo
+  ou trocar para `service_role` e voltar a correr). Com
+  `service_role` não há expiração: um `401` aí significa
+  chave copiada a meio ou do projeto errado.
 - **O agente aparece no Habblaud** enquanto corre: envia
   eventos `start` / `prompt` / `activity` / `idle` /
   `end` para `http://localhost:4747/api/external/events`
@@ -175,17 +220,19 @@ porquê**, e há uma via mais simples que não precisa dele.
   agente.
 - **Nenhum segredo no repositório.** O script não contém
   token, senha nem `service_role`. A única chave no
-  código é a publishable, que já era pública.
+  código é a publishable, que já era pública. A `service_role`
+  e o token entram só por variável de ambiente, na máquina
+  do CEO.
 
 ## Rodar sempre ligado depois
 
 Para o agente ficar sempre ligado sem uma janela de terminal
 aberta, o caminho no Windows é a **Tarefa Agendada**
 (Task Scheduler): criar uma tarefa que corre o comando acima
-ao iniciar sessão, com o token guardado nas variáveis da
-tarefa. Isto ainda não foi configurado — o token expira com
-a sessão do navegador, por isso uma tarefa sempre ligada
-precisaria de uma credencial que não expire (um utilizador
-de serviço no Supabase), o que é uma decisão do Yerardo e
-não está feita neste PR. Por agora, o agente corre enquanto
-a janela do terminal estiver aberta, e para-se com `Ctrl+C`.
+ao iniciar sessão, com a credencial guardada nas variáveis da
+tarefa. Com a `service_role` isto passou a ser viável, porque
+a chave não expira — com o token do CEO não era, porque ele
+expira com a sessão do navegador. A tarefa ainda não foi
+configurada: é uma decisão do Yerardo, e não está feita neste
+PR. Por agora, o agente corre enquanto a janela do terminal
+estiver aberta, e para-se com `Ctrl+C`.
