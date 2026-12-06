@@ -100,16 +100,30 @@
   const dataCurta = s => s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   const horaCurta = s => s ? new Date(s).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
 
+  // Uma consulta lenta/falhada não pode travar a lista inteira:
+  // cada consulta tem 15 s de teto e as opcionais (membros,
+  // silenciados) falham em silêncio, com fallback vazio. Só a
+  // lista de chats é obrigatória — se ela falhar, o erro aparece
+  // na tela ("Não deu para carregar") em vez de "Carregando
+  // chats…" para sempre.
+  const comTeto = (promessa, ms, nome) => Promise.race([
+    Promise.resolve(promessa),
+    new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error('Tempo esgotado (' + nome + ', ' + ms / 1000 + 's)')), ms))
+  ]);
   async function carregarTopicos() {
-    const [r1, r2, r3] = await Promise.all([
-      sb().from('sala_topicos').select('*').order('criado_em', { ascending: false }).limit(100),
-      membros.length ? { data: membros } : sb().from('membros').select('email,nome,papel'),
-      sb().from('sala_silenciados').select('topico_id').eq('usuario', eu())
+    const [r1, r2, r3] = await Promise.allSettled([
+      comTeto(sb().from('sala_topicos').select('*').order('criado_em', { ascending: false }).limit(100), 15000, 'chats'),
+      membros.length ? { data: membros } : comTeto(sb().from('membros').select('email,nome,papel'), 15000, 'membros'),
+      comTeto(sb().from('sala_silenciados').select('topico_id').eq('usuario', eu()), 15000, 'silenciados')
     ]);
-    if (r1.error) throw r1.error;
-    if (r3 && !r3.error) { silenciados = {}; (r3.data || []).forEach(s => { silenciados[s.topico_id] = true; }); }
-    topicos = r1.data || [];
-    membros = (r2.data || []).map(m => Object.assign({}, m, { email: String(m.email).toLowerCase() }))
+    if (r1.status === 'rejected') throw (r1.reason && r1.reason.error) || r1.reason || new Error('Não deu para carregar os chats');
+    const q1 = r1.value;
+    if (q1.error) throw q1.error;
+    const q3 = r3.status === 'fulfilled' ? r3.value : null;
+    if (q3 && !q3.error) { silenciados = {}; (q3.data || []).forEach(s => { silenciados[s.topico_id] = true; }); }
+    topicos = q1.data || [];
+    const q2 = r2.status === 'fulfilled' ? r2.value : { data: [] };
+    membros = (q2.data || []).map(m => Object.assign({}, m, { email: String(m.email).toLowerCase() }))
       .sort((a, b) => ((a.papel === 'agente') - (b.papel === 'agente')) || String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
     if (!topicoId && topicos.length) topicoId = topicos.find(t => t.status === 'aberta') ? topicos.find(t => t.status === 'aberta').id : topicos[0].id;
     garantirChatCaju(); // não bloqueia: cria o chat do Caju em segundo plano, se faltar
@@ -279,8 +293,20 @@
       `<div class="bp"><div class="card bp-lista" id="bp-lista"><div class="empty">Carregando chats…</div></div>` +
       `<div id="bp-chat"><div class="empty">Escolha um chat à esquerda.</div></div></div>`;
 
-    el.querySelector('#bp-novo').onclick = () => novoTopico();
-    el.querySelector('#bp-pessoa').onclick = () => novoChatPessoa();
+    // BUG Fase 4 (06/12/2026): o botão "#bp-novo" só existe no
+    // cabeçalho quando o usuário é CEO/gerente (chefe()). Para
+    // qualquer outro membro (ex.: agente-caju, papel "agente"),
+    // querySelector('#bp-novo') devolve null e esta linha lançava
+    // TypeError — a rota morria aqui, antes de ligar o botão
+    // "+ Chat com pessoa ou agente", antes de guardar boxLista/
+    // boxChat e antes da cadeia carregarTopicos(). A lista ficava
+    // em "Carregando chats…" para sempre e o botão não fazia nada,
+    // sem nenhum erro na tela. Por isso os botões são ligados só
+    // se existirem.
+    const btnNovo = el.querySelector('#bp-novo');
+    if (btnNovo) btnNovo.onclick = () => novoTopico();
+    const btnPessoa = el.querySelector('#bp-pessoa');
+    if (btnPessoa) btnPessoa.onclick = () => novoChatPessoa();
     boxLista = el.querySelector('#bp-lista');
     boxChat = el.querySelector('#bp-chat');
 
