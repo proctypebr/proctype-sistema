@@ -1,6 +1,9 @@
 /* Cargos e permissões. A MESMA tabela está no banco (supabase/schema.sql, função "pode"):
    o banco é quem garante; aqui é só para o menu e para não tentar gravar o que não pode.
-   Ao mudar um cargo aqui, mude também no schema.sql e rode-o de novo no Supabase. */
+   Ao mudar um cargo aqui, mude também no schema.sql e rode-o de novo no Supabase.
+   Fase 12: a tela #/automacoes só abre para CEO/gerente (mesma regra da
+   config); não há coleção nova — regras e metas vivem em db.config — por
+   isso o pode() do banco NÃO muda nesta fase. */
 window.Cargos = (function () {
   const TODAS = ['config', 'catalogo', 'clientes', 'orcamentos', 'projetos', 'contas', 'lancamentos', 'recorrentes', 'assinaturas', 'eventos', 'formularios', 'documentos', 'envios', 'importados', 'conteudo'];
   const LISTA = [
@@ -29,6 +32,7 @@ window.Cargos = (function () {
   function podeTela(r) {
     if (r === 'painel') return true;
     if (r === 'config') return papel === null || papel === 'ceo' || papel === 'gerente';
+    if (r === 'automacoes') return papel === null || papel === 'ceo' || papel === 'gerente';
     if (r === 'equipe') return papel === 'ceo';
     if (r === 'relatorios') return papel === null || papel === 'ceo' || papel === 'gerente';
     if (r === 'aprovacoes' || r === 'tarefas' || r === 'sala') return papel !== null; // precisa do banco on-line; o banco filtra o que cada um vê

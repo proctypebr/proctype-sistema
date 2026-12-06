@@ -224,7 +224,7 @@ App.orcAprovar = function (o) {
       const ini = el.querySelector('#ini').value, ent = el.querySelector('#ent').value, resp = el.querySelector('#resp').value, dia = A.fnum(el.querySelector('#dia').value) || 10;
       o.status = 'aprovado'; o.aprovadoEm = A.today();
       if (unicos.length) {
-        const p = { id: A.uid(), numero: c.numProjeto++, clienteId: o.clienteId, orcamentoId: o.id, titulo: o.titulo + ' — ' + A.clienteNome(o.clienteId), servico: unicos.map(i => i.desc).join(' + '), etapa: 'entrada', inicio: ini, entrega: ent, valor: t.total, responsavel: resp, check: [true].concat(Array(REF.checklistProjeto.length - 1).fill(false)), links: {}, notas: o.prazo ? 'Prazo combinado: ' + o.prazo : '', pedidos: [] };
+        const p = { id: A.uid(), numero: c.numProjeto++, clienteId: o.clienteId, orcamentoId: o.id, titulo: o.titulo + ' — ' + A.clienteNome(o.clienteId), servico: unicos.map(i => i.desc).join(' + '), etapa: 'entrada', etapa_desde: ini, _etapa_vista: 'entrada', inicio: ini, entrega: ent, valor: t.total, responsavel: resp, check: [true].concat(Array(REF.checklistProjeto.length - 1).fill(false)), links: {}, notas: o.prazo ? 'Prazo combinado: ' + o.prazo : '', pedidos: [] };
         db.projetos.push(p); o.projetoId = p.id;
         parc.forEach(([d, v, off]) => db.contas.push({ id: A.uid(), natureza: 'receber', clienteId: o.clienteId, projetoId: p.id, orcamentoId: o.id, desc: o.titulo + ' · ' + d, categoria: 'Receita-Projeto', valor: v, venc: off >= 14 || /entrega/i.test(d) ? ent : A.addDays(ini, off), status: 'aberto' }));
         db.eventos.push({ id: A.uid(), data: ini, hora: '', titulo: 'Kickoff: enviar briefing e lista de materiais — ' + A.clienteNome(o.clienteId), tipo: 'tarefa', clienteId: o.clienteId, obs: '', feito: false });
@@ -285,5 +285,11 @@ App.routes.orcamentos = function (el, params) {
     let pre = null; try { pre = JSON.parse(sessionStorage.getItem('calc-item')); } catch (e) { } sessionStorage.removeItem('calc-item');
     A.orcEditor(null, pre);
     if (params.cliente) { const s = document.querySelector('#cli'); if (s) s.value = params.cliente; }
+  }
+  // Fase 12: abrir um orçamento direto pelo link (?id=) — usado pela busca global e pelos avisos
+  else if (params.id) {
+    history.replaceState(null, '', '#/orcamentos');
+    const o = db.orcamentos.find(x => x.id === params.id);
+    if (o) A.orcEditor(o); else A.toast('Orçamento não encontrado.');
   }
 };
