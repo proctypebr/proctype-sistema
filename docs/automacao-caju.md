@@ -94,6 +94,53 @@ todas as respostas dele até agora. Não há nenhuma forma de o
 Caju assinar uma mensagem com o e-mail dele sem ter login no
 Supabase, e ele não tem.
 
+## Agente local — terminal na Sala (novo, autorizado pelo Yerardo)
+
+O Yerardo perguntou: "O agente local rodaria como? Não é mais
+lento? Por que falha o SSH? Quero que faça sim."
+
+**Como roda:** o script `scripts/agente-local.mjs` roda NA
+MÁQUINA Proctype, lê a Sala de 5 em 5 segundos, executa o
+comando que o CEO escreveu lá com o prefixo `@terminal` e
+devolve o resultado na Sala, como mensagem com o nome
+"Caju (agente local)". Não abre nenhuma porta inbound — é
+polling outbound para o Supabase. Ver `docs/agente-local.md`
+para o comando completo, como obter o token e os limites.
+
+**É mais lento que o SSH?** Sim, de segundos: o polling tem um
+atraso de 0 a 5 s antes de o comando começar a correr, mais o
+tempo do comando (timeout de 60 s). Para uma conversa na Sala,
+não se nota. Para uma sessão interativa de terminal, o SSH
+seria mais rápido — mas o SSH não funciona nesta máquina.
+
+**Por que falha o SSH?** O que foi observado em 06/12/2026,
+sem inventar uma causa definitiva:
+
+- O Tailscale SSH server não é suportado no Windows.
+- O OpenSSH Server foi instalado (capability e firewall com
+  sucesso), mas o serviço `sshd` fica sempre `Stopped` com o
+  erro genérico `CouldNotStartService`.
+- Dois problemas reais foram encontrados e corrigidos sem
+  resolver o arranque: o ficheiro
+  `C:\ProgramData\ssh\sshd_config` não existia (copiado de
+  `sshd_config_default`), e as permissões com `icacls`
+  falharam porque o grupo `Administrators` não existe no
+  Windows em português (corrigido com os SIDs).
+- O script `FixHostFilePermissions.ps1` não existe nesta
+  instalação.
+- Depois das correções, `sshd.exe -t` não devolveu erro, mas
+  `sshd.exe -d` e `sshd.exe -d -e` não devolveram saída
+  nenhuma. Sem saída de debug nem erro específico, não dá
+  para afirmar a causa final — pode ser a conta do serviço
+  ou outra permissão. Por isso o acesso ao terminal passou
+  a ser pelo agente local, que não precisa do serviço SSH.
+
+**O que ainda depende do Yerardo:** correr o agente local na
+máquina Proctype com o token do CEO logado (ver
+`docs/agente-local.md`). Sem o token, o script nem arranca —
+falha com a mensagem a explicar como obter um novo. O token
+expira com a sessão do navegador.
+
 ## (b) O que ainda NÃO fica automático — e porquê
 
 **O Caju responder sozinho na Sala, como responde aqui no Muse.**
@@ -174,6 +221,13 @@ ter de copiar nada, nem o Diretor.
 > ou se cola a rotina (opção 3) — e a credencial, quando existir,
 > é criada pelo Yerardo no fluxo seguro, nunca colada no chat nem
 > guardada no repositório.
+>
+> O agente local (`scripts/agente-local.mjs`) é uma quarta via,
+> já autorizada pelo Yerardo em 06/12/2026 ("Quero que faça
+> sim") — mas só para o terminal: ele executa comandos que o
+> CEO escreve na Sala, não gera as respostas do Caju. Para as
+> respostas do Caju continuarem a chegar à Sala, continua a
+> valer uma das três opções acima.
 
 Até lá, o que já funciona é: o tópico existe sozinho, o Yerardo
 escreve lá, o Caju responde no Muse, e a resposta é copiada para
