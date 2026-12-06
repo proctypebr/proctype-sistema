@@ -401,3 +401,17 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .ct-kpis .val{display:block;font:700 22px var(--f-mono)}
 .ct-kpis .lbl{display:block;font-size:12px;color:var(--slate)}
 @media (max-width:1100px){.eq-grid{grid-template-columns:1fr}}
+
+/* Fase 8: base de conhecimento */
+.doc-item{cursor:pointer;border-radius:8px}
+.doc-item:hover{background:rgba(93,22,236,.06)}
+.doc-item .t{overflow-wrap:anywhere}
+.doc-corpo{overflow-wrap:anywhere}
+.doc-corpo h2{font:22px var(--f-title);text-transform:uppercase;letter-spacing:.4px;color:var(--soft);margin:18px 0 6px}
+.doc-corpo h3{font-weight:700;font-size:15px;color:#fff;margin:14px 0 4px}
+.doc-corpo h4{font:600 12px var(--f-mono);letter-spacing:.5px;text-transform:uppercase;color:var(--lavender);margin:12px 0 4px}
+.doc-corpo p{margin:0 0 10px}
+.doc-corpo ul,.doc-corpo ol{margin:0 0 10px;padding-left:20px}
+.doc-corpo li{margin:3px 0}
+.doc-corpo code{font-family:var(--f-mono);font-size:12px;background:var(--graphite);border-radius:5px;padding:1px 5px}
+.doc-corpo a{color:var(--lime)}
