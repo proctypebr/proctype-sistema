@@ -131,7 +131,7 @@ App.formPreencher = function (tipo, f, clienteId) {
       f.respostas = d; f.data = el.querySelector('#fdt').value; f.clienteId = el.querySelector('#fcli').value;
       if (!f.clienteId) {
         const nome = (tipo !== 'manut_entrada' && (d.P01 || d.S01 || d.M01)) || '';
-        if (nome) { const c = { id: A.uid(), nome: '', empresa: nome.split(' e ')[0], nicho: '', whatsapp: d.P04 || d.S03 || '', email: d.S04 || '', instagram: d.P05 || '', cidade: d.P03 || '', etapa: 'lead', classif: 'morno', origem: '', proximo: tipo === 'previa' ? 'Gerar e enviar a prévia' : '', retorno: A.addDays(A.today(), 2), obs: '', historico: [{ data: A.today(), txt: 'Preencheu o formulário: ' + def.nome }], criado: A.today() }; db.clientes.push(c); f.clienteId = c.id; A.toast('Cliente "' + c.empresa + '" criado'); }
+        if (nome) { const c = { id: A.uid(), nome: '', empresa: nome.split(' e ')[0], nicho: '', whatsapp: d.P04 || d.S03 || '', email: d.S04 || '', instagram: d.P05 || '', cidade: d.P03 || '', etapa: 'lead', classif: 'morno', origem: '', proximo: tipo === 'previa' ? 'Gerar e enviar a prévia' : '', retorno: A.addDays(A.today(), 2), obs: '', historico: [{ data: A.today(), txt: 'Preencheu o formulário: ' + def.nome }], ultimo_contato_em: A.today(), criado: A.today() }; db.clientes.push(c); f.clienteId = c.id; A.toast('Cliente "' + c.empresa + '" criado'); }
       }
       if (tipo === 'qualificacao' && f.clienteId) { const k = A.classificar(d).k; const c = A.cliente(f.clienteId); if (k && c) c.classif = k; }
       if (novo) db.formularios.push(f);

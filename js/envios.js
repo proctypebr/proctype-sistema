@@ -104,7 +104,12 @@ App.importarPayload = function (p) {
     n++;
   });
   if (env) { env.status = 'respondido'; env.respondido = A.today(); env.respostas = (env.respostas || 0) + 1; }
-  if (cl) { cl.historico = cl.historico || []; cl.historico.push({ data: A.today(), txt: 'Respondeu: ' + Object.keys(p.forms).map(t => (A.formDef(t) || {}).nome).join(', ') }); }
+  if (cl) {
+    cl.ultimo_contato_em = A.today();
+    if (!cl.fonte_detalhe) cl.fonte_detalhe = 'Formulário: ' + Object.keys(p.forms).map(t => (A.formDef(t) || {}).nome).join(', ');
+    if (window.CRM) CRM.registrar(clienteId, { tipo: 'formulario', texto: 'Respondeu: ' + Object.keys(p.forms).map(t => (A.formDef(t) || {}).nome).join(', '), resultado: 'conversamos' }).catch(() => { });
+    else { cl.historico = cl.historico || []; cl.historico.push({ data: A.today(), txt: 'Respondeu: ' + Object.keys(p.forms).map(t => (A.formDef(t) || {}).nome).join(', ') }); }
+  }
   db.eventos.push({ id: A.uid(), data: A.today(), hora: '', titulo: '📋 Ler respostas do formulário — ' + A.clienteNome(clienteId), tipo: 'tarefa', clienteId, obs: '', feito: false });
   db.importados.push(p.id); A.save();
   return n;

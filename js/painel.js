@@ -43,6 +43,7 @@ App.routes.painel = function (el) {
     </div>`;
   if (App.aprPainel) App.aprPainel(el);
   if (App.tarPainel) App.tarPainel(el);
+  if (App.crmPainel) App.crmPainel(el);
   if (App.eqPainel) App.eqPainel(el);
   const demo = el.querySelector('#demo');
   if (demo) demo.onclick = () => App.carregarExemplo();
