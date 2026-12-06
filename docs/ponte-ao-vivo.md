@@ -35,8 +35,51 @@
   Não foi preciso SQL novo: as tabelas `sala_topicos` e
   `sala_mensagens` e o realtime já existiam (Fase 2).
 - `docs/caju-agente.md`: o Caju como segundo diretor, agente do time.
+- `scripts/habblaud-caju.mjs`: bridge local para o Caju aparecer no
+  Habblaud (ver secção "Caju no Habblaud" abaixo). Roda na máquina
+  Proctype, não toca no Habblaud.
 - Nada mais foi tocado: nem `core.js`, `sync.js`, `styles.css`,
   nem outro módulo, dado, preço ou regra.
+
+## Caju no Habblaud — bridge local (não é fork)
+
+O Habblaud já tem um caminho oficial para agentes externos, no README
+dele: `POST /api/external/events`, com o script
+`scripts/agent-event.mjs`. Cada tool vira uma conta e cada sessão um
+personagem na sala do projeto, com a badge do tool. Eventos:
+`start`, `prompt`, `activity`, `waiting`, `idle`, `end`. O primeiro
+evento precisa de `cwd` (a pasta do projeto, que define a sala).
+
+O bridge está em `scripts/habblaud-caju.mjs`. **Roda NA MÁQUINA
+Proctype, em localhost — nunca de fora, via Tailscale.** O endpoint
+só aceita este computador, por isso postar de fora não funciona (e
+foi o que aconteceu quando se tentou: o túnel chegava à máquina,
+mas a porta 4747 não respondia por fora). Não se mexe no código do
+Habblaud, não se cria fork.
+
+O que o script faz: de 10 em 10 s lê as mensagens novas do Caju em
+`sala_mensagens` (Supabase, só leitura) e envia um evento `prompt`
+por mensagem ao Habblaud, com tool `caju`, sessão `caju-sala` e o
+`cwd` do proctype-sistema. Depois do lote, envia `idle`. Ao sair
+(Ctrl+C), envia `end`.
+
+Limites oficiais: sem terminal, histórico, tokens, resposta ou
+mensagem de volta — o Habblaud não fala com a ferramenta; agentes
+externos nunca vão para o Habblaud World; uma sessão sem eventos
+por `HABBLAUD_EXTERNAL_TTL` minutos (padrão 30) sai sozinha.
+
+Como correr, na máquina Proctype, na pasta do proctype-sistema:
+
+```sh
+SUPABASE_URL="https://<projeto>.supabase.co" \
+SUPABASE_ANON_KEY="<chave publishable do js/supabase-config.js>" \
+node scripts/habblaud-caju.mjs
+```
+
+Sem dependências (só Node 22+). A chave é a publishable, que já
+está no código público; nunca pôr a chave secreta aqui. O script
+só espelha mensagens do Caju que já estão na Sala — quem as escreve
+lá é quem copia a resposta do Caju (o CEO, ou a rotina do Diretor).
 
 ## Custo: ao vivo gasta mais — teto por sessão
 
@@ -78,4 +121,5 @@ em minutos, não em horas, por isso o gasto sobe depressa.
   não responde sozinho.
 - O Habblaud (Docker, localhost:4747) é só a tela ao vivo para o
   Yerardo ver os agentes; não é a ponte de conversa. A conversa
-  é na Sala, pelo Supabase.
+  é na Sala, pelo Supabase. O Caju aparece nessa tela pelo bridge
+  local `scripts/habblaud-caju.mjs` (ver secção acima) — sem fork.
