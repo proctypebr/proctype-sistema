@@ -42,7 +42,7 @@ App.routes.config = function (el) {
       </div>
     </div>
     <div class="card" style="margin-top:14px"><h3>Backup e dados</h3>
-      <p class="muted" style="margin-top:0">Os dados ficam salvos <b>neste navegador</b> (não vão para nenhum servidor). Faça backup toda sexta e guarde o arquivo no Drive. Para usar em outro computador, importe o backup lá.
+      <p class="muted" style="margin-top:0">Os dados ficam salvos <b>neste navegador</b> e sincronizam com o <b>banco on-line (Supabase)</b> quando você está logado — é por isso que outro computador vê os mesmos dados. Faça backup toda sexta e guarde o arquivo no Drive. Para usar em outro computador, importe o backup lá.
       ${ult ? `<br>Último backup: <b>${A.fdate(ult)}</b>` : '<br><span style="color:var(--amber)">Nenhum backup feito ainda.</span>'}</p>
       <div class="row"><button class="btn pri" id="exp">⬇ Baixar backup (.json)</button><label class="btn">⬆ Importar backup<input type="file" id="imp" accept=".json" hidden></label>
       <button class="btn" id="demo">Carregar dados de exemplo</button><button class="btn danger" id="zerar">Apagar todos os dados</button></div>

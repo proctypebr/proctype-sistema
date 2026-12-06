@@ -128,7 +128,7 @@ ${inc.length ? '📦 *Inclui:*\n' + inc.map(x => '• ' + x).join('\n') + '\n' :
 💰 *Investimento:* *${A.money(t.total)}*${o.desconto ? ` (já com ${o.desconto}% de desconto)` : ''}
    ↳ ${cond} (${c.descontoPix}% off à vista no Pix: ${A.money(t.total * (1 - c.descontoPix / 100))})
    ↳ ou ${parc}× de ${A.money(cartao)} no cartão
-${t.mensal ? `🔁 *Mensal:* ${o.itens.filter(i => i.mensal).map(i => `${i.desc} — ${A.money(i.qtd * i.unit)}/mês`).join(' · ')}\n` : '➕ *Opcional:* manutenção mensal a partir de R$ 59 (site sempre no ar + alterações)\n'}🌍 *Custo à parte:* domínio .com.br R$ 40/ano (fica no seu nome)
+${t.mensal ? `🔁 *Mensal:* ${o.itens.filter(i => i.mensal).map(i => `${i.desc} — ${A.money(i.qtd * i.unit)}/mês`).join(' · ')}\n` : '➕ *Opcional:* manutenção mensal a partir de R$ 99 (site sempre no ar + alterações)\n'}🌍 *Custo à parte:* domínio .com.br R$ 40/ano (fica no seu nome)
 
 Para aprovar, é só responder *"Aprovado"* que te envio o contrato e o formulário 😉
 — ${c.socioB || c.empresa} · ${c.empresa}`;
@@ -234,7 +234,7 @@ App.orcAprovar = function (o) {
         const fid = new Date(comeco); fid.setMonth(fid.getMonth() + (/assinatura|12 meses/i.test(i.desc) ? 12 : 3));
         db.recorrentes.push({ id: A.uid(), clienteId: o.clienteId, plano: i.desc, valor: i.qtd * i.unit, dia, inicio: A.ymd(comeco), fim: A.ymd(fid), ativo: true });
       });
-      const cl = A.cliente(o.clienteId); if (cl) { cl.etapa = 'fechado'; cl.historico = cl.historico || []; cl.historico.push({ data: A.today(), txt: 'Aprovou o orçamento ' + o.numero + ' (' + A.money(t.total) + ')' }); }
+      const cl = A.cliente(o.clienteId); if (cl) { cl.etapa = 'fechado'; cl.historico = cl.historico || []; cl.historico.push({ data: A.today(), txt: 'Aprovou o orçamento ' + o.numero + ' (' + A.money(t.total) + ')' }); cl.ultimo_contato_em = A.today(); if (window.CRM) CRM.registrar(o.clienteId, { tipo: 'outro', texto: 'Aprovou o orçamento ' + o.numero + ' (' + A.money(t.total) + ')', resultado: 'avancou' }).catch(() => { }); }
       A.save(); A.toast('Aprovado! Serviço e cobranças criados'); A.refresh();
     } }]
   });
@@ -243,8 +243,10 @@ App.orcAprovar = function (o) {
 App.routes.orcamentos = function (el, params) {
   const A = App, db = A.db;
   let filtro = A.ui.orcF || 'todos';
-  // expira automaticamente os enviados vencidos
-  db.orcamentos.forEach(o => { if (o.status === 'enviado' && A.daysUntil(o.validade) < 0) o.status = 'expirado'; });
+  // expira automaticamente os enviados vencidos (e o cliente vai para "perdido" com o motivo)
+  let expirou = false;
+  db.orcamentos.forEach(o => { if (o.status === 'enviado' && A.daysUntil(o.validade) < 0) { o.status = 'expirado'; expirou = true; if (window.CRM) CRM.etapaPorOrcamento(o); } });
+  if (expirou) A.save();
   el.innerHTML = A.header('// propostas e orçamentos', 'Orçamentos', `<button class="btn pri" id="novo">+ Novo orçamento</button>`) +
     A.tabs([['todos', 'Todos']].concat(REF.statusOrc.map(s => [s[0], s[1]])), filtro) + '<div class="card"><div class="table-wrap" id="tbl"></div></div>';
   A.bindTabs(el, t => { filtro = A.ui.orcF = t; el.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); draw(); });
@@ -260,7 +262,19 @@ App.routes.orcamentos = function (el, params) {
     el.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => A.orcPDF(g(b.dataset.pdf)));
     el.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => A.orcAprovar(g(b.dataset.ap)));
     el.querySelectorAll('[data-dup]').forEach(b => b.onclick = () => { const o = JSON.parse(JSON.stringify(g(b.dataset.dup))); o.id = A.uid(); o.numero = 'ORC-' + new Date().getFullYear() + '-' + String(db.config.numOrc++).padStart(3, '0'); o.status = 'rascunho'; o.data = A.today(); o.validade = A.addDays(A.today(), db.config.validadeDias); delete o.projetoId; db.orcamentos.push(o); A.save(); A.toast('Duplicado: ' + o.numero); draw(); });
-    el.querySelectorAll('[data-st]').forEach(s => s.onchange = () => { const o = g(s.dataset.st); if (s.value === 'aprovado') { s.value = o.status; A.orcAprovar(o); return; } o.status = s.value; if (s.value === 'recusado') { const cl = A.cliente(o.clienteId); if (cl && cl.etapa === 'proposta') cl.etapa = 'perdido'; } A.save(); });
+    el.querySelectorAll('[data-st]').forEach(s => s.onchange = () => {
+      const o = g(s.dataset.st); if (s.value === 'aprovado') { s.value = o.status; A.orcAprovar(o); return; }
+      o.status = s.value;
+      if (s.value === 'recusado') {
+        const cl = A.cliente(o.clienteId);
+        if (cl && window.CRM && ['proposta', 'negociacao'].includes(cl.etapa)) {
+          CRM.pedirMotivoPerda(cl, motivo => { CRM.etapaPorOrcamento(o, motivo); A.save(); draw(); });
+          A.save(); draw(); return;
+        }
+        if (cl && cl.etapa === 'proposta') cl.etapa = 'perdido';
+      }
+      A.save(); draw();
+    });
     el.querySelectorAll('[data-wa]').forEach(b => b.onclick = () => A.orcEnviar(g(b.dataset.wa)));
     el.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { const o = g(b.dataset.ct); A.docEditor({ tipo: A.docSugerirContrato(o), clienteId: o.clienteId, orcId: o.id, projId: o.projetoId || '' }); });
   }

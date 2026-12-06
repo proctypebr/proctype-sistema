@@ -1,5 +1,8 @@
 /* Dados de referência da PROCTYPE: tabela de preços, planos, etapas e formulários.
-   Fonte: notas do vault (03 - Preços, 05 - Operação, 06 - Briefings, 16 - Formulários). */
+   Fonte: notas do vault (03 - Preços, 05 - Operação, 06 - Briefings, 16 - Formulários).
+   Preços atualizados em 06/12/2026 (Fase 7): Institucional R$ 1.490, Loja completa
+   R$ 1.990, Manutenção R$ 99/149/249 — iguais aos do cérebro. Os packs de vídeo
+   ainda divergem do cérebro e ficam para decisão dos CEOs (ver docs/crm.md). */
 window.REF = window.REF || {};
 
 REF.config = {
@@ -20,7 +23,7 @@ const M = (id, cat, nome, preco, custo, limite, inclui) => ({ id, cat, nome, pre
 
 REF.catalogo = [
   S('onepage', 'Sites', 'Site One-page / Landing page', 497, 7, 15, 1.2, '5 dias úteis', ['Página com até 7 seções (início, serviços, galeria, depoimentos, mapa e contato)', 'Botão de WhatsApp + formulário de contato', 'Versão para celular e otimização para o Google', 'Publicação no seu domínio + Google Search Console', '2 rodadas de ajustes']),
-  S('institucional', 'Sites', 'Site institucional (até 5 páginas)', 990, 15, 20, 1.3, '7 a 14 dias', ['Até 5 páginas (ex.: início, sobre, serviços, blog/galeria, contato)', 'Botão de WhatsApp + formulário', 'Versão para celular e SEO básico', 'Publicação no seu domínio', '2 rodadas de ajustes']),
+  S('institucional', 'Sites', 'Site institucional (até 5 páginas)', 1490, 15, 20, 1.3, '7 a 14 dias', ['Até 5 páginas (ex.: início, sobre, serviços, blog/galeria, contato)', 'Botão de WhatsApp + formulário', 'Versão para celular e SEO básico', 'Publicação no seu domínio', '2 rodadas de ajustes']),
   S('pagina_extra', 'Sites', 'Página extra', 120, 2, 0, 1.2, '+1 dia', ['Página adicional no padrão do site']),
   S('blog', 'Sites', 'Blog configurado', 200, 3, 0, 1.2, '+2 dias', ['Blog com categorias e 1 post modelo']),
   S('redesign', 'Sites', 'Redesign de site existente', 450, 8, 10, 1.3, '7 dias', ['Novo visual para o site atual', 'Ajuste para celular e velocidade']),
@@ -28,7 +31,7 @@ REF.catalogo = [
   S('catalogo', 'Lojas', 'Catálogo com carrinho → WhatsApp (até 50 itens)', 790, 12, 15, 1.3, '7 a 10 dias', ['Catálogo com carrinho que envia o pedido pelo WhatsApp', 'Até 50 produtos cadastrados', 'Categorias, variações e busca']),
   S('cardapio', 'Lojas', 'Cardápio digital QR Code', 397, 6, 10, 1.2, '5 dias', ['Cardápio digital com categorias e fotos', 'QR Code para mesas', 'Pedido pelo WhatsApp']),
   S('painel_admin', 'Lojas', 'Painel admin p/ o cliente editar produtos', 300, 5, 0, 1.3, '+3 dias', ['Painel para editar produtos e preços sozinho']),
-  S('loja_completa', 'Lojas', 'Loja completa em plataforma (até 30 produtos)', 1190, 18, 20, 1.3, '10 a 14 dias', ['Configuração da loja na plataforma (conta no nome do cliente)', 'Até 30 produtos cadastrados', 'Pagamento, frete e políticas configurados']),
+  S('loja_completa', 'Lojas', 'Loja completa em plataforma (até 30 produtos)', 1990, 18, 20, 1.3, '10 a 14 dias', ['Configuração da loja na plataforma (conta no nome do cliente)', 'Até 30 produtos cadastrados', 'Pagamento, frete e políticas configurados']),
   S('cadastro20', 'Lojas', 'Cadastro extra de produtos (lote de 20)', 80, 1.2, 0, 1.2, '+1 dia', ['Cadastro de 20 produtos']),
   S('agenda_n1', 'Sistemas', 'Agendamento nível 1 (ferramenta pronta configurada)', 297, 4, 10, 1.2, '3 dias', ['Configuração de ferramenta de agendamento pronta', 'Serviços, horários e profissionais cadastrados']),
   S('agenda_setup', 'Sistemas', 'Agendamento PROCTYPE (setup)', 790, 11, 20, 1.3, '7 dias', ['Sistema de agendamento PROCTYPE configurado', 'Serviços, profissionais e horários', 'Link para bio do Instagram e Google']),
@@ -52,9 +55,9 @@ REF.catalogo = [
   S('agenda_cheia', 'Combos', 'Combo AGENDA CHEIA (+ R$ 89/mês)', 1390, 16, 20, 1.3, '10 dias', ['One-page', 'Sistema de agendamento PROCTYPE (setup)', 'Google Meu Negócio', '2 vídeos IA 3D', 'Mensalidade do sistema à parte (R$ 89/mês, manutenção incluída)']),
   S('loja_combo', 'Combos', 'Combo LOJA COMPLETA', 1790, 22, 80, 1.3, '14 dias', ['Loja em plataforma (até 30 produtos)', '4 vídeos de produto IA 3D', '10 fotos de produto com IA', 'Google Meu Negócio']),
   S('lancamento', 'Combos', 'Combo LANÇAMENTO (campanha)', 790, 10, 45, 1.2, '7 dias', ['Landing page de campanha', '3 vídeos IA (anúncio, contagem regressiva, depoimento)', 'Ativa por 60 dias']),
-  M('manut_basico', 'Planos mensais', 'Manutenção Básico', 59, 2, '2 alterações/mês', ['Hospedagem gerenciada + SSL', 'Monitoramento + backup', '2 alterações/mês · 72 h úteis']),
-  M('manut_pro', 'Planos mensais', 'Manutenção Pro ⭐', 99, 2, '5 alterações/mês', ['Hospedagem gerenciada + SSL', 'Monitoramento + backup', '5 alterações/mês · 48 h úteis', 'Relatório mensal', '5% off em novos serviços']),
-  M('manut_premium', 'Planos mensais', 'Manutenção Premium', 179, 5, '10 alterações + 1 vídeo', ['Tudo do Pro', '10 alterações/mês · 24 h úteis', 'Google Meu Negócio (1 post/semana)', '1 vídeo IA 15 s/mês', '10% off em novos serviços']),
+  M('manut_basico', 'Planos mensais', 'Manutenção Básico', 99, 2, '2 alterações/mês', ['Hospedagem gerenciada + SSL', 'Monitoramento + backup', '2 alterações/mês · 72 h úteis']),
+  M('manut_pro', 'Planos mensais', 'Manutenção Pro ⭐', 149, 2, '5 alterações/mês', ['Hospedagem gerenciada + SSL', 'Monitoramento + backup', '5 alterações/mês · 48 h úteis', 'Relatório mensal', '5% off em novos serviços']),
+  M('manut_premium', 'Planos mensais', 'Manutenção Premium', 249, 5, '10 alterações + 1 vídeo', ['Tudo do Pro', '10 alterações/mês · 24 h úteis', 'Google Meu Negócio (1 post/semana)', '1 vídeo IA 15 s/mês', '10% off em novos serviços']),
   M('assin_onepage', 'Planos mensais', 'One-page por assinatura (12 meses)', 99, 2, 'fidelidade 12 meses', ['One-page + manutenção Pro', 'Sem entrada · fidelidade 12 meses']),
   M('assin_catalogo', 'Planos mensais', 'Catálogo por assinatura (12 meses)', 129, 3, 'fidelidade 12 meses', ['Catálogo WhatsApp + painel + manutenção Pro']),
   M('assin_agenda', 'Planos mensais', 'Agenda por assinatura (12 meses)', 149, 5, 'fidelidade 12 meses', ['One-page + agendamento PROCTYPE + manutenção']),
@@ -110,23 +113,23 @@ REF.exemplo = function () {
     ],
     projetos: [
       { id: 'p1', numero: 1, clienteId: 'c1', orcamentoId: 'o1', titulo: 'Agenda Cheia — Barbearia Navalha', servico: 'Combo AGENDA CHEIA', etapa: 'producao', inicio: d(4), entrega: d(Math.min(28, t.getDate() + 3)), valor: 1390, responsavel: 'Sócio A', check: [true, true, true, true, false, false, false, false, false, false, false], links: { previa: '', producao: '', drive: '' }, notas: '', pedidos: [] },
-      { id: 'p2', numero: 2, clienteId: 'c2', titulo: 'Site institucional — Clínica Pele Viva', servico: 'Site institucional', etapa: 'revisao', inicio: d(1), entrega: d(Math.min(28, t.getDate() + 1)), valor: 990, responsavel: 'Sócio A', check: [true, true, true, true, true, false, false, false, false, false, false], links: {}, notas: '', pedidos: [] },
+      { id: 'p2', numero: 2, clienteId: 'c2', titulo: 'Site institucional — Clínica Pele Viva', servico: 'Site institucional', etapa: 'revisao', inicio: d(1), entrega: d(Math.min(28, t.getDate() + 1)), valor: 1490, responsavel: 'Sócio A', check: [true, true, true, true, true, false, false, false, false, false, false], links: {}, notas: '', pedidos: [] },
       { id: 'p3', numero: 3, clienteId: 'c3', titulo: 'Manutenção Pro — Pet Feliz', servico: 'Manutenção Pro', etapa: 'concluido', inicio: d(1, -1), entrega: d(5, -1), valor: 0, responsavel: 'Sócio B', check: Array(11).fill(true), links: {}, notas: '', pedidos: [{ data: d(6), txt: 'Trocar foto da equipe', feito: true }] }
     ],
     contas: [
       { id: 'r1', natureza: 'receber', clienteId: 'c1', projetoId: 'p1', desc: 'Agenda Cheia · entrada 50%', categoria: 'Receita-Projeto', valor: 695, venc: d(4), status: 'pago', pagoEm: d(4), forma: 'Pix', lancId: 'l1' },
       { id: 'r2', natureza: 'receber', clienteId: 'c1', projetoId: 'p1', desc: 'Agenda Cheia · final 50%', categoria: 'Receita-Projeto', valor: 695, venc: d(Math.min(28, t.getDate() + 3)), status: 'aberto' },
-      { id: 'r3', natureza: 'receber', clienteId: 'c2', projetoId: 'p2', desc: 'Site institucional · final 50%', categoria: 'Receita-Projeto', valor: 495, venc: d(Math.max(1, t.getDate() - 5)), status: 'aberto' },
-      { id: 'r4', natureza: 'receber', clienteId: 'c3', desc: 'Manutenção Pro · mensalidade', categoria: 'Receita-Recorrente', valor: 99, venc: d(10), status: 'pago', pagoEm: d(10), forma: 'Pix', lancId: 'l3', recId: 'rc1', comp: (y + '-' + String(m + 1).padStart(2, '0')) },
+      { id: 'r3', natureza: 'receber', clienteId: 'c2', projetoId: 'p2', desc: 'Site institucional · final 50%', categoria: 'Receita-Projeto', valor: 745, venc: d(Math.max(1, t.getDate() - 5)), status: 'aberto' },
+      { id: 'r4', natureza: 'receber', clienteId: 'c3', desc: 'Manutenção Pro · mensalidade', categoria: 'Receita-Recorrente', valor: 149, venc: d(10), status: 'pago', pagoEm: d(10), forma: 'Pix', lancId: 'l3', recId: 'rc1', comp: (y + '-' + String(m + 1).padStart(2, '0')) },
       { id: 'pg1', natureza: 'pagar', desc: 'Freelancer edição (2 vídeos)', categoria: 'Freelancer', valor: 80, venc: d(Math.min(28, t.getDate() + 6)), status: 'aberto' }
     ],
     lancamentos: [
       { id: 'l1', data: d(4), tipo: 'entrada', desc: 'Barbearia Navalha · 50% Agenda Cheia', categoria: 'Receita-Projeto', valor: 695, forma: 'Pix', clienteId: 'c1', recibo: y + '-001' },
       { id: 'l2', data: d(5), tipo: 'saida', desc: 'Cartões de visita (100 un.)', categoria: 'Materiais', valor: 45, forma: 'Pix' },
-      { id: 'l3', data: d(10), tipo: 'entrada', desc: 'Pet Feliz · Manutenção Pro', categoria: 'Receita-Recorrente', valor: 99, forma: 'Pix', clienteId: 'c3', recibo: y + '-002' }
+      { id: 'l3', data: d(10), tipo: 'entrada', desc: 'Pet Feliz · Manutenção Pro', categoria: 'Receita-Recorrente', valor: 149, forma: 'Pix', clienteId: 'c3', recibo: y + '-002' }
     ],
     recorrentes: [
-      { id: 'rc1', clienteId: 'c3', plano: 'Manutenção Pro', valor: 99, dia: 10, inicio: d(1, -1), fim: d(1, 2), ativo: true },
+      { id: 'rc1', clienteId: 'c3', plano: 'Manutenção Pro', valor: 149, dia: 10, inicio: d(1, -1), fim: d(1, 2), ativo: true },
       { id: 'rc2', clienteId: 'c1', plano: 'Agendamento Equipe', valor: 89, dia: 10, inicio: d(1, 1), fim: d(1, 12), ativo: true }
     ],
     assinaturas: [
