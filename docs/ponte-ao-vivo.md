@@ -1,0 +1,81 @@
+# Ponte ao vivo — Sala de Debate (Fase 2.1)
+
+> A Sala já era assíncrona, por rodadas, para economizar tokens do
+> plano Pro do Claude Code. Esta fase acrescenta um modo ao vivo,
+> rápido e prático, sem tirar o modo por rodadas. O padrão continua a
+> ser por rodadas; o ao vivo é uma sessão curta, com hora para acabar.
+
+## Como funciona ao vivo, em poucas linhas
+
+1. Um CEO abre um tópico na Sala (ou usa um tópico já aberto) e diz
+   que a sessão é ao vivo, com a pergunta e o prazo da sessão.
+2. Na Sala, liga-se o botão **"● Ao vivo"**. Aí não há botão
+   "Atualizar": as mensagens chegam sozinhas pelo realtime do
+   Supabase, a tela rola sozinha e aparece o indicador
+   "● AO VIVO — atividade agora mesmo" quando alguém escreveu há
+   menos de 1 minuto.
+3. **O Diretor tem de estar numa sessão aberta no Claude Code a
+   vigiar a Sala.** Sem isso, não há ao vivo: os agentes não vigiam
+   a Sala sozinhos e não respondem sozinhos. Ver
+   `docs/caju-agente.md` e a rotina do Diretor.
+4. O Diretor responde na hora, chama só os agentes relevantes, e o
+   Caju responde aqui no Muse — as mensagens dos dois lados vão
+   para a mesma Sala, em mensagens de no máximo 400 caracteres.
+5. Quando a decisão estiver madura, um CEO carrega em "Decidir" e
+   regista a decisão. Tópico decidido não aceita novas mensagens.
+   Depois, desliga-se o "Ao vivo" e volta-se ao modo por rodadas.
+
+## O que mudou no código
+
+- `js/sala.js` (só este ficheiro): botão "○ Ao vivo / ● Ao vivo",
+  guardado por navegador (localStorage, não no banco); sem botão
+  "Atualizar" no modo ao vivo; indicador de atividade no tópico
+  (última mensagem há X min). O tópico continua com os status do
+  banco — aberta / decidida / arquivada — e nenhuma tabela mudou.
+  Não foi preciso SQL novo: as tabelas `sala_topicos` e
+  `sala_mensagens` e o realtime já existiam (Fase 2).
+- `docs/caju-agente.md`: o Caju como segundo diretor, agente do time.
+- Nada mais foi tocado: nem `core.js`, `sync.js`, `styles.css`,
+  nem outro módulo, dado, preço ou regra.
+
+## Custo: ao vivo gasta mais — teto por sessão
+
+Estimativa aproximada, já dada aos CEOs (não medida): cerca de
+1.800 tokens por agente, por rodada. Ao vivo, as "rodadas" acontecem
+em minutos, não em horas, por isso o gasto sobe depressa.
+
+**Teto sugerido por sessão ao vivo:**
+
+- No máximo **30 minutos** por sessão ao vivo.
+- No máximo **3 agentes por vez** (Diretor + 2 relevantes).
+- Custo estimado por sessão: cerca de **5.500 tokens por ronda
+  de 3 agentes**; com os 6 agentes, cerca de **11.000 tokens
+  por ronda**. Uma sessão ao vivo de 30 min com várias trocas
+  pode custar tanto como um debate inteiro por rodadas.
+- Se passar dos 30 minutos, desligar o ao vivo e continuar por
+  rodadas. Se a decisão não sair na sessão, não estender: marcar
+  a decisão para a próxima rodada, por escrito.
+
+## Como testar ao vivo
+
+1. Fazer merge deste PR só depois da aprovação de Yerardo ou Natan.
+2. O SQL da Fase 2 já foi corrido no Supabase (tabelas existem).
+   Não é preciso SQL novo.
+3. Abrir o site publicado, entrar como CEO, abrir um tópico e
+   ligar o "● Ao vivo".
+4. No Claude Code, abrir uma sessão do Diretor com a rotina da
+   Sala e pedir-lhe para vigiar o tópico e responder.
+5. Escrever mensagens, confirmar que chegam sem carregar em
+   "Atualizar", que o indicador de atividade muda, e que o botão
+   "Decidir" continua só para CEO.
+6. Desligar o ao vivo no fim da sessão.
+
+## O que ainda falta do lado do Claude Code
+
+- A rotina do Diretor colada no Claude Code, a vigiar a Sala
+  (ler tópicos abertos, responder, chamar os agentes relevantes).
+  Sem ela, o ao vivo é só a tela do Caju e dos CEOs: o Diretor
+  não responde sozinho.
+- O Habblaud (Docker, localhost:4747) é só a tela ao vivo para o
+  Yerardo ver os agentes; não é a ponte de conversa. A conversa
+  é na Sala, pelo Supabase.

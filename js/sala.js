@@ -6,13 +6,21 @@
    tópico, resumo do tópico no topo. Quem garante é o RLS do banco
    (supabase/fase2-sala.sql): membros leem e escrevem mensagens; só
    CEO/gerente criam tópicos e decidem; ninguém edita nem apaga mensagem.
-   Aqui só espelha. */
+   Aqui só espelha.
+   Fase 2.1 (ao vivo): o modo ao vivo é só na tela, sem mudar o banco.
+   O tópico continua com status aberta/decidida/arquivada; "ao vivo" é um
+   interruptor local (localStorage): sem botão Atualizar, as mensagens
+   chegam pelo realtime e a tela rola sozinha, com indicador de atividade.
+   Ao vivo gasta mais tokens no Claude Code — use sessões curtas. */
 (function () {
   const A = App;
   const MAX_MSG = 400;
   const LIMITE = 100;
   const ST = [['aberta', 'Aberta', 'pur'], ['decidida', 'Decidida', 'ok'], ['arquivada', 'Arquivada', '']];
   let topicos = null, msgs = null, membros = [], ouvindo = false, topicoId = null;
+  let aoVivo = false, ultimaMsgEm = null;
+  try { aoVivo = localStorage.getItem('sala-ao-vivo') === '1'; } catch (e) { }
+  const minsDesde = ts => ts ? Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 60000)) : null;
 
   const sb = () => window.Sync && Sync.sb;
   const eu = () => ((Sync.eu && Sync.eu.email) || '').toLowerCase();
@@ -41,6 +49,7 @@
       .order('criado_em', { ascending: false }).order('id', { ascending: false }).limit(LIMITE);
     if (r.error) throw r.error;
     msgs = (r.data || []).reverse(); // as últimas 100, na ordem em que foram escritas
+    if (msgs.length) ultimaMsgEm = msgs[msgs.length - 1].criado_em;
     return msgs;
   }
   function ouvir() {
@@ -50,6 +59,7 @@
         carregarTopicos().then(() => { if (!modalAberto() && /^#\/(sala|painel)?(\?|$)/.test(location.hash || '#/')) A.refresh(); }).catch(() => { });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sala_mensagens' }, () => {
+        ultimaMsgEm = new Date().toISOString();
         carregarMsgs().then(() => { if (!modalAberto() && /^#\/sala/.test(location.hash || '')) A.refresh(); }).catch(() => { });
       }).subscribe();
   }
@@ -59,14 +69,16 @@
   A.routes.sala = function (el, params) {
     if (!sb()) { el.innerHTML = A.header('// operação', 'Sala de debate') + '<div class="alert warn">A sala de debate precisa do banco on-line (Supabase) ligado.</div>'; return; }
     if (params && params.id) topicoId = params.id;
-    el.innerHTML = A.header('// operação · chat assíncrono — 1 ideia por mensagem, até 400 caracteres', 'Sala de debate',
-      `<button class="btn" id="sala-atualizar">Atualizar</button>` +
+    el.innerHTML = A.header(aoVivo ? '// operação · AO VIVO — mensagens chegam sozinhas, sem Atualizar' : '// operação · chat assíncrono — 1 ideia por mensagem, até 400 caracteres', 'Sala de debate',
+      (aoVivo ? '' : `<button class="btn" id="sala-atualizar">Atualizar</button> `) +
+      `<button class="btn" id="sala-aovivo">${aoVivo ? '● Ao vivo' : '○ Ao vivo'}</button>` +
       (chefe() ? ` <button class="btn pri" id="sala-novo">+ Novo tópico</button>` : '')) +
-      `<div class="card" style="margin-bottom:14px"><div class="muted" style="font-size:12px">Como funciona: um tópico por decisão. Cada um escreve quando puder, sem pressa e sem ficar on-line ao mesmo tempo. Só as últimas 100 mensagens são carregadas. Quando a decisão estiver madura, um CEO/gerente regista-a no botão “Decidir”.</div></div>` +
+      `<div class="card" style="margin-bottom:14px"><div class="muted" style="font-size:12px">${aoVivo ? '● AO VIVO: as mensagens chegam sozinhas, sem botão Atualizar. Feche a sessão em até 30 minutos — ao vivo gasta mais tokens no Claude Code. Só as últimas 100 mensagens são carregadas.' : 'Como funciona: um tópico por decisão. Cada um escreve quando puder, sem pressa e sem ficar on-line ao mesmo tempo. Só as últimas 100 mensagens são carregadas. Quando a decisão estiver madura, um CEO/gerente regista-a no botão “Decidir”. Para conversar na hora, ligue o “Ao vivo” acima.'}</div></div>` +
       `<div id="sala-topicos" class="card" style="margin-bottom:14px"><div class="empty">Carregando tópicos…</div></div>` +
       `<div id="sala-chat"><div class="empty">Escolha um tópico acima.</div></div>`;
 
-    el.querySelector('#sala-atualizar').onclick = () => A.refresh();
+    const btnAt = el.querySelector('#sala-atualizar'); if (btnAt) btnAt.onclick = () => A.refresh();
+    el.querySelector('#sala-aovivo').onclick = () => { aoVivo = !aoVivo; try { localStorage.setItem('sala-ao-vivo', aoVivo ? '1' : '0'); } catch (e) { } A.refresh(); };
     const btnNovo = el.querySelector('#sala-novo');
     if (btnNovo) btnNovo.onclick = () => novoTopico();
 
@@ -92,6 +104,7 @@
           <div class="row between"><h3 style="margin:0">${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
           <div class="muted" style="font-size:12px;margin-top:6px">Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})</div>
           ${t.status === 'decidida' ? `<div class="alert ok" style="margin-top:10px"><b>Decisão:</b> ${A.esc(t.decisao || '—')} <span class="muted">— ${A.esc(nomeDe(t.decidido_por))} em ${dataCurta(t.decidido_em)}</span></div>` : ''}
+          ${aoVivo && aberta ? `<div class="alert ok" style="margin-top:10px">● AO VIVO${(() => { const m = minsDesde(ultimaMsgEm); return m === null ? ' — nenhuma mensagem ainda' : (m < 1 ? ' — atividade agora mesmo, alguém escreveu há pouco' : ' — última mensagem há ' + m + ' min'); })()}</div>` : ''}
           <div style="margin-top:10px">${aberta && chefe() ? `<button class="btn pri" id="sala-decidir">Decidir</button> ` : ''}${aberta && chefe() ? `<button class="btn" id="sala-arquivar">Arquivar</button>` : ''}${!aberta ? `<span class="muted" style="font-size:12px">Tópico ${t.status === 'decidida' ? 'decidido' : 'arquivado'}: não aceita novas mensagens.</span>` : ''}</div>
         </div>
         <div class="card" style="margin-bottom:14px"><div id="sala-msgs">${lista || '<div class="empty">Nenhuma mensagem ainda. Escreva a primeira abaixo.</div>'}</div></div>
