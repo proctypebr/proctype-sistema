@@ -1047,14 +1047,13 @@ const VOZ_GENERO = {
 
   /* ---------- marcar reunião: cria um compromisso na Agenda ----------
      Usa o modal que já existe (App.eventoModal, js/agenda.js): o
-     compromisso entra em db.eventos e aparece na Agenda do sistema,
-     sem tabela nova e sem tocar na Agenda. Participantes do chat
-     (quem já escreveu + quem criou o chat) vão nas observações, com
-     o assunto = título do chat. A sincronização com o Google
-     Calendar NÃO acontece aqui: ver docs/google-agenda-sync.md —
-     o Google Calendar ainda não está conectado, e a Agenda do
-     sistema é local (navegador), por isso a sincronização precisa
-     da ponte documentada lá, fora do repo. */
+     compromisso entra em db.eventos, aparece na Agenda do sistema
+     e vai também para a tabela agenda_eventos do Supabase
+     (Fase 6, js/sync.js) — é por ela que a ponte
+     (scripts/ponte-agenda-google.mjs) leva o evento para o Google
+     Calendar. Participantes do chat (quem já escreveu + quem criou
+     o chat) vão nas observações, com o assunto = título do chat.
+     Ver docs/agenda-sync.md. */
   function marcarReuniao(t) {
     if (!podeEvento() && !chefe()) { A.toast('Seu cargo não marca compromissos na Agenda.'); return; }
     const quem = {};

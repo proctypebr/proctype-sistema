@@ -143,6 +143,7 @@ window.Sync = (function () {
       const rows = await tentar(baixarTudo);
       snap.clear(); rows.forEach(r => snap.set(kk(r.colecao, r.chave), sig(r)));
       ouvir(); marcar('ok', '');
+      agendaComecar(); // Fase 6: Agenda no banco (espera App.db existir)
       if (!rows.length) { // banco vazio: começa com o que houver neste navegador (ou o padrão)
         let local = null; try { local = JSON.parse(localStorage.getItem(App.KEY)); } catch (e) { }
         return { db: local, subir: true };
@@ -165,6 +166,7 @@ window.Sync = (function () {
         const local = linhas(App.db);
         rows.forEach(r => { if (!local.has(kk(r.colecao, r.chave))) aplicar(r, false); });
         ouvir(); marcar('ok', ''); App.refresh(); App.toast('Conectado ao banco ✓');
+        agendaComecar(); // Fase 6: Agenda no banco
         agendar();
       } catch (e) { marcar('erro', e.message || String(e)); reconectarDepois(); }
     }, 10000);
@@ -231,6 +233,146 @@ window.Sync = (function () {
       })
       .subscribe();
   }
+
+  /* ---------- Agenda no banco (Fase 6: sincronização com o Google Calendar) ----------
+     Os compromissos da Agenda passam a viver também na tabela
+     `agenda_eventos` (supabase/fase6-agenda-sync.sql), para todo mundo
+     ver o mesmo — é por ela que a ponte do Muse
+     (scripts/ponte-agenda-google.mjs) leva os eventos para o Google
+     Calendar e traz os de lá.
+     Sem a tabela (Fase 6 ainda não rodada no Supabase) ou sem
+     conexão, nada muda: a Agenda continua só neste navegador, como
+     antes. Todo erro aqui só vai para o console, nunca trava a tela. */
+  const AGENDA_T = 'agenda_eventos', FUSO_AG = 'America/Sao_Paulo';
+  let agendaOuvindo = false, agendaUltimaCarga = 0;
+
+  /* timestamptz -> { data: 'AAAA-MM-DD', hora: 'HH:MM' } no fuso da PROCTYPE */
+  function agPartes(iso) {
+    const d = new Date(iso); if (isNaN(d)) return { data: '', hora: '' };
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO_AG, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+    const g = k => (p.find(x => x.type === k) || {}).value || '';
+    const h = g('hour') === '24' ? '00' : g('hour');
+    return { data: g('year') + '-' + g('month') + '-' + g('day'), hora: h + ':' + g('minute') };
+  }
+  /* { data, hora } -> ISO com o fuso da PROCTYPE. A hora escrita é a
+     hora de São Paulo; o fuso é fixo (-03:00) porque o Brasil não tem
+     horário de verão desde 2019. */
+  function agIso(data, hora) { return (data || '') + 'T' + (hora || '09:00').slice(0, 5) + ':00-03:00'; }
+  function agFim(inicioIso) { return new Date(new Date(inicioIso).getTime() + 3600e3).toISOString(); }
+  function agExtrairEmails(txt) { return [...new Set([...String(txt || '').matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)].map(m => m[0].toLowerCase()))]; }
+
+  function agLinhaParaEvento(r) {
+    const ini = agPartes(r.inicio);
+    return {
+      id: r.local_id || ('g:' + r.id),
+      data: ini.data, hora: ini.hora, _fim: r.fim || '',
+      titulo: r.titulo, tipo: r.tipo || 'reuniao', clienteId: '',
+      obs: r.descricao || '', feito: !!r.feito,
+      google_event_id: r.google_event_id || '', origem: r.origem || 'google'
+    };
+  }
+
+  /* Banco -> este navegador: junta os eventos da tabela com os locais.
+     Deduplica por google_event_id (ou por local_id); evento cancelado
+     no banco some daqui. Devolve false quando a tabela não existe. */
+  async function agendaCarregar() {
+    if (!ativo || !sb || !user || !window.App || !App.db) return false;
+    const agora = Date.now(); if (agora - agendaUltimaCarga < 5000) return true;
+    agendaUltimaCarga = agora;
+    let rows;
+    try {
+      const r = await sb.from(AGENDA_T).select('*').order('inicio');
+      if (r.error) throw r.error;
+      rows = r.data || [];
+    } catch (e) { console.warn('[sync agenda] tabela indisponível:', e.message || e); return false; }
+    const local = App.db.eventos || (App.db.eventos = []);
+    let mudou = false;
+    const porGoogle = new Map(), porLocal = new Map();
+    local.forEach(e => { if (e.google_event_id) porGoogle.set(e.google_event_id, e); if (e.id) porLocal.set(e.id, e); });
+    rows.forEach(r => {
+      const alvo = (r.google_event_id && porGoogle.get(r.google_event_id)) || porLocal.get(r.local_id);
+      if (r.cancelado) { if (alvo) { local.splice(local.indexOf(alvo), 1); mudou = true; } return; }
+      const ev = agLinhaParaEvento(r);
+      if (alvo) {
+        if (canon([alvo.titulo, alvo.data, alvo.hora, alvo.obs, alvo.feito]) !== canon([ev.titulo, ev.data, ev.hora, ev.obs, ev.feito])) { Object.assign(alvo, ev); mudou = true; }
+        if (!alvo.google_event_id && ev.google_event_id) { alvo.google_event_id = ev.google_event_id; mudou = true; }
+      } else { local.push(ev); mudou = true; }
+    });
+    if (mudou) { try { localStorage.setItem(App.KEY, JSON.stringify(App.db)); } catch (e) {} }
+    return true;
+  }
+
+  /* Este navegador -> banco: grava (ou atualiza) o compromisso na
+     tabela. Sem conexão ou sem a tabela, devolve false e a Agenda
+     continua só local — nada se perde. */
+  async function agendaSalvar(e) {
+    if (!ativo || !sb || !user || !e || !e.id) return false;
+    try {
+      const inicio = agIso(e.data, e.hora);
+      const linha = {
+        local_id: e.id, google_event_id: e.google_event_id || null,
+        titulo: String(e.titulo || 'Compromisso').slice(0, 160), tipo: e.tipo || 'reuniao',
+        inicio, fim: e._fim || agFim(inicio), descricao: e.obs || '',
+        participantes: (String(e.obs || '').split('\n').find(l => /^participantes:/i.test(l.trim())) || '').slice(0, 500),
+        convidados: agExtrairEmails(e.obs),
+        feito: !!e.feito, cancelado: false,
+        atualizado_por: (user.email || '').toLowerCase()
+      };
+      if (e.google_event_id) {
+        const { data, error } = await sb.from(AGENDA_T).update(linha).eq('google_event_id', e.google_event_id).select('id');
+        if (error) throw error;
+        if (!data || !data.length) {
+          const r2 = await sb.from(AGENDA_T).insert({ ...linha, origem: 'sistema', criado_por: (user.email || '').toLowerCase() });
+          if (r2.error) throw r2.error;
+        }
+      } else {
+        const { error } = await sb.from(AGENDA_T).upsert({ ...linha, origem: 'sistema', criado_por: (user.email || '').toLowerCase() }, { onConflict: 'local_id' });
+        if (error) throw error;
+      }
+      return true;
+    } catch (err) { console.warn('[sync agenda] não salvou no banco:', err.message || err); return false; }
+  }
+
+  /* Apagar: com google_event_id, só marca cancelado (é o cancelado
+     que diz à ponte para cancelar no Google); sem ele, apaga a linha. */
+  async function agendaExcluir(e) {
+    if (!ativo || !sb || !user || !e) return false;
+    try {
+      if (e.google_event_id) {
+        const { error } = await sb.from(AGENDA_T).update({ cancelado: true, atualizado_por: (user.email || '').toLowerCase() }).eq('google_event_id', e.google_event_id);
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from(AGENDA_T).delete().eq('local_id', e.id);
+        if (error) throw error;
+      }
+      return true;
+    } catch (err) { console.warn('[sync agenda] não apagou no banco:', err.message || err); return false; }
+  }
+
+  function agendaOuvir() {
+    if (agendaOuvindo || !sb) return; agendaOuvindo = true;
+    sb.channel('agenda-' + Math.random().toString(36).slice(2))
+      .on('postgres_changes', { event: '*', schema: 'public', table: AGENDA_T }, p => {
+        if (p.eventType === 'DELETE') {
+          const r = p.old; if (!r || !window.App || !App.db) return;
+          const l = App.db.eventos || [], i = l.findIndex(e => (r.local_id && e.id === r.local_id) || (r.google_event_id && e.google_event_id === r.google_event_id));
+          if (i >= 0) { l.splice(i, 1); try { localStorage.setItem(App.KEY, JSON.stringify(App.db)); } catch (e) {} redesenhar(); }
+          return;
+        }
+        agendaCarregar().then(ok => { if (ok) redesenhar(); });
+      })
+      .subscribe();
+  }
+  /* App.db só existe depois de App.load() (ver App.start, js/core.js):
+     espera um pouco e só então carrega a Agenda e liga o tempo real. */
+  function agendaComecar() {
+    if (!ativo || !sb || !user) return;
+    (function esperar() {
+      if (window.App && App.db) { agendaCarregar().then(() => agendaOuvir()); return; }
+      setTimeout(esperar, 500);
+    })();
+  }
+
   /* redesenha a tela, mas nunca no meio de uma edição (janela aberta ou campo em uso) */
   function redesenhar() {
     clearTimeout(redesenho);
@@ -250,5 +392,5 @@ window.Sync = (function () {
   document.addEventListener('click', e => { if (e.target && e.target.id === 'sb-sair') { e.preventDefault(); sair(); } });
   window.addEventListener('beforeunload', e => { if (ativo && (timer || enviando)) { e.preventDefault(); e.returnValue = ''; } });
 
-  return { ativo, iniciar, agendar, rodape, sair, equipe, get estado() { return estado; }, get eu() { return eu; }, get sb() { return sb; }, get user() { return user; } };
+  return { ativo, iniciar, agendar, rodape, sair, equipe, agenda: { carregar: agendaCarregar, salvar: agendaSalvar, excluir: agendaExcluir }, get estado() { return estado; }, get eu() { return eu; }, get sb() { return sb; }, get user() { return user; } };
 })();
