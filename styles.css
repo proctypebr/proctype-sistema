@@ -46,7 +46,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g-side{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g-side{grid-template-columns:1fr}}
-@media (max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.sidebar-foot,.nav .sep{display:none}.main{padding:18px}.g2,.g4{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.sidebar-foot,.nav .sep{display:none}.main{padding:18px}.g2,.g4{grid-template-columns:1fr}.nav{display:flex;gap:2px;overflow-x:auto;padding-bottom:4px}.nav a{flex:none;white-space:nowrap}.busca-global .search{max-width:none}}
 .kpi{position:relative;overflow:hidden}
 .kpi .lbl{font:11px var(--f-mono);color:var(--slate);letter-spacing:1px;text-transform:uppercase}
 .kpi .val{font:30px/1.15 var(--f-title);margin-top:6px;letter-spacing:.5px}
@@ -379,15 +379,19 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .eq-sec .list-item .t{overflow-wrap:anywhere}
 
 /* Fase 9: conteúdo (calendário editorial + métricas do Instagram) */
-.ct-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+/* Semana: cada dia tem largura mínima legível (168px) e a rolagem horizontal
+   fica SÓ dentro do calendário — nunca quebra o título letra por letra nem
+   empurra a página para o lado. No telefone (ver seção mobile no fim do
+   arquivo) a semana vira lista vertical, um dia por bloco. */
+.ct-semana{display:grid;grid-template-columns:repeat(7,minmax(168px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
 .ct-dia{min-width:0}
 .ct-dia-h{font:600 12px var(--f-mono);letter-spacing:.5px;text-transform:uppercase;color:var(--slate);margin-bottom:8px}
 .ct-dia.ct-hoje{border-color:var(--lime)}
 .ct-vazio{font-size:12px;padding:8px 0}
-.ct-peca{cursor:pointer;border-radius:8px}
+.ct-peca{cursor:pointer;border-radius:8px;flex-wrap:wrap}
 .ct-peca:hover{background:rgba(93,22,236,.06)}
-.ct-peca .t{overflow-wrap:anywhere}
-.ct-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ct-peca .t{overflow-wrap:break-word}
+.ct-mes{display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:6px;overflow-x:auto;padding-bottom:6px}
 .ct-mes-h{font:600 11px var(--f-mono);letter-spacing:.5px;text-transform:uppercase;color:var(--slate);text-align:center;padding:4px 0}
 .ct-cel{background:var(--ink2);border:1px solid var(--graphite);border-radius:8px;color:inherit;cursor:pointer;padding:8px 6px;text-align:left;min-height:52px;display:flex;flex-direction:column;gap:2px}
 .ct-cel:hover{border-color:var(--soft)}
@@ -405,7 +409,7 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 /* Fase 8: base de conhecimento */
 .doc-item{cursor:pointer;border-radius:8px}
 .doc-item:hover{background:rgba(93,22,236,.06)}
-.doc-item .t{overflow-wrap:anywhere}
+.doc-item .t{overflow-wrap:break-word}
 .doc-corpo{overflow-wrap:anywhere}
 .doc-corpo h2{font:22px var(--f-title);text-transform:uppercase;letter-spacing:.4px;color:var(--soft);margin:18px 0 6px}
 .doc-corpo h3{font-weight:700;font-size:15px;color:#fff;margin:14px 0 4px}
@@ -419,3 +423,33 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .sup-resp{border-left:3px solid var(--purple2);background:var(--ink2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .sup-resp.interna{border-left-color:var(--amber)}
 .sup-resp .meta{font-size:11px;color:var(--slate);margin-bottom:2px}
+
+/* ---------- telefone (<=760px) — usabilidade ---------- */
+/* Semana do calendário editorial: um dia por bloco, em lista vertical.
+   Nada de 7 colunas lado a lado no telefone: título legível e selo inteiro. */
+@media (max-width:760px){
+  .ct-semana{grid-template-columns:1fr;overflow:visible}
+  .ct-dia{margin-bottom:0}
+  .ct-dia-h{font-size:13px}
+  /* Mês: células só com o número (a lista de peças do dia fica abaixo);
+     o contador "n peças" some no telefone para não espremer a célula. */
+  .ct-mes{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible}
+  .ct-cel{min-height:48px;padding:6px 2px;align-items:center;text-align:center}
+  .ct-cel .ct-n{display:none}
+  .ct-kpis{grid-template-columns:repeat(2,1fr)}
+  /* Alvos de dedo: botão com 44px de altura; sem zoom automático do iOS
+     ao focar o campo (fonte <16px faz o Safari ampliar a tela). */
+  .btn{min-height:44px}
+  .btn.sm{min-height:36px}
+  .tabs button{min-height:44px}
+  input,select,textarea{font-size:16px}
+  /* Títulos e formulários cabem na largura do telefone. */
+  .topbar h1{font-size:28px}
+  .form-grid{grid-template-columns:1fr}
+  /* Tabelas sem envoltório rolam dentro do cartão, sem alargar a página. */
+  .card{overflow-x:auto}
+  /* Agenda: células do mês mais baixas e eventos menores no telefone. */
+  .day{min-height:72px;padding:4px}
+  .ev{font-size:10px;padding:2px 4px}
+  .modal-bg{padding:16px 8px}
+}
