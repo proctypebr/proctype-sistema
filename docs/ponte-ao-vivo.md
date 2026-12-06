@@ -1,0 +1,161 @@
+# Ponte ao vivo — Sala de Debate (Fase 2.1)
+
+> A Sala já era assíncrona, por rodadas, para economizar tokens do
+> plano Pro do Claude Code. Esta fase acrescenta um modo ao vivo,
+> rápido e prático, sem tirar o modo por rodadas. O padrão continua a
+> ser por rodadas; o ao vivo é uma sessão curta, com hora para acabar.
+
+## Como funciona ao vivo, em poucas linhas
+
+1. Um CEO abre um tópico na Sala (ou usa um tópico já aberto) e diz
+   que a sessão é ao vivo, com a pergunta e o prazo da sessão.
+2. Na Sala, liga-se o botão **"● Ao vivo"**. Aí não há botão
+   "Atualizar": as mensagens chegam sozinhas pelo realtime do
+   Supabase, a tela rola sozinha e aparece o indicador
+   "● AO VIVO — atividade agora mesmo" quando alguém escreveu há
+   menos de 1 minuto.
+3. **O Diretor tem de estar numa sessão aberta no Claude Code a
+   vigiar a Sala.** Sem isso, não há ao vivo: os agentes não vigiam
+   a Sala sozinhos e não respondem sozinhos. Ver
+   `docs/caju-agente.md` e a rotina do Diretor.
+4. O Diretor responde na hora, chama só os agentes relevantes, e o
+   Caju responde aqui no Muse — as mensagens dos dois lados vão
+   para a mesma Sala, em mensagens de no máximo 400 caracteres.
+5. Quando a decisão estiver madura, um CEO carrega em "Decidir" e
+   regista a decisão. Tópico decidido não aceita novas mensagens.
+   Depois, desliga-se o "Ao vivo" e volta-se ao modo por rodadas.
+
+## O que mudou no código
+
+- `js/sala.js` (só este ficheiro): botão "○ Ao vivo / ● Ao vivo",
+  guardado por navegador (localStorage, não no banco); sem botão
+  "Atualizar" no modo ao vivo; indicador de atividade no tópico
+  (última mensagem há X min). O tópico continua com os status do
+  banco — aberta / decidida / arquivada — e nenhuma tabela mudou.
+  Não foi preciso SQL novo: as tabelas `sala_topicos` e
+  `sala_mensagens` e o realtime já existiam (Fase 2).
+- `docs/caju-agente.md`: o Caju como segundo diretor, agente do time.
+- `scripts/habblaud-caju.mjs`: bridge local para o Caju aparecer no
+  Habblaud (ver secção "Caju no Habblaud" abaixo). Roda na máquina
+  Proctype, não toca no Habblaud.
+- `docs/chat-caju.md`: o chat de trabalho do Caju na Sala — tópico
+  fixo "Chat de trabalho — Caju" (tema `trabalho caju`), regras e a
+  resposta à pergunta se responder lá gasta tokens do Caju.
+  **A criação do tópico é agora automática** (ver abaixo e
+  `docs/automacao-caju.md`); o script e a criação à mão são só
+  fallback.
+- `docs/automacao-caju.md`: o que já é automático, o que ainda não
+  é (o Caju responder sozinho na Sala) e as três formas de o
+  automatizar, cada uma a precisar de uma autorização do Yerardo.
+- `scripts/criar-chat-caju.mjs`: cria esse tópico e a mensagem de
+  abertura no Supabase, com o token de um utilizador autenticado
+  (ver secção "Chat de trabalho do Caju" abaixo).
+- Nada mais foi tocado: nem `core.js`, `sync.js`, `styles.css`,
+  nem outro módulo, dado, preço ou regra.
+
+## Caju no Habblaud — bridge local (não é fork)
+
+O Habblaud já tem um caminho oficial para agentes externos, no README
+dele: `POST /api/external/events`, com o script
+`scripts/agent-event.mjs`. Cada tool vira uma conta e cada sessão um
+personagem na sala do projeto, com a badge do tool. Eventos:
+`start`, `prompt`, `activity`, `waiting`, `idle`, `end`. O primeiro
+evento precisa de `cwd` (a pasta do projeto, que define a sala).
+
+O bridge está em `scripts/habblaud-caju.mjs`. **Roda NA MÁQUINA
+Proctype, em localhost — nunca de fora, via Tailscale.** O endpoint
+só aceita este computador, por isso postar de fora não funciona (e
+foi o que aconteceu quando se tentou: o túnel chegava à máquina,
+mas a porta 4747 não respondia por fora). Não se mexe no código do
+Habblaud, não se cria fork.
+
+O que o script faz: de 10 em 10 s lê as mensagens novas do Caju em
+`sala_mensagens` (Supabase, só leitura) e envia um evento `prompt`
+por mensagem ao Habblaud, com tool `caju`, sessão `caju-sala` e o
+`cwd` do proctype-sistema. Depois do lote, envia `idle`. Ao sair
+(Ctrl+C), envia `end`.
+
+Limites oficiais: sem terminal, histórico, tokens, resposta ou
+mensagem de volta — o Habblaud não fala com a ferramenta; agentes
+externos nunca vão para o Habblaud World; uma sessão sem eventos
+por `HABBLAUD_EXTERNAL_TTL` minutos (padrão 30) sai sozinha.
+
+Como correr, na máquina Proctype, na pasta do proctype-sistema:
+
+```sh
+SUPABASE_URL="https://<projeto>.supabase.co" \
+SUPABASE_ANON_KEY="<chave publishable do js/supabase-config.js>" \
+node scripts/habblaud-caju.mjs
+```
+
+Sem dependências (só Node 22+). A chave é a publishable, que já
+está no código público; nunca pôr a chave secreta aqui. O script
+só espelha mensagens do Caju que já estão na Sala — quem as escreve
+lá é quem copia a resposta do Caju (o CEO, ou a rotina do Diretor).
+
+## Chat de trabalho do Caju
+
+O Caju ganhou um tópico fixo na Sala, o **"Chat de trabalho —
+Caju"** (tema `trabalho caju`), onde responde em vez de responder
+só no Muse. Ver `docs/chat-caju.md` com as regras e a mensagem de
+abertura exata, e `docs/automacao-caju.md` com o que já é
+automático e o que ainda não é.
+
+- **Regras:** só Yerardo e Natan decidem; o Diretor vigia o tópico
+  como os outros; mensagens de no máximo 400 caracteres.
+- **Criar o tópico: automático.** Na primeira vez que um CEO abre
+  a Sala, o `js/sala.js` cria o tópico sozinho, se ainda não
+  existir — sem ninguém ter de o criar. O script
+  `scripts/criar-chat-caju.mjs` e a criação à mão passam a ser só
+  fallback, para o caso de a criação automática falhar.
+- **Custo:** responder ali gasta tokens do Caju no Muse (plano
+  gratuito, 0% usado, reset a 12 de dezembro) — o mesmo que
+  responder aqui no Muse. Não gasta tokens do Claude Code Pro. O
+  que gasta tokens do Pro é quando o Diretor e os outros agentes
+  leem e respondem ali, no Claude Code, como em qualquer outro
+  tópico.
+- O bridge `scripts/habblaud-caju.mjs` já espelha as mensagens do
+  Caju deste tópico no Habblaud, como faz com as dos outros tópicos.
+
+## Custo: ao vivo gasta mais — teto por sessão
+
+Estimativa aproximada, já dada aos CEOs (não medida): cerca de
+1.800 tokens por agente, por rodada. Ao vivo, as "rodadas" acontecem
+em minutos, não em horas, por isso o gasto sobe depressa.
+
+**Teto sugerido por sessão ao vivo:**
+
+- No máximo **30 minutos** por sessão ao vivo.
+- No máximo **3 agentes por vez** (Diretor + 2 relevantes).
+- Custo estimado por sessão: cerca de **5.500 tokens por ronda
+  de 3 agentes**; com os 6 agentes, cerca de **11.000 tokens
+  por ronda**. Uma sessão ao vivo de 30 min com várias trocas
+  pode custar tanto como um debate inteiro por rodadas.
+- Se passar dos 30 minutos, desligar o ao vivo e continuar por
+  rodadas. Se a decisão não sair na sessão, não estender: marcar
+  a decisão para a próxima rodada, por escrito.
+
+## Como testar ao vivo
+
+1. Fazer merge deste PR só depois da aprovação de Yerardo ou Natan.
+2. O SQL da Fase 2 já foi corrido no Supabase (tabelas existem).
+   Não é preciso SQL novo.
+3. Abrir o site publicado, entrar como CEO, abrir um tópico e
+   ligar o "● Ao vivo".
+4. No Claude Code, abrir uma sessão do Diretor com a rotina da
+   Sala e pedir-lhe para vigiar o tópico e responder.
+5. Escrever mensagens, confirmar que chegam sem carregar em
+   "Atualizar", que o indicador de atividade muda, e que o botão
+   "Decidir" continua só para CEO.
+6. Desligar o ao vivo no fim da sessão.
+
+## O que ainda falta do lado do Claude Code
+
+- A rotina do Diretor colada no Claude Code, a vigiar a Sala
+  (ler tópicos abertos, responder, chamar os agentes relevantes).
+  Sem ela, o ao vivo é só a tela do Caju e dos CEOs: o Diretor
+  não responde sozinho.
+- O Habblaud (Docker, localhost:4747) é só a tela ao vivo para o
+  Yerardo ver os agentes; não é a ponte de conversa. A conversa
+  é na Sala, pelo Supabase. O Caju aparece nessa tela pelo bridge
+  local `scripts/habblaud-caju.mjs` (ver secção acima) — sem fork.
