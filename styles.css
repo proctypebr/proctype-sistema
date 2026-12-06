@@ -378,3 +378,7 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .eq-funil .val{font-size:20px}
 .eq-sec .list-item .t{overflow-wrap:anywhere}
 @media (max-width:1100px){.eq-grid{grid-template-columns:1fr}}
+/* Suporte / pós-venda (Fase 10) */
+.sup-resp{border-left:3px solid var(--purple2);background:var(--ink2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.sup-resp.interna{border-left-color:var(--amber)}
+.sup-resp .meta{font-size:11px;color:var(--slate);margin-bottom:2px}

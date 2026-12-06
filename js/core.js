@@ -3,7 +3,7 @@ window.App = (function () {
   const KEY = 'proctype-sistema-v1';
   const empty = () => ({
     config: Object.assign({}, REF.config), catalogo: JSON.parse(JSON.stringify(REF.catalogo)),
-    clientes: [], orcamentos: [], projetos: [], contas: [], lancamentos: [], recorrentes: [], assinaturas: [], eventos: [], formularios: [], documentos: [], envios: [], importados: [], conteudo: []
+    clientes: [], orcamentos: [], projetos: [], contas: [], lancamentos: [], recorrentes: [], assinaturas: [], eventos: [], formularios: [], documentos: [], envios: [], importados: [], conteudo: [], tickets: [], posvenda: [], depoimentos: [], indicacoes: []
   });
   let db;
   /* load() lê a cópia deste navegador; load(dados) usa os dados vindos do banco on-line */
