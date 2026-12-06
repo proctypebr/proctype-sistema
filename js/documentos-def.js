@@ -161,7 +161,7 @@ REF.mensagens = [
   ['briefing', '📋 Envio do briefing', 'Aqui está o formulário, leva uns 10 minutinhos 👉 {link}\n📸 Dica: mande as fotos como *documento* ou pelo Google Drive, assim não perdem qualidade.'],
   ['pix', '💰 Dados do Pix', '💰 *Dados para pagamento*\nPix ({pixtipo}): {pix}\nNome: {titular}\nValor: {valor} — {referente}\nAssim que pagar, me manda o comprovante que te envio o recibo 😉'],
   ['previa', '👀 Prévia pronta', 'Ficou pronta a primeira prévia! 👀 {link}\nDá uma olhada com calma (no celular também) e me manda *tudo* que quiser ajustar numa mensagem só, tá? Isso conta como a 1ª rodada de ajustes.'],
-  ['entrega', '🚀 Entrega', '🚀 Está no ar! {link}\nTe mandei também o termo de entrega e o recibo. Qualquer erro técnico nos próximos 30 dias é por nossa conta.\nE para seu site continuar sempre atualizado e seguro, temos o plano de manutenção a partir de R$ 59/mês — quer que eu te explique?'],
+  ['entrega', '🚀 Entrega', '🚀 Está no ar! {link}\nTe mandei também o termo de entrega e o recibo. Qualquer erro técnico nos próximos 30 dias é por nossa conta.\nE para seu site continuar sempre atualizado e seguro, temos o plano de manutenção a partir de R$ 99/mês — quer que eu te explique?'],
   ['followup1', '📞 Follow-up D+2', 'Oi, {nome}! Conseguiu ver a proposta? Ficou alguma dúvida que eu possa esclarecer? 😊'],
   ['followup2', '📞 Follow-up D+5', '{nome}, lembrei de você: olha esse trabalho que acabamos de entregar para um(a) {segmento} 👉 {link}. Dá pra fazer algo nessa linha pra você também!'],
   ['followup3', '📞 Follow-up D+10', 'Oi, {nome}! Estou fechando a agenda de projetos deste mês. Ainda faz sentido pra você começar agora ou prefere deixar para depois? Sem problema nenhum, só pra eu me organizar 🙏'],
