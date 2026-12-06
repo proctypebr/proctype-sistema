@@ -26,7 +26,7 @@
     <div class="eq-body">${corpo}</div></section>`;
 
   /* 1) peça de amanhã: evento de conteúdo na Agenda; status vem da Aprovação com título parecido */
-  const ST_CONT = { aguardando: ['Aguardando aprovação', 'warn'], aprovado: ['Aprovado', 'ok'], agendado: ['Agendado', 'ok'], postado: ['Postado', 'pur'], ajustes: ['Ajustes solicitados', 'pur'], cancelado: ['Cancelado', 'bad'] };
+  const ST_CONT = { ideia: ['Ideia', ''], arte_pronta: ['Arte pronta', 'warn'], aguardando: ['Aguardando aprovação', 'warn'], aprovado: ['Aprovado', 'ok'], agendado: ['Agendado', 'ok'], postado: ['Postado', 'pur'], publicado: ['Publicado', 'pur'], ajustes: ['Ajustes solicitados', 'pur'], cancelado: ['Cancelado', 'bad'] };
   /* registros da coleção "conteudo" (preenchidos pela equipe de agentes): formato, data, status e propósito exatos */
   function pecaConteudo() {
     if (!Cargos.pode('conteudo', false)) return null;
