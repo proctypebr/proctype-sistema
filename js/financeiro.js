@@ -97,12 +97,12 @@ App.routes.financeiro = function (el, params) {
   if (params.tab) U.tab = params.tab;
   let tab = U.tab, mes = U.mes;
   el.innerHTML = A.header('// livro caixa e fechamento', 'Controle <em>financeiro</em>', `<input type="month" id="mes" value="${mes}" style="width:auto"><button class="btn" id="ger" title="Cria as cobranças dos planos mensais e as contas das assinaturas do mês">⟳ Gerar cobranças do mês</button>`) +
-    A.tabs([['resumo', 'Fechamento do mês'], ['lanc', 'Lançamentos'], ['receber', 'A receber'], ['pagar', 'A pagar'], ['rec', 'Recorrentes (MRR)'], ['ass', 'Assinaturas']], tab) + '<div id="fc"></div>';
+    A.tabs([['resumo', 'Fechamento do mês'], ['proj', 'Projeção'], ['lanc', 'Lançamentos'], ['receber', 'A receber'], ['pagar', 'A pagar'], ['rec', 'Recorrentes (MRR)'], ['ass', 'Assinaturas']], tab) + '<div id="fc"></div>';
   A.bindTabs(el, t => { tab = U.tab = t; el.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); draw(); });
   el.querySelector('#mes').onchange = e => { mes = U.mes = e.target.value || mes; draw(); };
   el.querySelector('#ger').onclick = () => { const n = A.gerarMes(mes); A.toast(n ? n + ' cobrança(s) criada(s)' : 'Tudo já gerado para este mês'); draw(); };
   const box = el.querySelector('#fc');
-  const draw = () => ({ resumo, lanc, receber: () => contas('receber'), pagar: () => contas('pagar'), rec, ass })[tab]();
+  const draw = () => ({ resumo, proj: () => App.projecao(box, mes), lanc, receber: () => contas('receber'), pagar: () => contas('pagar'), rec, ass })[tab]();
 
   function resumo() {
     const L = db.lancamentos.filter(l => A.monthKey(l.data) === mes);

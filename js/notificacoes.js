@@ -6,7 +6,7 @@
   let itens = [], aberto = false, btn, painel;
   const sb = () => window.Sync && Sync.sb;
   const quando = s => { const m = Math.round((Date.now() - new Date(s)) / 6e4); return m < 1 ? 'agora' : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : new Date(s).toLocaleDateString('pt-BR'); };
-  const ICONE = { aprovacao: '✔', decisao: '⚑', sla: '⏱', tarefa: '☐', comentario: '✎' };
+  const ICONE = { aprovacao: '✔', decisao: '⚑', sla: '⏱', tarefa: '☐', comentario: '✎', cobranca: '$' };
 
   function montar() {
     btn = document.createElement('button');
