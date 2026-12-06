@@ -1,49 +1,55 @@
-/* BATE PAPO (antes "Sala de debate") — Fase 4: apagar chat, editar
-   título/descrição, criar chat com pessoa ou agente de IA, fixar chat.
-   - Apagar chat: quem criou o chat ou CEO/gerente apaga o chat e
-     todas as mensagens (o banco apaga as mensagens junto, cascade
-     da Fase 2). Botão "🗑️ Apagar chat" no topo do chat, com
-     confirmação "Apagar este chat e todas as mensagens?".
-   - Editar: quem criou ou CEO/gerente edita o título (3–160) e a
-     descrição (opcional, até 300). Botão "✏️ Editar" no topo do chat.
-     A descrição aparece no topo do chat, abaixo do título.
-   - Fixar: quem criou ou CEO/gerente fixa/desafixa o chat. Botão
-     "📌 Fixar" no topo do chat. Chats fixados ficam no topo da
-     lista, com 📌, antes do chat do Caju e dos outros — como no
-     WhatsApp. O fixado é salvo no banco (coluna fixado), por isso
-     vale para todo mundo, não só para quem fixou.
-   - Criar chat com pessoa ou agente de IA: o botão "+ Chat com
-     pessoa ou agente" pergunta primeiro o tipo (pessoa ou agente
-     de IA) e depois com quem. Pessoa = membro do time (tema
-     "direto"); agente de IA = Diretor, López, Claudio, Geraldo,
-     Bia, Harve, Luci ou Caju (tema "agente"). O título sugere
-     "Chat com <nome>" e pode ser editado antes de criar. Nunca
-     duplica: se já houver um chat aberto com essa pessoa/agente,
-     ele é aberto. Limite honesto: os agentes de IA NÃO respondem
-     sozinhos — só respondem quando a sessão deles no Claude Code
-     estiver vigiando o Bate Papo, ou quando forem chamados com
-     @menção. O tema "agente" só organiza o chat.
-   - O resto não muda: estilo WhatsApp, ao vivo sempre ligado, sem
-     botão "Atualizar", mensagens ≤400, últimas 100, imutáveis, só
-     Yerardo/Natan (CEO/gerente) decidem — e decidir continua só
-     para CEO/gerente no banco (Fase 4: a policy de edição não
-     deixa o criador mudar status nem decisão). Até rodar
-     supabase/fase4-batepapo.sql no Supabase, apagar/editar/fixar
-     e criar chat com agente ou grupo dão "sem permissão" (RLS da
-     Fase 3); sem a Fase 4, o RLS antigo ainda vale.
-   - Mais Fase 4 (estilo WhatsApp): pesquisar mensagem no chat,
-     responder (cita a original), reagir com emoji (👍❤️😂🎉👏😮),
-     foto/arquivo e áudio, chat em grupo, quem está online e
-     digitando, lido/visto (✓✓), silenciar, arquivar (some da
-     lista, com "Ver arquivados") e encaminhar mensagem para
-     outro chat. Honesto: foto/arquivo/áudio precisam do bucket
-     'bate-papo' no Supabase Storage — hoje NÃO existe nenhum
-     bucket no projeto (verificado em 06/12/2026), por isso o
-     envio falha com aviso até o bucket ser criado; o áudio
-     gravado sem bucket fica só tocável na hora, no próprio
-     navegador. Online/digitando usa o Presence do Realtime e
-     só vale enquanto o Bate Papo está aberto. Lido/visto conta
-     só quem abriu o chat (tabela sala_leituras). */
+/* BATE PAPO (antes "Sala de debate") — Fase 5: estética do sistema,
+   ações da bolha ao tocar, chat de REUNIÃO (só lá se decide),
+   comandos /CLEAR /HELP /RESUMO /ARQUIVAR /FIXAR e voz automática.
+   - Ícones: SÓ glifos de texto no estilo do menu (index.html, dentro
+     de <span class="ic">: ◧ ▥ ☺ ∑ ✎ ☰ ✍ ✔ ▤ ⚙ ☐ ▦ $ ☷ ⚑). Nada de
+     emoji como ícone no BATE PAPO — nem pin, sino, lixeira, lápis,
+     lupa, pessoa, robô, grupo, balão, círculo verde, calendário,
+     clipe ou microfone em forma de emoji.
+     nas reações (👍❤️😂🎉👏😮), que são conteúdo, não ícone.
+   - Bolhas: cores do sistema (roxo para as minhas, --ink2 para as
+     dos outros, borda --graphite). Sem botõezinhos sempre visíveis:
+     ao tocar/clicar numa bolha ela fica selecionada (borda lima) e
+     só aí aparecem Responder, Encaminhar e os emojis de reação, com
+     alvo de toque confortável (mín. 36 px). Tocar noutro lugar
+     esconde. Os botões do topo do chat (Decidir, Editar, Fixar,
+     Silenciar, Arquivar, Marcar reunião, Apagar) usam o mesmo .btn
+     do sistema, agrupados numa barra só, sem poluição visual.
+   - REUNIÃO (tema "reuniao", ícone ▦): chat com título, data e
+     pauta. As decisões ficam num painel próprio no topo do chat
+     (tabela sala_decisoes, Fase 5) e o chat NÃO fecha ao decidir.
+     DECIDIR SÓ EXISTE EM CHAT DE REUNIÃO: nenhum outro chat
+     (direto, agente, grupo, tópico de decisão) mostra o botão
+     Decidir. Só CEO/gerente regista decisões.
+   - Comandos (digitados como mensagem, não vão como mensagem):
+     /HELP lista os comandos; /CLEAR apaga todas as mensagens do
+     chat (só quem criou ou CEO/gerente, com confirmação) para a
+     próxima rodada não ter de reler o histórico — economiza tokens;
+     /RESUMO só marca o pedido (não gera o resumo sozinho);
+     /ARQUIVAR arquiva; /FIXAR fixa/desafixa. Comando desconhecido:
+     "Comando não reconhecido, digite /HELP".
+   - Voz automática (sem gastar tokens): as mensagens dos agentes
+     são FALADAS sozinhas quando chegam, com a voz de cada um, e o
+     texto aparece sempre no chat. A voz vem do navegador
+     (SpeechSynthesis, vozes pt-BR do aparelho), não de servidor
+     nem de IA — por isso não gasta tokens do Claude nem do Muse.
+     Cada agente tem voz própria (ver VOZES abaixo). O clique que
+     abre o BATE PAPO já libera o áudio; se o navegador ainda
+     bloquear, aparece "Toque uma vez para liberar a voz".
+     Painel de voz no topo do chat, estilo Meet: círculos com as
+     iniciais de cada participante, com anel luminoso em quem está
+     a falar, e o chat escrito continua visível ao lado/abaixo.
+   - Mensagem de voz (gravação): grava com o microfone, envia para
+     o bucket 'bate-papo' e toca na bolha; a transcrição usa o
+     SpeechRecognition do navegador (grátis, sem tokens) quando
+     disponível — senão o texto diz "transcrição indisponível
+     neste navegador". Não é sala de voz ao vivo (isso precisaria
+     de um serviço de áudio em tempo real, fora deste PR).
+   - O resto não muda: ao vivo sempre ligado, sem botão "Atualizar",
+     mensagens ≤400, últimas 100, imutáveis, menções @caju/@diretor/
+     @todos. Até rodar supabase/fase5-batepapo.sql no Supabase,
+     criar reunião, registar decisão e /CLEAR dão "sem permissão". */
+
 (function () {
   const A = App;
   const MAX_MSG = 400;
@@ -53,6 +59,39 @@
   const CAJU_ABERTURA = 'Olá, Yerardo e Natan. Este é o meu chat de trabalho no Bate Papo: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.'; // 227 caracteres, dentro do limite de 400
   const TEMA_DIRETO = 'direto';
   const TEMA_AGENTE = 'agente';
+  const TEMA_REUNIAO = 'reuniao';
+// Ícones do BATE PAPO: glifos de texto, mesmo estilo do menu do sistema
+// (index.html <span class="ic">). Nada de emoji como ícone.
+const IC = { pin: '⚑', reply: '↩', forward: '↪', react: '☺', mute: '⊘', som: '♪', arquivo: '▤', apagar: '✕', editar: '✎', busca: '⌕', pessoa: '☺', agente: '⚙', grupo: '☷', caju: '◧', reuniao: '▦', online: '●', audio: '♪', anexo: '⧉', decisao: '✔', voz: '♪' };
+// Vozes (Fase 5): cada pessoa/agente tem UMA voz própria. A voz vem do
+// navegador/aparelho (SpeechSynthesis, vozes pt-BR), NÃO de servidor
+// nem de serviço de IA — por isso falar não gasta tokens. O código
+// escolhe a melhor voz pt-BR feminina/masculina disponível no
+// navegador; o mapa abaixo fixa o tom (pitch) e a velocidade (rate)
+// de cada um, para Luci e Bia (duas vozes femininas) e os homens
+// serem distinguíveis mesmo quando o navegador só tem 1 voz pt-BR
+// de cada género. Mulheres: Luci (Comercial), Bia (Operações).
+// Homens: Diretor, López, Claudio, Geraldo, Harve, Caju, Yerardo,
+// Natan. Caju é voz masculina por defeito (dá para mudar aqui).
+// Os nomes exatos das vozes variam por navegador/aparelho (Chrome,
+// Edge, Android e iOS têm vozes pt-BR próprias); o código casa pelo
+// género e usa tom/velocidade diferentes por pessoa como reforço.
+const VOZES = {
+  'agente-diretor@proctype.app': { sexo: 'm', tom: 0.85, vel: 0.95 },
+  'agente-lopez@proctype.app': { sexo: 'm', tom: 1.15, vel: 1.05 },
+  'agente-claudio@proctype.app': { sexo: 'm', tom: 0.9, vel: 1.0 },
+  'agente-geraldo@proctype.app': { sexo: 'm', tom: 0.8, vel: 0.9 },
+  'agente-harve@proctype.app': { sexo: 'm', tom: 1.1, vel: 1.1 },
+  'agente-luci@proctype.app': { sexo: 'f', tom: 1.25, vel: 1.05 },
+  'agente-bia@proctype.app': { sexo: 'f', tom: 1.0, vel: 0.95 },
+  'agente-caju@proctype.app': { sexo: 'm', tom: 1.0, vel: 1.0 },
+  'yerardo@proctype.app': { sexo: 'm', tom: 0.95, vel: 1.0 },
+  'natan@proctype.app': { sexo: 'm', tom: 1.05, vel: 0.95 }
+};
+const VOZ_GENERO = {
+  f: ['female', 'feminina', 'mulher', 'luciana', 'fernanda', 'maria', 'francisca', 'heloisa', 'heloísa', 'camila', 'ana', 'beatriz', 'larissa', 'isabela', 'vitoria', 'vitória', 'alice', 'helena'],
+  m: ['male', 'masculino', 'homem', 'daniel', 'antonio', 'antônio', 'joao', 'joão', 'carlos', 'paulo', 'pedro', 'rafael', 'thiago', 'felipe', 'miguel', 'gabriel']
+};
   // Agentes de IA da PROCTYPE (e-mails no padrão agente-<nome>@proctype.app).
   // A lista de quem aparece no seletor vem primeiro dos membros com
   // papel "agente" no banco; estes fixos só completam quem faltar lá.
@@ -72,6 +111,9 @@
   let ultimaMsgEm = null, ultimas = {}; // ultimas[topico_id] = { texto, criado_em, autor_nome }
   let reacoes = {}, leituras = {}, silenciados = {}; // reacoes[mensagem_id] = [{autor, emoji}], leituras[leitor] = lido_ate, silenciados[topico_id] = true
   let mostrarArquivados = false, busca = '', replyTo = null, presenca = {}, canalPresenca = null;
+  let msgSelecionada = null, decisoes = {}; // decisoes[topico_id] = [{decisao, decidido_por, decidido_em}]
+  let vozGlobal = true, vozPronta = false, falandoMsgId = null;
+  try { vozGlobal = localStorage.getItem('bp-voz-global') !== '0'; } catch (e) { }
   let digitandoTimer = null, gravacao = null; // gravacao = { rec, partes } do MediaRecorder
   const EMOJIS = ['👍', '❤️', '😂', '🎉', '👏', '😮'];
   const BUCKET = 'bate-papo'; // Storage: criar o bucket público 'bate-papo' no Supabase (ver fase4-batepapo.sql, seção 9)
@@ -98,6 +140,150 @@
     return deMembros.concat(fixos);
   };
   const dataCurta = s => s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  const ehReuniao = t => t && t.tema === TEMA_REUNIAO;
+  // ---------- voz automática (Fase 5) ----------
+  // A voz vem do navegador/aparelho (SpeechSynthesis, vozes pt-BR),
+  // não de servidor nem de IA: falar não gasta tokens do Claude nem
+  // do Muse. O clique que abre o BATE PAPO já é o gesto que libera
+  // o áudio (desbloquearVoz corre no primeiro pointerdown/keydown
+  // da página); se o navegador ainda bloquear, aparece o aviso
+  // "Toque uma vez para liberar a voz" no painel de voz.
+  function hashStr(x) { let h = 0; const v = String(x || ''); for (let i = 0; i < v.length; i++) { h = (h * 31 + v.charCodeAt(i)) | 0; } return h; }
+  function carregarVozes() {
+    try {
+      if (!('speechSynthesis' in window)) return [];
+      const todas = window.speechSynthesis.getVoices() || [];
+      return todas.filter(v => (v.lang || '').toLowerCase().replace('_', '-').indexOf('pt-br') === 0);
+    } catch (e) { return []; }
+  }
+  // Escolhe a voz de uma pessoa: melhor voz pt-BR do género dela
+  // disponível no navegador + tom/velocidade próprios do mapa VOZES.
+  // Cada pessoa tem um índice fixo dentro da lista do seu género,
+  // para duas pessoas do mesmo género não calharem na mesma voz;
+  // quando o navegador só tem 1 voz do género, o tom e a velocidade
+  // diferentes continuam a distinguir as vozes.
+  function vozPara(email) {
+    const em = String(email || '').toLowerCase();
+    const perfil = VOZES[em] || null;
+    const sexo = perfil ? perfil.sexo : 'm';
+    const lista = carregarVozes();
+    const chaves = VOZ_GENERO[sexo] || [];
+    const doSexo = lista.filter(v => { const n = (v.name || '').toLowerCase(); return chaves.some(c => n.indexOf(c) !== -1); });
+    const candidatas = doSexo.length ? doSexo : lista;
+    const ordem = Object.keys(VOZES);
+    const idx = perfil ? Math.max(0, ordem.indexOf(em)) : Math.abs(hashStr(em));
+    const voz = candidatas.length ? candidatas[idx % candidatas.length] : null;
+    const tom = perfil ? perfil.tom : 0.9 + (Math.abs(hashStr(em)) % 5) * 0.1;
+    const vel = perfil ? perfil.vel : 0.95 + (Math.abs(hashStr(em)) % 3) * 0.05;
+    return { voz, tom, vel };
+  }
+  function vozLigadaChat(t) {
+    if (!vozGlobal) return false;
+    if (!t) return true;
+    try { return localStorage.getItem('bp-voz-' + t.id) !== '0'; } catch (e) { return true; }
+  }
+  function desbloquearVoz() {
+    try {
+      if (vozPronta) return;
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+      if (window.AudioContext || window.webkitAudioContext) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!desbloquearVoz.ctx) desbloquearVoz.ctx = new AC();
+        if (desbloquearVoz.ctx.state === 'suspended') desbloquearVoz.ctx.resume();
+      }
+      vozPronta = true;
+      const aviso = document.querySelector('#bp-voz-aviso');
+      if (aviso) aviso.style.display = 'none';
+    } catch (e) { /* voz é opcional */ }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('pointerdown', desbloquearVoz);
+    document.addEventListener('keydown', desbloquearVoz);
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.onvoiceschanged = () => carregarVozes(); } catch (e) { } }
+  }
+  // Fala uma mensagem que acabou de chegar, com a voz de quem escreveu.
+  // Só fala mensagens dos outros, só no chat aberto, só com a voz ligada
+  // e só depois do gesto do usuário (sem gesto o navegador bloqueia).
+  function falarMensagem(m) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      if (!vozGlobal || !vozPronta) return;
+      const t = topico();
+      if (!vozLigadaChat(t)) return;
+      if (!m || m.autor === eu()) return;
+      const texto = String(m.texto || '').replace(/https?:\/\/\S+/g, '').trim();
+      if (!texto) return;
+      const cfg = vozPara(m.autor);
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'pt-BR';
+      if (cfg.voz) u.voice = cfg.voz;
+      u.pitch = cfg.tom; u.rate = cfg.vel;
+      u.onstart = () => { falandoMsgId = m.id; desenharMsgs(false); desenharPainelVoz(); };
+      u.onend = u.onerror = () => { if (falandoMsgId === m.id) { falandoMsgId = null; desenharMsgs(false); desenharPainelVoz(); } };
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* voz é opcional */ }
+  }
+  function pararVoz() {
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) { }
+    falandoMsgId = null;
+  }
+  // ---------- painel de voz (estilo Meet) ----------
+  function corAvatar(email) {
+    const cores = ['#5D16EC', '#7A3BFF', '#B2FF4F', '#A99BF0', '#4FE3A1', '#FFC24F', '#FF5C7A'];
+    return cores[Math.abs(hashStr(email || '')) % cores.length];
+  }
+  function iniciais(nome) {
+    const p = String(nome || '?').trim().split(/\s+/);
+    return (p[0] ? p[0][0] : '?').toUpperCase() + (p.length > 1 ? p[1][0].toUpperCase() : '');
+  }
+  function participantesDoChat() {
+    const t = topico();
+    if (!t) return [];
+    const porEmail = {};
+    const por = (email, nome) => { if (!email) return; const e = String(email).toLowerCase(); if (!porEmail[e]) porEmail[e] = nome || nomeDe(e); };
+    por(t.criado_por);
+    (msgs || []).forEach(m => por(m.autor, m.autor_nome));
+    por(eu());
+    if (ehAgente(t)) { const ag = agentesIA().find(a => t.titulo.indexOf(a.nome) !== -1); if (ag) por(ag.email, ag.nome); }
+    return Object.keys(porEmail).map(e => ({ email: e, nome: porEmail[e] }));
+  }
+  function desenharPainelVoz() {
+    const el = boxChat && boxChat.querySelector('#bp-voz-painel');
+    if (!el) return;
+    const t = topico();
+    if (!t) { el.innerHTML = ''; return; }
+    const partes = participantesDoChat();
+    const falando = falandoMsgId ? (msgs || []).find(m => m.id === falandoMsgId) : null;
+    const nomeFalando = falando ? (falando.autor_nome || nomeDe(falando.autor)) : '';
+    const ligada = vozLigadaChat(t);
+    el.innerHTML = `<div class="card" style="margin-bottom:14px"><div class="row between"><h3 style="margin:0">Voz — quem está a falar</h3><button class="btn sm" id="bp-voz-toggle">${IC.voz} Voz ${ligada ? 'ligada' : 'desligada'}</button></div>
+    <div class="muted" style="font-size:12px;margin-top:4px">${falando ? 'A falar agora: <b>' + A.esc(nomeFalando) + '</b>' : 'As mensagens dos agentes são faladas automaticamente quando chegam, cada uma com a sua voz. O texto aparece sempre no chat.'}</div>
+    <div id="bp-voz-aviso" class="alert warn" style="display:${vozPronta || !('speechSynthesis' in window) ? 'none' : 'block'}">Toque uma vez para liberar a voz</div>
+    <div class="bp-vozes">${partes.map(p => { const f = falando && String(falando.autor).toLowerCase() === p.email; return `<div class="bp-voz${f ? ' falando' : ''}" title="${A.esc(p.nome)}"><span class="bp-avatar" style="background:${corAvatar(p.email)}">${A.esc(iniciais(p.nome))}</span><span>${A.esc(p.nome)}</span></div>`; }).join('')}</div></div>`;
+    const tg = el.querySelector('#bp-voz-toggle');
+    if (tg) tg.onclick = () => { const agora = !vozLigadaChat(t); try { localStorage.setItem('bp-voz-' + t.id, agora ? '1' : '0'); } catch (e) { } if (!agora) pararVoz(); desenharChat(); };
+  }
+  // ---------- decisões da reunião ----------
+  async function carregarDecisoes() {
+    try {
+      if (!topicoId) return;
+      const r = await sb().from('sala_decisoes').select('*').eq('topico_id', topicoId).order('decidido_em', { ascending: true });
+      if (r.error) return;
+      decisoes[topicoId] = r.data || [];
+      desenharDecisoes();
+    } catch (e) { /* decisões são opcionais sem a Fase 5 */ }
+  }
+  function desenharDecisoes() {
+    const el = boxChat && boxChat.querySelector('#bp-decisoes');
+    if (!el) return;
+    const t = topico();
+    if (!t || !ehReuniao(t)) { el.innerHTML = ''; return; }
+    const lista = decisoes[t.id] || [];
+    el.innerHTML = `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">${IC.decisao} Decisões desta reunião (${lista.length})</h3>` +
+      (lista.length ? lista.map((d, i) => `<div class="res-row"><span><b>${i + 1}.</b> ${A.esc(d.decisao)}</span><span class="muted" style="font-size:12px">${A.esc(nomeDe(d.decidido_por))} · ${dataCurta(d.decidido_em)}</span></div>`).join('')
+        : `<div class="muted" style="font-size:13px">Nenhuma decisão registada ainda. Só CEO/gerente regista decisões, com o botão Decidir.</div>`) + `</div>`;
+  }
+
   const horaCurta = s => s ? new Date(s).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
 
   // Uma consulta lenta/falhada não pode travar a lista inteira:
@@ -176,6 +362,7 @@
     msgs = (r.data || []).reverse();
     if (msgs.length) ultimaMsgEm = msgs[msgs.length - 1].criado_em;
     carregarReacoes(); carregarLeituras(); marcarLido(); // não bloqueiam
+    if (topico() && ehReuniao(topico())) carregarDecisoes();
     return msgs;
   }
   // Reações do chat aberto (tabela sala_reacoes, Fase 4).
@@ -224,12 +411,16 @@
         desenharLista();
         if (m && m.topico_id === topicoId && !modalAberto()) {
           if (!msgs) msgs = [];
-          if (!msgs.find(x => x.id === m.id)) msgs.push(m);
+          if (!msgs.find(x => x.id === m.id)) { msgs.push(m); falarMensagem(m); }
           desenharMsgs(true); marcarLido();
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sala_reacoes' }, () => { if (topicoId) carregarReacoes(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sala_leituras' }, () => { if (topicoId) carregarLeituras(); })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sala_decisoes' }, payload => {
+        const d = payload && payload.new;
+        if (d && d.topico_id === topicoId) { (decisoes[topicoId] = decisoes[topicoId] || []).push(d); desenharDecisoes(); }
+      })
       .subscribe();
   }
   // Presença (Realtime Presence, supabase-js v2): quem está com o
@@ -267,7 +458,7 @@
     const dig = on.filter(p => p.digitando);
     el.innerHTML = dig.length
       ? `<span style="color:#5D16EC">${A.esc(dig.map(p => p.nome).join(', '))} digitando…</span>`
-      : on.length ? `<span>🟢 Online aqui: ${A.esc(on.map(p => p.nome).join(', '))}</span>` : '';
+      : on.length ? `<span style="color:var(--green)">● Online aqui: ${A.esc(on.map(p => p.nome).join(', '))}</span>` : '';
   }
   const espera = setInterval(() => { if (sb() && Sync.eu) { clearInterval(espera); carregarTopicos().catch(e => console.warn('[bate-papo]', msgErro(e))); ouvir(); iniciarPresenca(); } }, 1000);
 
@@ -278,18 +469,32 @@
     if (params && params.id) topicoId = params.id;
     el.innerHTML = `<style>
       .bp{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}
-      .bp-lista .bp-item{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line,#eee);background:none;cursor:pointer}
-      .bp-lista .bp-item.sel{background:rgba(93,22,236,.12)}
+      .bp-lista .bp-item{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--graphite);background:none;cursor:pointer;color:#ECEAF5}
+      .bp-lista .bp-item:hover{background:var(--ink2)}
+      .bp-lista .bp-item.sel{background:rgba(93,22,236,.16)}
       .bp-lista .bp-item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .bp-lista .bp-item .bp-prev{display:block;font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .bp-lista .bp-item .bp-prev{display:block;font-size:12px;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .bp-msgs{height:52vh;min-height:280px;overflow-y:auto;padding:6px 4px}
-      .bp-balao{max-width:80%;padding:8px 12px;border-radius:12px}
+      .bp-balao{max-width:80%;padding:10px 12px;border-radius:var(--r);background:var(--ink2);border:1px solid var(--graphite);color:#ECEAF5;cursor:pointer}
+      .bp-balao.minha{background:var(--purple);border-color:var(--purple);color:#fff}
+      .bp-balao.sel{border-color:var(--lime);box-shadow:0 0 0 2px rgba(178,255,79,.35)}
+      .bp-balao.falando{border-color:var(--lime);box-shadow:0 0 0 2px rgba(178,255,79,.35)}
+      .bp-acoes{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+      .bp-acoes .btn{min-height:36px;padding:8px 12px}
+      .bp-acoes .bp-emoji{min-width:36px;min-height:36px;font-size:18px;padding:6px 8px}
+      .bp-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+      .bp-vozes{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+      .bp-voz{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--slate);min-width:52px;text-align:center}
+      .bp-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--f-mono);color:#fff;border:2px solid transparent}
+      .bp-voz.falando .bp-avatar{border-color:var(--lime);animation:bp-falar 1s ease-in-out infinite}
+      @keyframes bp-falar{0%,100%{box-shadow:0 0 0 3px rgba(178,255,79,.35),0 0 12px rgba(178,255,79,.4)}50%{box-shadow:0 0 0 6px rgba(178,255,79,.15),0 0 22px rgba(178,255,79,.7)}}
       @media (max-width:760px){.bp{grid-template-columns:1fr}.bp-msgs{height:46vh}}
     </style>` +
       A.header('// bate-papo ao vivo — como o WhatsApp', 'BATE PAPO',
         (chefe() ? `<button class="btn pri" id="bp-novo">+ Novo chat</button> ` : '') +
-        `<button class="btn" id="bp-pessoa">+ Chat com pessoa ou agente</button>`) +
-      `<div class="card" style="margin-bottom:14px"><div class="muted" style="font-size:12px">● Ao vivo: as mensagens chegam sozinhas, sem atualizar a página e sem a tela reiniciar. Clique num chat à esquerda para abrir a conversa. 1 ideia por mensagem, até 400 caracteres. Só os CEOs decidem — o botão Decidir só aparece nos chats de decisão. Chats fixados 📌 ficam no topo da lista. Agenda ↔ Google Calendar: ainda não ligada — ver docs/google-agenda-sync.md.</div></div>` +
+        `<button class="btn" id="bp-pessoa">+ Chat com pessoa ou agente</button> ` +
+        `<button class="btn" id="bp-voz-global">${IC.voz} Voz ${vozGlobal ? 'ligada' : 'desligada'}</button>`) +
+      `<div class="card" style="margin-bottom:14px"><div class="muted" style="font-size:12px">● Ao vivo: as mensagens chegam sozinhas, sem atualizar a página e sem a tela reiniciar. Clique num chat à esquerda para abrir a conversa. 1 ideia por mensagem, até 400 caracteres. Decisões só em chats de reunião — só os CEOs decidem. Chats fixados ficam no topo da lista. Comandos: /HELP, /CLEAR, /RESUMO, /ARQUIVAR, /FIXAR. Toque numa bolha para responder, encaminhar ou reagir. Agenda ↔ Google Calendar: ainda não ligada — ver docs/google-agenda-sync.md.</div></div>` +
       `<div class="bp"><div class="card bp-lista" id="bp-lista"><div class="empty">Carregando chats…</div></div>` +
       `<div id="bp-chat"><div class="empty">Escolha um chat à esquerda.</div></div></div>`;
 
@@ -307,6 +512,8 @@
     if (btnNovo) btnNovo.onclick = () => novoTopico();
     const btnPessoa = el.querySelector('#bp-pessoa');
     if (btnPessoa) btnPessoa.onclick = () => novoChatPessoa();
+    const btnVozG = el.querySelector('#bp-voz-global');
+    if (btnVozG) btnVozG.onclick = () => { vozGlobal = !vozGlobal; try { localStorage.setItem('bp-voz-global', vozGlobal ? '1' : '0'); } catch (e) { } if (!vozGlobal) pararVoz(); btnVozG.textContent = IC.voz + ' Voz ' + (vozGlobal ? 'ligada' : 'desligada'); desenharPainelVoz(); desenharMsgs(false); };
     boxLista = el.querySelector('#bp-lista');
     boxChat = el.querySelector('#bp-chat');
 
@@ -330,12 +537,13 @@
       ? ordenados.map(t => {
           const u = ultimas[t.id];
           const dig = digitandoEm(t.id);
-          return `<button class="bp-item ${t.id === topicoId ? 'sel' : ''}" data-chat="${t.id}"><b>${t.fixado ? '📌 ' : ''}${ehCaju(t) ? '💬 ' : ehDireto(t) ? '👤 ' : ehAgente(t) ? '🤖 ' : t.tema === 'grupo' ? '👥 ' : ''}${A.esc(t.titulo)}${silenciados[t.id] ? ' 🔇' : ''}</b><span class="bp-prev">${dig.length ? '<span style="color:#5D16EC">' + A.esc(dig.map(p => p.nome).join(', ')) + ' digitando…</span>' : u ? A.esc((u.autor_nome || '') + ': ' + (u.texto || '')) : A.esc((t.tema || 'sem tema') + ' · ' + (t.status === 'aberta' ? 'Aberta' : t.status === 'decidida' ? 'Decidida' : 'Arquivada'))}</span><span class="bp-prev">${horaCurta((u && u.criado_em) || t.criado_em)}${t.status !== 'aberta' ? ' · ' + t.status : ''}</span></button>`;
+          return `<button class="bp-item ${t.id === topicoId ? 'sel' : ''}" data-chat="${t.id}"><b>${t.fixado ? IC.pin + ' ' : ''}${ehCaju(t) ? IC.caju + ' ' : ehReuniao(t) ? IC.reuniao + ' ' : ehDireto(t) ? IC.pessoa + ' ' : ehAgente(t) ? IC.agente + ' ' : t.tema === 'grupo' ? IC.grupo + ' ' : ''}${A.esc(t.titulo)}${silenciados[t.id] ? ' ' + IC.mute : ''}</b><span class="bp-prev">${dig.length ? '<span style="color:#5D16EC">' + A.esc(dig.map(p => p.nome).join(', ')) + ' digitando…</span>' : u ? A.esc((u.autor_nome || '') + ': ' + (u.texto || '')) : A.esc((t.tema || 'sem tema') + ' · ' + (t.status === 'aberta' ? 'Aberta' : t.status === 'decidida' ? 'Decidida' : 'Arquivada'))}</span><span class="bp-prev">${horaCurta((u && u.criado_em) || t.criado_em)}${t.status !== 'aberta' ? ' · ' + t.status : ''}</span></button>`;
         }).join('') + `<div style="padding:10px 12px"><button class="btn" id="bp-arquivados" style="font-size:12px">${mostrarArquivados ? 'Esconder arquivados' : 'Ver arquivados'}</button></div><div class="muted" style="font-size:11px;padding:0 12px 10px">Google Calendar: não ligado ainda.</div>`
       : `<div class="empty">Nenhum chat ainda. ${chefe() ? 'Crie o primeiro em “+ Novo chat”.' : 'Um CEO/gerente cria o primeiro chat.'}</div><div style="padding:10px 12px"><button class="btn" id="bp-arquivados" style="font-size:12px">${mostrarArquivados ? 'Esconder arquivados' : 'Ver arquivados'}</button></div>`;
     const btnArq2 = boxLista.querySelector('#bp-arquivados');
     if (btnArq2) btnArq2.onclick = () => { mostrarArquivados = !mostrarArquivados; desenharLista(); };
     boxLista.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => {
+      pararVoz(); msgSelecionada = null;
       topicoId = b.dataset.chat;
       try { localStorage.setItem('sala-topico', topicoId); } catch (e) { }
       desenharLista(); desenharChat(); atualizarPresenca(false);
@@ -349,17 +557,19 @@
     const aberta = t.status === 'aberta';
     const gerir = podeGerir(t);
     boxChat.innerHTML = `<div class="card" style="margin-bottom:14px">
-        <div class="row between"><h3 style="margin:0">${t.fixado ? '📌 ' : ''}${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
+        <div class="row between"><h3 style="margin:0">${t.fixado ? IC.pin + ' ' : ''}${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
         ${t.descricao ? `<div class="muted" style="font-size:13px;margin-top:6px">${A.esc(t.descricao)}</div>` : ''}
-        <div class="muted" style="font-size:12px;margin-top:6px">${ehDireto(t) ? 'Conversa direta' : ehAgente(t) ? 'Chat com agente de IA' : t.tema === 'grupo' ? 'Chat em grupo' : ehCaju(t) ? 'Chat de trabalho — Caju' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})</div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${ehReuniao(t) ? 'Chat de reunião' : ehDireto(t) ? 'Conversa direta' : ehAgente(t) ? 'Chat com agente de IA' : t.tema === 'grupo' ? 'Chat em grupo' : ehCaju(t) ? 'Chat de trabalho — Caju' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})${ehReuniao(t) ? ' · ' + ((decisoes[t.id] || []).length) + ' decisão(ões)' : ''}</div>
         <div class="muted" style="font-size:12px;margin-top:4px" id="bp-presenca"></div>
-        ${ehAgente(t) ? `<div class="muted" style="font-size:12px;margin-top:4px">🤖 O agente ainda não responde sozinho: ele só responde quando a sessão dele no Claude Code estiver vigiando o Bate Papo, ou quando for chamado com @menção.</div>` : ''}
+        ${ehAgente(t) ? `<div class="muted" style="font-size:12px;margin-top:4px">⚙ O agente ainda não responde sozinho: ele só responde quando a sessão dele no Claude Code estiver vigiando o Bate Papo, ou quando for chamado com @menção.</div>` : ''}
         ${t.status === 'decidida' ? `<div class="alert ok" style="margin-top:10px"><b>Decisão:</b> ${A.esc(t.decisao || '—')} <span class="muted">— ${A.esc(nomeDe(t.decidido_por))} em ${dataCurta(t.decidido_em)}</span></div>` : ''}
-        <div style="margin-top:10px">${aberta && chefe() && !ehDireto(t) && !ehAgente(t) && t.tema !== 'grupo' ? `<button class="btn pri" id="bp-decidir">Decidir</button> ` : ''}${aberta && (chefe() || souCriador(t)) ? `<button class="btn" id="bp-arquivar">Arquivar</button> ` : ''}${!aberta && t.status === 'arquivada' && (chefe() || souCriador(t)) ? `<button class="btn" id="bp-reabrir">↩️ Reabrir chat</button> ` : ''}${aberta && podeEvento() ? `<button class="btn" id="bp-reuniao">📅 Marcar reunião</button> ` : ''}${aberta && gerir ? `<button class="btn" id="bp-editar">✏️ Editar</button> ` : ''}${aberta && gerir ? `<button class="btn" id="bp-fixar">${t.fixado ? '📌 Desafixar' : '📌 Fixar'}</button> ` : ''}<button class="btn" id="bp-silenciar">${silenciados[t.id] ? '🔔 Ativar som' : '🔇 Silenciar'}</button> ${gerir ? `<button class="btn" id="bp-apagar">🗑️ Apagar chat</button>` : ''}${!aberta ? `<span class="muted" style="font-size:12px">Chat ${t.status === 'decidida' ? 'decidido' : 'arquivado'}: não aceita novas mensagens.</span>` : ''}</div>
+        <div class="bp-tools">${aberta && chefe() && ehReuniao(t) ? `<button class="btn pri" id="bp-decidir">${IC.decisao} Decidir</button> ` : ''}${aberta && gerir ? `<button class="btn sm" id="bp-editar">${IC.editar} Editar</button> ` : ''}${aberta && gerir ? `<button class="btn sm" id="bp-fixar">${t.fixado ? IC.pin + ' Desafixar' : IC.pin + ' Fixar'}</button> ` : ''}<button class="btn sm" id="bp-silenciar">${silenciados[t.id] ? IC.som + ' Ativar som' : IC.mute + ' Silenciar'}</button> ${aberta && (chefe() || souCriador(t)) ? `<button class="btn sm" id="bp-arquivar">${IC.arquivo} Arquivar</button> ` : ''}${!aberta && t.status === 'arquivada' && (chefe() || souCriador(t)) ? `<button class="btn sm" id="bp-reabrir">${IC.reply} Reabrir chat</button> ` : ''}${aberta && podeEvento() ? `<button class="btn sm" id="bp-reuniao">${IC.reuniao} Marcar reunião</button> ` : ''}${gerir ? `<button class="btn sm danger" id="bp-apagar">${IC.apagar} Apagar chat</button>` : ''}${!aberta ? `<span class="muted" style="font-size:12px">Chat ${t.status === 'decidida' ? 'decidido' : 'arquivado'}: não aceita novas mensagens.</span>` : ''}</div>
       </div>
-      <div class="card" style="margin-bottom:14px"><div style="padding:8px 8px 0"><input id="bp-busca" type="search" placeholder="🔍 Pesquisar nesta conversa…" value="${A.esc(busca)}" style="width:100%"></div><div class="bp-msgs" id="bp-msgs"></div></div>
-      ${aberta ? `<div class="card">${replyTo ? `<div class="muted" style="font-size:12px;margin-bottom:6px;border-left:3px solid #5D16EC;padding-left:8px">Respondendo a <b>${A.esc(replyTo.autor_nome || nomeDe(replyTo.autor))}</b>: ${A.esc((replyTo.texto || '').slice(0, 80))} <button class="btn" id="bp-cancelar-resp" style="font-size:11px">✕</button></div>` : ''}<div class="field"><label for="bp-texto">Sua mensagem (1 ideia, até ${MAX_MSG} caracteres)</label><textarea id="bp-texto" maxlength="${MAX_MSG}" rows="2" placeholder="Escreva 1 ideia por mensagem…"></textarea><div class="muted" style="font-size:12px"><span id="bp-cont">0</span>/${MAX_MSG} · Enter envia, Shift+Enter quebra a linha</div></div><button class="btn pri" id="bp-enviar">Enviar</button> <button class="btn" id="bp-anexo">📎 Foto/arquivo</button> <button class="btn" id="bp-audio">🎤 Áudio</button><input type="file" id="bp-arquivo" style="display:none"></div>` : ''}`;
-    desenharMsgs(false); desenharPresenca();
+      <div id="bp-decisoes"></div>
+      <div id="bp-voz-painel"></div>
+      <div class="card" style="margin-bottom:14px"><div style="padding:8px 8px 0"><input id="bp-busca" type="search" placeholder="${IC.busca} Pesquisar nesta conversa…" value="${A.esc(busca)}" style="width:100%"></div><div class="bp-msgs" id="bp-msgs"></div></div>
+      ${aberta ? `<div class="card">${replyTo ? `<div class="muted" style="font-size:12px;margin-bottom:6px;border-left:3px solid #5D16EC;padding-left:8px">Respondendo a <b>${A.esc(replyTo.autor_nome || nomeDe(replyTo.autor))}</b>: ${A.esc((replyTo.texto || '').slice(0, 80))} <button class="btn" id="bp-cancelar-resp" style="font-size:11px">✕</button></div>` : ''}<div class="field"><label for="bp-texto">Sua mensagem (1 ideia, até ${MAX_MSG} caracteres)</label><textarea id="bp-texto" maxlength="${MAX_MSG}" rows="2" placeholder="Escreva 1 ideia por mensagem…"></textarea><div class="muted" style="font-size:12px"><span id="bp-cont">0</span>/${MAX_MSG} · Enter envia, Shift+Enter quebra a linha</div></div><button class="btn pri" id="bp-enviar">Enviar</button> <button class="btn" id="bp-anexo">${IC.anexo} Foto/arquivo</button> <button class="btn" id="bp-audio">${IC.audio} Áudio</button><input type="file" id="bp-arquivo" style="display:none"></div>` : ''}`;
+    desenharMsgs(false); desenharPresenca(); desenharDecisoes(); desenharPainelVoz();
     const buscaEl = boxChat.querySelector('#bp-busca');
     if (buscaEl) buscaEl.addEventListener('input', () => { busca = buscaEl.value; desenharMsgs(false); });
     const txt = boxChat.querySelector('#bp-texto');
@@ -375,7 +585,7 @@
       boxChat.querySelector('#bp-audio').onclick = () => gravarAudio();
     }
     const btnDec = boxChat.querySelector('#bp-decidir');
-    if (btnDec) btnDec.onclick = () => decidir(t, false);
+    if (btnDec) btnDec.onclick = () => registarDecisao(t);
     const btnArq = boxChat.querySelector('#bp-arquivar');
     if (btnArq) btnArq.onclick = () => decidir(t, true);
     const btnReu = boxChat.querySelector('#bp-reuniao');
@@ -409,18 +619,26 @@
       const minhasReacoes = reacoes[m.id] || [];
       const contagem = {};
       minhasReacoes.forEach(r => { contagem[r.emoji] = (contagem[r.emoji] || 0) + 1; });
-      return `<div style="display:flex;justify-content:${minha ? 'flex-end' : 'flex-start'};margin:6px 0"><div class="bp-balao" style="background:${minha ? '#5D16EC' : '#eee'};color:${minha ? '#fff' : '#111'}">
-        ${m.responde_a ? `<div style="font-size:11px;opacity:.75;border-left:3px solid ${minha ? '#fff' : '#5D16EC'};padding-left:6px;margin-bottom:4px">${orig ? A.esc((orig.autor_nome || '') + ': ' + (orig.texto || '').slice(0, 80)) : 'mensagem original'}</div>` : ''}
-        <div style="font-size:12px;opacity:.8">${A.esc(m.autor_nome || nomeDe(m.autor))} · ${horaCurta(m.criado_em)}${minha ? ' ' + (vistoPorAlguem(m) ? '✓✓' : '✓') : ''}</div>
+      const sel = msgSelecionada === m.id;
+      const falando = falandoMsgId === m.id;
+      const ehAudio = !!m.anexo_url && (/^Áudio/.test(m.texto || '') || /\.(webm|mp3|ogg|wav|m4a)(\?|$)/i.test(m.anexo_url));
+      return `<div style="display:flex;justify-content:${minha ? 'flex-end' : 'flex-start'};margin:6px 0"><div class="bp-balao${minha ? ' minha' : ''}${sel ? ' sel' : ''}${falando ? ' falando' : ''}" data-msg="${m.id}">
+        ${m.responde_a ? `<div style="font-size:11px;opacity:.75;border-left:3px solid var(--lime);padding-left:6px;margin-bottom:4px">${orig ? A.esc((orig.autor_nome || '') + ': ' + (orig.texto || '').slice(0, 80)) : 'mensagem original'}</div>` : ''}
+        <div style="font-size:12px;opacity:.8">${A.esc(m.autor_nome || nomeDe(m.autor))} · ${horaCurta(m.criado_em)}${minha ? ' ' + (vistoPorAlguem(m) ? '✓✓' : '✓') : ''}${falando ? ' · a falar…' : ''}</div>
         <div>${destacarMencoes(m.texto)}</div>
-        ${m.anexo_url ? `<div style="margin-top:4px"><a href="${A.esc(m.anexo_url)}" target="_blank" rel="noopener" style="color:${minha ? '#fff' : '#5D16EC'}">📎 Abrir anexo</a></div>` : ''}
+        ${m.anexo_url ? (ehAudio ? `<audio controls preload="none" src="${A.esc(m.anexo_url)}" style="width:100%;margin-top:6px"></audio>` : `<div style="margin-top:4px"><a href="${A.esc(m.anexo_url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${IC.anexo} Abrir anexo</a></div>`) : ''}
         ${Object.keys(contagem).length ? `<div style="margin-top:4px;font-size:13px">${Object.keys(contagem).map(e => `${e} ${contagem[e]}`).join(' ')}</div>` : ''}
-        ${t && t.status === 'aberta' ? `<div style="margin-top:4px;font-size:11px;opacity:.85">${EMOJIS.map(e => `<button class="bp-reagir" data-msg="${m.id}" data-emoji="${e}" style="background:none;border:0;cursor:pointer;padding:0 2px;font-size:13px" title="Reagir ${e}">${e}</button>`).join('')}<button class="bp-responder" data-msg="${m.id}" style="background:none;border:0;cursor:pointer;padding:0 4px;color:inherit">↩️ Responder</button><button class="bp-encaminhar" data-msg="${m.id}" style="background:none;border:0;cursor:pointer;padding:0 4px;color:inherit">↪️ Encaminhar</button></div>` : ''}
+        ${sel && t && t.status === 'aberta' ? `<div class="bp-acoes"><button class="btn sm bp-responder" data-msg="${m.id}">${IC.reply} Responder</button><button class="btn sm bp-encaminhar" data-msg="${m.id}">${IC.forward} Encaminhar</button>${EMOJIS.map(e => `<button class="btn sm bp-emoji bp-reagir" data-msg="${m.id}" data-emoji="${e}" title="Reagir ${e}">${e}</button>`).join('')}</div>` : ''}
       </div></div>`;
     }).join('') || (b ? '<div class="empty">Nada encontrado para essa pesquisa neste chat.</div>' : '<div class="empty">Nenhuma mensagem ainda. Escreva a primeira abaixo.</div>');
     fim.querySelectorAll('.bp-reagir').forEach(x => x.onclick = () => reagir(+x.dataset.msg, x.dataset.emoji));
     fim.querySelectorAll('.bp-responder').forEach(x => x.onclick = () => { replyTo = (msgs || []).find(m => m.id === +x.dataset.msg) || null; desenharChat(); const tx = boxChat.querySelector('#bp-texto'); if (tx) tx.focus(); });
     fim.querySelectorAll('.bp-encaminhar').forEach(x => x.onclick = () => encaminhar(+x.dataset.msg));
+    // Tocar na bolha seleciona-a e mostra as ações (Responder, Encaminhar,
+    // reagir); tocar de novo ou tocar fora esconde-as. Sem botõezinhos
+    // sempre visíveis e minúsculos em cada mensagem.
+    fim.querySelectorAll('.bp-balao').forEach(x => x.onclick = e => { if (e.target.closest('button') || e.target.closest('audio') || e.target.closest('a')) return; const id = +x.dataset.msg; msgSelecionada = msgSelecionada === id ? null : id; desenharMsgs(false); });
+    fim.onclick = e => { if (e.target === fim) { msgSelecionada = null; desenharMsgs(false); } };
     if (rolar) fim.scrollTop = fim.scrollHeight;
     else fim.scrollTop = fim.scrollHeight; // ao abrir o chat, começa na última mensagem
   }
@@ -428,12 +646,63 @@
     const texto = (txt.value || '').trim();
     if (!texto) { A.toast('Escreva a mensagem antes de enviar.'); txt.focus(); return; }
     if (texto.length > MAX_MSG) { A.toast('Mensagem com mais de ' + MAX_MSG + ' caracteres. Divida em 2 mensagens.'); return; }
+    if (texto.startsWith('/')) { txt.value = ''; msgSelecionada = null; executarComando(texto); return; }
     const carga = { topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto };
     if (replyTo) carga.responde_a = replyTo.id;
     const { data, error } = await sb().from('sala_mensagens').insert(carga).select('*');
     if (error || !data || !data.length) { A.toast('Não deu para enviar: ' + (error ? msgErro(error) : 'sem permissão')); return; }
-    msgs.push(data[0]); txt.value = ''; replyTo = null; atualizarPresenca(false); desenharChat();
+    msgs.push(data[0]); txt.value = ''; replyTo = null; msgSelecionada = null; atualizarPresenca(false); desenharChat();
   }
+  /* ---------- comandos /CLEAR /HELP /RESUMO /ARQUIVAR /FIXAR ----------
+     Digitados como mensagem: executam e NÃO vão como mensagem normal
+     (exceto /RESUMO, que publica o pedido como marcador no chat).
+     /CLEAR apaga todas as mensagens do chat — com confirmação, só
+     quem criou o chat ou CEO/gerente — para a próxima rodada dos
+     agentes não ter de reler o histórico inteiro: economiza tokens.
+     As mensagens são imutáveis (trigger da Fase 2 bloqueia DELETE
+     direto), por isso o /CLEAR usa a função sala_limpar_chat
+     (Fase 5, SECURITY DEFINER): ela verifica a permissão no banco,
+     desliga o trigger só durante a limpeza, apaga as mensagens e
+     as leituras do chat, e volta a ligar o trigger — sempre com
+     tratamento de erro para o trigger nunca ficar desligado. */
+  async function executarComando(linha) {
+    const cmd = (linha.slice(1).trim().split(/\s+/)[0] || '').toLowerCase();
+    const t = topico();
+    if (!t) { A.toast('Abra um chat primeiro.'); return; }
+    if (cmd === 'help' || cmd === 'ajuda') {
+      A.modal({ title: 'Comandos do Bate Papo', body: `<div class="stack">
+        <div><b>/CLEAR</b> — apaga todas as mensagens deste chat (só quem criou ou CEO/gerente, com confirmação). A próxima rodada começa do zero, sem reler o histórico.</div>
+        <div><b>/RESUMO</b> — publica um pedido de resumo no chat. Só marca o pedido: o resumo em si é feito pelo Diretor/Caju quando vigiarem o Bate Papo.</div>
+        <div><b>/ARQUIVAR</b> — arquiva este chat.</div>
+        <div><b>/FIXAR</b> — fixa ou desafixa este chat no topo da lista.</div>
+        <div><b>/HELP</b> — mostra esta lista.</div></div>`,
+        buttons: [{ label: 'Fechar' }] });
+      return;
+    }
+    if (cmd === 'clear') { await limparChat(t); return; }
+    if (cmd === 'resumo') {
+      const texto = '— Resumo pedido por ' + nomeDe(eu()) + ': resumam este chat em 10 linhas. —';
+      const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto: texto.slice(0, MAX_MSG) }).select('*');
+      if (error || !data || !data.length) { A.toast('Não deu para pedir o resumo: ' + (error ? msgErro(error) : 'sem permissão')); return; }
+      msgs.push(data[0]); desenharChat();
+      return;
+    }
+    if (cmd === 'arquivar') { decidir(t, true); return; }
+    if (cmd === 'fixar') { await fixarChat(t); return; }
+    A.toast('Comando não reconhecido, digite /HELP');
+  }
+  async function limparChat(t) {
+    if (!podeGerir(t)) { A.toast('Só quem criou o chat ou um CEO/gerente limpa as mensagens.'); return; }
+    A.confirmBox('Limpar este chat? Todas as mensagens serão apagadas e a próxima rodada começa do zero, sem reler o histórico.', async () => {
+      const r = await sb().rpc('sala_limpar_chat', { p_topico: t.id });
+      if (r.error) { A.toast('Não deu para limpar: ' + msgErro(r.error) + ' — rode a Fase 5 no Supabase'); return; }
+      const n = typeof r.data === 'number' ? r.data : 0;
+      msgs = []; delete ultimas[t.id]; msgSelecionada = null;
+      A.toast('Chat limpo: ' + n + ' mensagem(ns) apagada(s). A próxima rodada começa do zero.');
+      desenharLista(); desenharChat();
+    });
+  }
+
   // Reagir: clicar no emoji adiciona, clicar de novo tira (tabela
   // sala_reacoes — as mensagens em si continuam imutáveis).
   async function reagir(msgId, emoji) {
@@ -456,12 +725,12 @@
     const destinos = (topicos || []).filter(t => t.status === 'aberta' && t.id !== topicoId);
     if (!destinos.length) { A.toast('Não há outro chat aberto para encaminhar.'); return; }
     const body = `<div class="field"><label for="s-dest">Encaminhar para</label><select id="s-dest" name="dest">${destinos.map(t => `<option value="${t.id}">${A.esc(t.titulo)}</option>`).join('')}</select></div>
-      <div class="muted" style="font-size:12px">“${A.esc((m.texto || '').slice(0, 120))}” — vai como “↪️ Encaminhada de ${A.esc(m.autor_nome || '')}”.</div>`;
+      <div class="muted" style="font-size:12px">“${A.esc((m.texto || '').slice(0, 120))}” — vai como “↪ Encaminhada de ${A.esc(m.autor_nome || '')}”.</div>`;
     A.modal({
       title: 'Encaminhar mensagem', body,
       buttons: [{ label: 'Cancelar' }, { label: 'Encaminhar', cls: 'pri', onClick: async (mm, close) => {
         const d = A.formData(mm);
-        const prefixo = '↪️ Encaminhada de ' + (m.autor_nome || nomeDe(m.autor)) + ': ';
+        const prefixo = '↪ Encaminhada de ' + (m.autor_nome || nomeDe(m.autor)) + ': ';
         const texto = (prefixo + (m.texto || '')).slice(0, MAX_MSG);
         const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: d.dest, autor: eu(), autor_nome: nomeDe(eu()), texto }).select('*');
         if (error || !data || !data.length) { A.toast('Não deu para encaminhar: ' + (error ? msgErro(error) : 'sem permissão')); return false; }
@@ -471,7 +740,7 @@
     });
   }
   // Silenciar: só para mim (tabela sala_silenciados). O chat continua
-  // normal para os outros; para mim, aparece com 🔇 na lista.
+  // normal para os outros; para mim, aparece com o glifo de silenciado na lista.
   async function silenciarChat(t) {
     try {
       if (silenciados[t.id]) {
@@ -481,7 +750,7 @@
       } else {
         const { error } = await sb().from('sala_silenciados').insert({ topico_id: t.id, usuario: eu() });
         if (error) { A.toast('Não deu para silenciar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return; }
-        silenciados[t.id] = true; A.toast('Chat silenciado 🔇');
+        silenciados[t.id] = true; A.toast('Chat silenciado');
       }
       desenharLista(); desenharChat();
     } catch (e) { A.toast('Não deu para silenciar: ' + msgErro(e)); }
@@ -500,7 +769,7 @@
   async function enviarArquivo(arquivo) {
     try {
       const url = await subirArquivo(arquivo, 'anexos');
-      const texto = '📎 ' + (arquivo.name || 'arquivo');
+      const texto = '[Anexo] ' + (arquivo.name || 'arquivo');
       const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto: texto.slice(0, MAX_MSG), anexo_url: url }).select('*');
       if (error || !data || !data.length) { A.toast('Não deu para enviar: ' + (error ? msgErro(error) : 'sem permissão')); return; }
       msgs.push(data[0]); desenharMsgs(true);
@@ -519,15 +788,32 @@
       const rec = new MediaRecorder(fluxo);
       const partes = [];
       rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+      // Transcrição ao mesmo tempo (grátis, sem tokens): o
+      // SpeechRecognition do navegador ouve o microfone enquanto
+      // grava. Sem ele (Firefox/Safari), o áudio grava e toca
+      // na mesma, mas o texto diz que a transcrição não está
+      // disponível neste navegador.
+      let recVoz = null, transcricao = '';
+      try {
+        const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (Rec) {
+          recVoz = new Rec(); recVoz.lang = 'pt-BR'; recVoz.interimResults = false; recVoz.maxAlternatives = 1;
+          recVoz.onresult = ev => { try { const r = ev.results[ev.results.length - 1]; if (r && r.isFinal) transcricao = (transcricao + ' ' + r[0].transcript).trim(); } catch (e2) { } };
+          recVoz.onerror = () => { };
+          recVoz.start();
+        }
+      } catch (e2) { recVoz = null; }
       rec.onstop = async () => {
         fluxo.getTracks().forEach(tr => tr.stop());
+        try { if (recVoz) recVoz.stop(); } catch (e2) { }
         gravacao = null;
         const blob = new Blob(partes, { type: rec.mimeType || 'audio/webm' });
         if (!blob.size) { A.toast('Áudio vazio, nada enviado.'); desenharChat(); return; }
         const arquivo = new File([blob], 'audio.webm', { type: blob.type });
+        const textoVoz = transcricao ? transcricao : 'Áudio — transcrição indisponível neste navegador';
         try {
           const url = await subirArquivo(arquivo, 'audios');
-          const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto: '🎤 Áudio', anexo_url: url }).select('*');
+          const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto: textoVoz.slice(0, MAX_MSG), anexo_url: url }).select('*');
           if (error || !data || !data.length) { A.toast('Não deu para enviar: ' + (error ? msgErro(error) : 'sem permissão')); return; }
           msgs.push(data[0]); desenharMsgs(true);
         } catch (e2) {
@@ -539,7 +825,8 @@
       };
       gravacao = { rec, partes };
       rec.start();
-      A.toast('Gravando áudio… toque em 🎤 Áudio de novo para parar e enviar.');
+      if (!recVoz) A.toast('Atenção: este navegador não transcreve voz — o áudio grava e toca na mesma.');
+      A.toast('Gravando áudio… toque em Áudio de novo para parar e enviar.');
     } catch (e) {
       gravacao = null;
       A.toast('Não deu para gravar: ' + msgErro(e));
@@ -550,7 +837,8 @@
   function novoTopico() {
     if (!chefe()) { A.toast('Só um CEO/gerente cria chats de decisão.'); return; }
     const body = `<div class="field"><label for="s-titulo">Título *</label><input id="s-titulo" name="titulo" required minlength="3" maxlength="160" placeholder="Ex.: Planejamento 2027 – Prioridade nº 1"></div>
-      <div class="field"><label for="s-tema">Tema</label><input id="s-tema" name="tema" maxlength="80" placeholder="Ex.: planejamento 2027"></div>`;
+      <div class="field"><label for="s-tema">Tema</label><input id="s-tema" name="tema" maxlength="80" placeholder="Ex.: planejamento 2027"></div>
+      <div class="field"><label style="font-weight:400"><input type="checkbox" name="voz" checked> Bate-papo com voz — falar as mensagens automaticamente</label></div>`;
     A.modal({
       title: 'Novo chat', body,
       buttons: [{ label: 'Cancelar' }, { label: 'Criar chat', cls: 'pri', onClick: async (m, close) => {
@@ -558,6 +846,7 @@
         if ((d.titulo || '').trim().length < 3) { A.toast('Escreva um título com pelo menos 3 letras.'); m.querySelector('#s-titulo').focus(); return false; }
         const { data, error } = await sb().from('sala_topicos').insert({ titulo: d.titulo.trim(), tema: (d.tema || '').trim() || null, criado_por: eu() }).select('*');
         if (error || !data || !data.length) { A.toast('Não deu para criar: ' + (error ? msgErro(error) : 'sem permissão')); return false; }
+        try { localStorage.setItem('bp-voz-' + data[0].id, d.voz === false ? '0' : '1'); } catch (e) { }
         topicos.unshift(data[0]); topicoId = data[0].id; close(); A.toast('Chat criado ✓'); desenharLista(); desenharChat();
         return false;
       } }]
@@ -580,11 +869,13 @@
     A.modal({
       title: 'Novo chat com quem?',
       body: `<div class="muted" style="font-size:13px">Escolha com quem abrir o chat: uma pessoa do time, um agente de IA da PROCTYPE ou um grupo com várias pessoas e agentes.</div>
-      <div class="muted" style="font-size:12px;margin-top:8px">🤖 Os agentes de IA ainda não respondem sozinhos: eles só respondem quando a sessão deles no Claude Code estiver vigiando o Bate Papo, ou quando forem chamados com @menção.</div>`,
+      <div class="muted" style="font-size:12px;margin-top:8px">⚙ Os agentes de IA ainda não respondem sozinhos: eles só respondem quando a sessão deles no Claude Code estiver vigiando o Bate Papo, ou quando forem chamados com @menção.</div>
+      <div class="muted" style="font-size:12px;margin-top:8px">▦ Reunião: chat com pauta e painel de decisões — é o único lugar onde se decide (só os CEOs).</div>`,
       buttons: [{ label: 'Cancelar' },
-        { label: '👤 Pessoa', cls: 'pri', onClick: (m, close) => { close(); abrirChatCom('pessoa'); return false; } },
-        { label: '🤖 Agente de IA', onClick: (m, close) => { close(); abrirChatCom('agente'); return false; } },
-        { label: '👥 Grupo', onClick: (m, close) => { close(); abrirChatGrupo(); return false; } }]
+        { label: '☺ Pessoa', cls: 'pri', onClick: (m, close) => { close(); abrirChatCom('pessoa'); return false; } },
+        { label: '⚙ Agente de IA', onClick: (m, close) => { close(); abrirChatCom('agente'); return false; } },
+        { label: '☷ Grupo', onClick: (m, close) => { close(); abrirChatGrupo(); return false; } },
+        { label: '▦ Reunião', onClick: (m, close) => { close(); abrirChatReuniao(); return false; } }]
     });
   }
   /* ---------- chat em grupo (tema "grupo") ----------
@@ -597,8 +888,9 @@
     const agentes = agentesIA();
     const todos = pessoas.concat(agentes);
     if (!todos.length) { A.toast('Ainda não há outros membros carregados.'); return; }
-    const body = `<div class="field"><label>Quem entra no grupo? (marque 2 ou mais)</label>${todos.map(x => `<label style="display:block;font-weight:400"><input type="checkbox" name="quem" value="${A.esc(x.email)}"> ${A.esc(x.nome || x.email)}${x.papel === 'agente' || agentes.some(a => a.email === x.email) ? ' 🤖' : ''}</label>`).join('')}</div>
+    const body = `<div class="field"><label>Quem entra no grupo? (marque 2 ou mais)</label>${todos.map(x => `<label style="display:block;font-weight:400"><input type="checkbox" name="quem" value="${A.esc(x.email)}"> ${A.esc(x.nome || x.email)}${x.papel === 'agente' || agentes.some(a => a.email === x.email) ? ' ⚙' : ''}</label>`).join('')}</div>
       <div class="field"><label for="s-titulo">Nome do grupo *</label><input id="s-titulo" name="titulo" maxlength="160" placeholder="Ex.: Grupo do Planejamento 2027"></div>
+      <div class="field"><label style="font-weight:400"><input type="checkbox" name="voz" checked> Bate-papo com voz — falar as mensagens automaticamente</label></div>
       <div class="muted" style="font-size:12px">Os participantes ficam na descrição do grupo. Agentes de IA não respondem sozinhos — ver o aviso acima.</div>`;
     A.modal({
       title: 'Novo grupo', body,
@@ -612,6 +904,7 @@
         const descricao = 'Participantes: ' + nomes.join(', ');
         const { data, error } = await sb().from('sala_topicos').insert({ titulo, tema: 'grupo', descricao: descricao.slice(0, 300), criado_por: eu() }).select('*');
         if (error || !data || !data.length) { A.toast('Não deu para criar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return false; }
+        try { localStorage.setItem('bp-voz-' + data[0].id, d.voz === false ? '0' : '1'); } catch (e) { }
         topicos.unshift(data[0]); topicoId = data[0].id; close(); A.toast('Grupo criado ✓'); desenharLista(); desenharChat();
         return false;
       } }]
@@ -624,6 +917,7 @@
     const tema = ehAg ? TEMA_AGENTE : TEMA_DIRETO;
     const body = `<div class="field"><label for="s-quem">Com quem?</label><select id="s-quem" name="quem">${lista.map(x => `<option value="${A.esc(x.email)}">${A.esc(x.nome || x.email)}</option>`).join('')}</select></div>
       <div class="field"><label for="s-titulo">Título do chat</label><input id="s-titulo" name="titulo" maxlength="160" placeholder="Chat com ..."></div>
+      <div class="field"><label style="font-weight:400"><input type="checkbox" name="voz" checked> Bate-papo com voz — falar as mensagens automaticamente</label></div>
       <div class="muted" style="font-size:12px">${ehAg ? 'Chat com agente de IA (tema "agente"). O agente ainda não responde sozinho: ele só responde quando a sessão dele no Claude Code estiver vigiando o Bate Papo.' : 'Conversa direta entre duas pessoas, sem decisão.'} Nunca duplica: se já houver um chat aberto com essa pessoa/agente, ele é aberto.</div>`;
     A.modal({
       title: ehAg ? 'Chat com agente de IA' : 'Chat com pessoa', body,
@@ -639,7 +933,62 @@
         if (existente) { topicoId = existente.id; close(); desenharLista(); desenharChat(); carregarMsgs().then(() => desenharChat()); return false; }
         const { data, error } = await sb().from('sala_topicos').insert({ titulo, tema, criado_por: eu() }).select('*');
         if (error || !data || !data.length) { A.toast('Não deu para criar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return false; }
+        try { localStorage.setItem('bp-voz-' + data[0].id, d.voz === false ? '0' : '1'); } catch (e) { }
         topicos.unshift(data[0]); topicoId = data[0].id; close(); A.toast('Chat criado ✓'); desenharLista(); desenharChat();
+        return false;
+      } }]
+    });
+  }
+
+  /* ---------- chat de REUNIÃO (tema "reuniao") ----------
+     Título + data + pauta (a pauta vai para a descrição, até 300
+     caracteres). É o ÚNICO lugar onde se decide: o botão Decidir só
+     aparece em chats de reunião, só para CEO/gerente, e regista a
+     decisão no painel "Decisões desta reunião" (tabela
+     sala_decisoes, Fase 5) sem fechar o chat — uma reunião pode ter
+     várias decisões. Sem rodar a Fase 5 no Supabase, criar reunião
+     dá "sem permissão" (o RLS da Fase 4 só libera direto, agente
+     e grupo para membros). */
+  function abrirChatReuniao() {
+    const body = `<div class="field"><label for="s-titulo">Título da reunião *</label><input id="s-titulo" name="titulo" required minlength="3" maxlength="160" placeholder="Ex.: Reunião de planejamento 2027"></div>
+      <div class="field"><label for="s-data">Data</label><input id="s-data" name="data" type="date"></div>
+      <div class="field"><label for="s-desc">Pauta (opcional, até 300 caracteres)</label><textarea id="s-desc" name="descricao" maxlength="300" rows="3" placeholder="Ex.: 1) Nicho principal 2) Preços 3) Captação"></textarea></div>
+      <div class="field"><label style="font-weight:400"><input type="checkbox" name="voz" checked> Bate-papo com voz — falar as mensagens automaticamente</label></div>
+      <div class="muted" style="font-size:12px">O chat de reunião guarda as decisões num painel próprio. Só CEO/gerente regista decisões (botão Decidir). A reunião continua aberta para novas decisões.</div>`;
+    A.modal({
+      title: 'Nova reunião', body,
+      buttons: [{ label: 'Cancelar' }, { label: 'Criar reunião', cls: 'pri', onClick: async (m, close) => {
+        const d = A.formData(m);
+        const titulo = ((d.titulo || '').trim());
+        if (titulo.length < 3) { A.toast('Escreva um título com pelo menos 3 letras.'); m.querySelector('#s-titulo').focus(); return false; }
+        let descricao = (d.descricao || '').trim();
+        if (d.data) descricao = ('Data: ' + d.data + (descricao ? ' — ' + descricao : '')).slice(0, 300);
+        const { data, error } = await sb().from('sala_topicos').insert({ titulo, tema: TEMA_REUNIAO, descricao: descricao || null, criado_por: eu() }).select('*');
+        if (error || !data || !data.length) { A.toast('Não deu para criar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 5 no Supabase')); return false; }
+        try { localStorage.setItem('bp-voz-' + data[0].id, d.voz === false ? '0' : '1'); } catch (e) { }
+        topicos.unshift(data[0]); topicoId = data[0].id; close(); A.toast('Reunião criada ✓'); desenharLista(); desenharChat();
+        return false;
+      } }]
+    });
+  }
+  // Registar decisão numa reunião: só CEO/gerente. A decisão vai
+  // para a tabela sala_decisoes e aparece no painel da reunião; o
+  // chat continua aberto (ao contrário do Decidir antigo, que
+  // fechava o chat com status "decidida").
+  function registarDecisao(t) {
+    if (!chefe()) { A.toast('Só um CEO/gerente regista decisões.'); return; }
+    if (!ehReuniao(t)) { A.toast('Decisões só em chats de reunião.'); return; }
+    const body = `<div class="field"><label for="s-dec">Decisão *</label><textarea id="s-dec" name="decisao" maxlength="1000" rows="4" placeholder="Escreva a decisão completa, em 1 parágrafo…"></textarea></div>
+      <div class="muted" style="font-size:12px">A decisão fica no painel "Decisões desta reunião", sem fechar o chat. A reunião continua aberta para novas decisões.</div>`;
+    A.modal({
+      title: 'Registar decisão', body,
+      buttons: [{ label: 'Cancelar' }, { label: 'Registar decisão', cls: 'pri', onClick: async (m, close) => {
+        const d = A.formData(m);
+        if (!(d.decisao || '').trim()) { A.toast('Escreva a decisão.'); m.querySelector('#s-dec').focus(); return false; }
+        const { data, error } = await sb().from('sala_decisoes').insert({ topico_id: t.id, decisao: d.decisao.trim(), decidido_por: eu() }).select('*');
+        if (error || !data || !data.length) { A.toast('Não deu para registar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 5 no Supabase')); return false; }
+        (decisoes[t.id] = decisoes[t.id] || []).push(data[0]);
+        close(); A.toast('Decisão registada ✓'); desenharDecisoes();
         return false;
       } }]
     });
@@ -672,12 +1021,12 @@
   /* ---------- fixar/desafixar (criador ou CEO/gerente) ----------
      Fixado fica salvo no banco (coluna fixado), por isso vale para
      todo mundo: o chat fixado aparece no topo da lista de todos,
-     com 📌, antes do chat do Caju e dos outros. */
+     com o glifo de fixado, antes do chat do Caju e dos outros. */
   async function fixarChat(t) {
     if (!podeGerir(t)) { A.toast('Só quem criou o chat ou um CEO/gerente pode fixar.'); return; }
     const { data, error } = await sb().from('sala_topicos').update({ fixado: !t.fixado }).eq('id', t.id).select('*');
     if (error || !data || !data.length) { A.toast('Não deu para ' + (t.fixado ? 'desafixar' : 'fixar') + ': ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return; }
-    Object.assign(t, data[0]); A.toast(t.fixado ? 'Chat fixado no topo 📌' : 'Chat desafixado'); desenharLista(); desenharChat();
+    Object.assign(t, data[0]); A.toast(t.fixado ? 'Chat fixado no topo' : 'Chat desafixado'); desenharLista(); desenharChat();
   }
 
   /* ---------- apagar chat (criador ou CEO/gerente) ----------
@@ -720,10 +1069,13 @@
     });
   }
 
-  /* ---------- decidir / arquivar / reabrir ----------
-     Decidir continua só para CEO/gerente. Arquivar e reabrir podem
-     ser feitos por quem criou o chat ou por CEO/gerente (policy
-     "sala_topicos: arquivar" da Fase 4: só muda o status). */
+  /* ---------- arquivar / reabrir ----------
+     (Fase 5: o Decidir antigo — que fechava o chat com status
+     "decidida" — saiu daqui. Decidir agora só existe em chats de
+     reunião, via registarDecisao(), que guarda a decisão no painel
+     sem fechar o chat.) Arquivar e reabrir podem ser feitos por
+     quem criou o chat ou por CEO/gerente (policy "sala_topicos:
+     arquivar" da Fase 4: só muda o status). */
   function decidir(t, arquivar, reabrir) {
     if (reabrir) {
       if (!chefe() && !souCriador(t)) { A.toast('Só quem criou o chat ou um CEO/gerente reabre.'); return; }
@@ -734,7 +1086,7 @@
       })();
       return;
     }
-    if (!chefe() && !(arquivar && souCriador(t))) { A.toast(arquivar ? 'Só quem criou o chat ou um CEO/gerente arquiva.' : 'Só um CEO/gerente decide.'); return; }
+    if (!chefe() && !souCriador(t)) { A.toast('Só quem criou o chat ou um CEO/gerente arquiva.'); return; }
     if (arquivar) {
       A.confirmBox(`Arquivar o chat "${A.esc(t.titulo)}"? Ele fica só para consulta.`, async () => {
         const { data, error } = await sb().from('sala_topicos').update({ status: 'arquivada' }).eq('id', t.id).select('*');
@@ -743,18 +1095,5 @@
       });
       return;
     }
-    const body = `<div class="field"><label for="s-dec">Decisão *</label><textarea id="s-dec" name="decisao" maxlength="1000" rows="4" placeholder="Escreva a decisão completa, em 1 parágrafo…"></textarea></div>
-      <div class="muted" style="font-size:12px">Depois de decidida, o chat não aceita novas mensagens. A decisão fica registada no topo do chat.</div>`;
-    A.modal({
-      title: 'Decidir chat', body,
-      buttons: [{ label: 'Cancelar' }, { label: 'Registar decisão', cls: 'pri', onClick: async (m, close) => {
-        const d = A.formData(m);
-        if (!(d.decisao || '').trim()) { A.toast('Escreva a decisão.'); m.querySelector('#s-dec').focus(); return false; }
-        const { data, error } = await sb().from('sala_topicos').update({ status: 'decidida', decisao: d.decisao.trim(), decidido_por: eu(), decidido_em: new Date().toISOString() }).eq('id', t.id).select('*');
-        if (error || !data || !data.length) { A.toast('Não deu para decidir: ' + (error ? msgErro(error) : 'sem permissão')); return false; }
-        Object.assign(t, data[0]); close(); A.toast('Decisão registada ✓'); desenharLista(); desenharChat();
-        return false;
-      } }]
-    });
   }
 })();
