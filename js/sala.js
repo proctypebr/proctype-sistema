@@ -1,39 +1,49 @@
-/* BATE PAPO (antes "Sala de debate") — Fase 2.3: bate-papo ao vivo
-   estilo WhatsApp, dentro do proctype-sistema.
-   - Vários chats: cada tópico aberto é um chat na coluna da esquerda
-     (o "Chat de trabalho — Caju" fica fixo no topo); clicar num chat
-     só troca a conversa da direita, a página NÃO recarrega.
-   - Ao vivo de verdade, sempre ligado: sem botão "Atualizar" e sem
-     interruptor "Ao vivo". As mensagens novas chegam pelo Realtime do
-     Supabase (postgres_changes em sala_mensagens) e são desenhadas no
-     lugar, com rolagem automática para a última mensagem. Trocar de
-     chat, enviar ou receber nunca chama A.refresh() — a tela não
-     pisca nem volta para o topo.
-   - Chats entre pessoas, não só tópicos de decisão: "+ Chat com
-     pessoa" abre uma conversa direta (tema "direto") com um membro
-     do time (Yerardo, Natan, equipa) ou com um agente (Lopez,
-     Geraldo, Claudio, Bia, Harve, Luci). Uma conversa direta não
-     tem botão Decidir — só Arquivar. Atenção: até rodar
-     supabase/fase3-batepapo.sql no Supabase, só CEO/gerente
-     conseguem criar tópicos (RLS da Fase 2); sem a Fase 3, um
-     membro que não seja CEO/gerente vê o erro "sem permissão" ao
-     criar uma conversa direta.
-   - Marcar reunião: em cada chat há o botão "📅 Reunião", que abre
-     o modal de compromisso da Agenda do sistema (App.eventoModal),
-     já com o título "Reunião — <chat>" e os participantes do chat
-     nas observações. Ao salvar, o compromisso entra em db.eventos
-     (A.save()) e aparece na Agenda do sistema — sem tabela nova.
-     A sincronização dessa Agenda com o Google Calendar está em
-     docs/google-agenda-sync.md: hoje NÃO está ligada (Google
-     Calendar não conectado neste Muse, verificado em 06/12/2026).
-   - Regras que não mudam: mensagem ≤400 caracteres, 1 ideia por
-     mensagem, só as últimas 100 mensagens de um chat, mensagens
-     imutáveis, só Yerardo/Natan (CEO/gerente) decidem — o RLS do
-     banco garante (supabase/fase2-sala.sql). Menções @caju,
-     @diretor e @todos continuam só com destaque visual; a ordem
-     vai para quem a menção indica, mas quem responde é quem vigia
-     o chat. O agente local (@terminal) continua a funcionar: ele
-     lê sala_mensagens, por isso funciona em qualquer chat. */
+/* BATE PAPO (antes "Sala de debate") — Fase 4: apagar chat, editar
+   título/descrição, criar chat com pessoa ou agente de IA, fixar chat.
+   - Apagar chat: quem criou o chat ou CEO/gerente apaga o chat e
+     todas as mensagens (o banco apaga as mensagens junto, cascade
+     da Fase 2). Botão "🗑️ Apagar chat" no topo do chat, com
+     confirmação "Apagar este chat e todas as mensagens?".
+   - Editar: quem criou ou CEO/gerente edita o título (3–160) e a
+     descrição (opcional, até 300). Botão "✏️ Editar" no topo do chat.
+     A descrição aparece no topo do chat, abaixo do título.
+   - Fixar: quem criou ou CEO/gerente fixa/desafixa o chat. Botão
+     "📌 Fixar" no topo do chat. Chats fixados ficam no topo da
+     lista, com 📌, antes do chat do Caju e dos outros — como no
+     WhatsApp. O fixado é salvo no banco (coluna fixado), por isso
+     vale para todo mundo, não só para quem fixou.
+   - Criar chat com pessoa ou agente de IA: o botão "+ Chat com
+     pessoa ou agente" pergunta primeiro o tipo (pessoa ou agente
+     de IA) e depois com quem. Pessoa = membro do time (tema
+     "direto"); agente de IA = Diretor, López, Claudio, Geraldo,
+     Bia, Harve, Luci ou Caju (tema "agente"). O título sugere
+     "Chat com <nome>" e pode ser editado antes de criar. Nunca
+     duplica: se já houver um chat aberto com essa pessoa/agente,
+     ele é aberto. Limite honesto: os agentes de IA NÃO respondem
+     sozinhos — só respondem quando a sessão deles no Claude Code
+     estiver vigiando o Bate Papo, ou quando forem chamados com
+     @menção. O tema "agente" só organiza o chat.
+   - O resto não muda: estilo WhatsApp, ao vivo sempre ligado, sem
+     botão "Atualizar", mensagens ≤400, últimas 100, imutáveis, só
+     Yerardo/Natan (CEO/gerente) decidem — e decidir continua só
+     para CEO/gerente no banco (Fase 4: a policy de edição não
+     deixa o criador mudar status nem decisão). Até rodar
+     supabase/fase4-batepapo.sql no Supabase, apagar/editar/fixar
+     e criar chat com agente ou grupo dão "sem permissão" (RLS da
+     Fase 3); sem a Fase 4, o RLS antigo ainda vale.
+   - Mais Fase 4 (estilo WhatsApp): pesquisar mensagem no chat,
+     responder (cita a original), reagir com emoji (👍❤️😂🎉👏😮),
+     foto/arquivo e áudio, chat em grupo, quem está online e
+     digitando, lido/visto (✓✓), silenciar, arquivar (some da
+     lista, com "Ver arquivados") e encaminhar mensagem para
+     outro chat. Honesto: foto/arquivo/áudio precisam do bucket
+     'bate-papo' no Supabase Storage — hoje NÃO existe nenhum
+     bucket no projeto (verificado em 06/12/2026), por isso o
+     envio falha com aviso até o bucket ser criado; o áudio
+     gravado sem bucket fica só tocável na hora, no próprio
+     navegador. Online/digitando usa o Presence do Realtime e
+     só vale enquanto o Bate Papo está aberto. Lido/visto conta
+     só quem abriu o chat (tabela sala_leituras). */
 (function () {
   const A = App;
   const MAX_MSG = 400;
@@ -42,10 +52,29 @@
   const CAJU_TITULO = 'Chat de trabalho — Caju';
   const CAJU_ABERTURA = 'Olá, Yerardo e Natan. Este é o meu chat de trabalho no Bate Papo: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.'; // 227 caracteres, dentro do limite de 400
   const TEMA_DIRETO = 'direto';
+  const TEMA_AGENTE = 'agente';
+  // Agentes de IA da PROCTYPE (e-mails no padrão agente-<nome>@proctype.app).
+  // A lista de quem aparece no seletor vem primeiro dos membros com
+  // papel "agente" no banco; estes fixos só completam quem faltar lá.
+  const AGENTES_IA = [
+    { nome: 'Diretor', email: 'agente-diretor@proctype.app' },
+    { nome: 'López (Criativo)', email: 'agente-lopez@proctype.app' },
+    { nome: 'Claudio (Produção Web)', email: 'agente-claudio@proctype.app' },
+    { nome: 'Geraldo (Financeiro)', email: 'agente-geraldo@proctype.app' },
+    { nome: 'Bia (Operações)', email: 'agente-bia@proctype.app' },
+    { nome: 'Harve (Captação)', email: 'agente-harve@proctype.app' },
+    { nome: 'Luci (Comercial)', email: 'agente-luci@proctype.app' },
+    { nome: 'Caju', email: 'agente-caju@proctype.app' }
+  ];
   let chatCajuTentado = false;
   const ST = [['aberta', 'Aberta', 'pur'], ['decidida', 'Decidida', 'ok'], ['arquivada', 'Arquivada', '']];
   let topicos = null, msgs = null, membros = [], ouvindo = false, topicoId = null;
   let ultimaMsgEm = null, ultimas = {}; // ultimas[topico_id] = { texto, criado_em, autor_nome }
+  let reacoes = {}, leituras = {}, silenciados = {}; // reacoes[mensagem_id] = [{autor, emoji}], leituras[leitor] = lido_ate, silenciados[topico_id] = true
+  let mostrarArquivados = false, busca = '', replyTo = null, presenca = {}, canalPresenca = null;
+  let digitandoTimer = null, gravacao = null; // gravacao = { rec, partes } do MediaRecorder
+  const EMOJIS = ['👍', '❤️', '😂', '🎉', '👏', '😮'];
+  const BUCKET = 'bate-papo'; // Storage: criar o bucket público 'bate-papo' no Supabase (ver fase4-batepapo.sql, seção 9)
   const minsDesde = ts => ts ? Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 60000)) : null;
 
   const sb = () => window.Sync && Sync.sb;
@@ -58,16 +87,27 @@
   const modalAberto = () => { const ae = document.activeElement; return document.querySelector('#modal-root .modal-bg') || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)); };
   const topico = () => (topicos || []).find(t => t.id === topicoId) || null;
   const ehDireto = t => t && t.tema === TEMA_DIRETO;
+  const ehAgente = t => t && t.tema === TEMA_AGENTE;
   const ehCaju = t => t && t.tema === CAJU_TEMA;
+  // Quem pode editar, fixar e apagar um chat: quem o criou ou CEO/gerente.
+  const souCriador = t => t && String(t.criado_por || '').toLowerCase() === eu();
+  const podeGerir = t => t && (chefe() || souCriador(t));
+  const agentesIA = () => {
+    const deMembros = (membros || []).filter(m => m.papel === 'agente').map(m => ({ nome: m.nome || m.email, email: String(m.email).toLowerCase() }));
+    const fixos = AGENTES_IA.filter(a => !deMembros.some(m => m.email === a.email));
+    return deMembros.concat(fixos);
+  };
   const dataCurta = s => s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   const horaCurta = s => s ? new Date(s).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
 
   async function carregarTopicos() {
-    const [r1, r2] = await Promise.all([
+    const [r1, r2, r3] = await Promise.all([
       sb().from('sala_topicos').select('*').order('criado_em', { ascending: false }).limit(100),
-      membros.length ? { data: membros } : sb().from('membros').select('email,nome,papel')
+      membros.length ? { data: membros } : sb().from('membros').select('email,nome,papel'),
+      sb().from('sala_silenciados').select('topico_id').eq('usuario', eu())
     ]);
     if (r1.error) throw r1.error;
+    if (r3 && !r3.error) { silenciados = {}; (r3.data || []).forEach(s => { silenciados[s.topico_id] = true; }); }
     topicos = r1.data || [];
     membros = (r2.data || []).map(m => Object.assign({}, m, { email: String(m.email).toLowerCase() }))
       .sort((a, b) => ((a.papel === 'agente') - (b.papel === 'agente')) || String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
@@ -121,7 +161,38 @@
     if (r.error) throw r.error;
     msgs = (r.data || []).reverse();
     if (msgs.length) ultimaMsgEm = msgs[msgs.length - 1].criado_em;
+    carregarReacoes(); carregarLeituras(); marcarLido(); // não bloqueiam
     return msgs;
+  }
+  // Reações do chat aberto (tabela sala_reacoes, Fase 4).
+  async function carregarReacoes() {
+    try {
+      const ids = (msgs || []).map(m => m.id);
+      if (!ids.length) { reacoes = {}; return; }
+      const r = await sb().from('sala_reacoes').select('mensagem_id,autor,emoji').in('mensagem_id', ids);
+      if (r.error) return;
+      reacoes = {}; (r.data || []).forEach(x => { (reacoes[x.mensagem_id] = reacoes[x.mensagem_id] || []).push(x); });
+      desenharMsgs(false);
+    } catch (e) { /* reações são opcionais */ }
+  }
+  // Lido/visto: quem já leu até qual mensagem neste chat.
+  async function carregarLeituras() {
+    try {
+      const r = await sb().from('sala_leituras').select('leitor,lido_ate').eq('topico_id', topicoId);
+      if (r.error) return;
+      leituras = {}; (r.data || []).forEach(x => { leituras[x.leitor] = x.lido_ate; });
+      desenharMsgs(false);
+    } catch (e) { /* lido/visto é opcional */ }
+  }
+  // Marca este chat como lido por mim até a última mensagem na tela.
+  async function marcarLido() {
+    try {
+      if (!topicoId || !(msgs || []).length) return;
+      const ultimo = msgs[msgs.length - 1].id;
+      if (leituras[eu()] >= ultimo) return;
+      await sb().from('sala_leituras').upsert({ topico_id: topicoId, leitor: eu(), lido_ate: ultimo, atualizado_em: new Date().toISOString() });
+      leituras[eu()] = ultimo;
+    } catch (e) { /* lido/visto é opcional */ }
   }
   // Ao vivo, sem recarregar a página: o Realtime só redesenha o que
   // mudou — a lista de chats e, se for o chat aberto, as mensagens.
@@ -140,11 +211,51 @@
         if (m && m.topico_id === topicoId && !modalAberto()) {
           if (!msgs) msgs = [];
           if (!msgs.find(x => x.id === m.id)) msgs.push(m);
-          desenharMsgs(true);
+          desenharMsgs(true); marcarLido();
         }
-      }).subscribe();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sala_reacoes' }, () => { if (topicoId) carregarReacoes(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sala_leituras' }, () => { if (topicoId) carregarLeituras(); })
+      .subscribe();
   }
-  const espera = setInterval(() => { if (sb() && Sync.eu) { clearInterval(espera); carregarTopicos().catch(e => console.warn('[bate-papo]', msgErro(e))); ouvir(); } }, 1000);
+  // Presença (Realtime Presence, supabase-js v2): quem está com o
+  // Bate Papo aberto e quem está digitando neste chat. Só vale
+  // enquanto a pessoa está com a página aberta — não é "online"
+  // do celular nem do sistema, é "com o Bate Papo aberto agora".
+  function iniciarPresenca() {
+    if (canalPresenca || !sb()) return;
+    try {
+      canalPresenca = sb().channel('bate-papo-presenca', { config: { presence: { key: eu() } } })
+        .on('presence', { event: 'sync' }, () => {
+          const st = canalPresenca.presenceState();
+          presenca = {};
+          Object.keys(st).forEach(k => (st[k] || []).forEach(p => { presenca[p.email] = p; }));
+          desenharLista(); desenharPresenca();
+        })
+        .subscribe(async status => { if (status === 'SUBSCRIBED') await atualizarPresenca(false); });
+    } catch (e) { console.warn('[bate-papo] presença não disponível:', msgErro(e)); }
+  }
+  async function atualizarPresenca(digitando) {
+    try { if (canalPresenca) await canalPresenca.track({ email: eu(), nome: nomeDe(eu()), chat_id: topicoId, digitando: !!digitando }); } catch (e) { /* presença é opcional */ }
+  }
+  function marcarDigitando() {
+    atualizarPresenca(true);
+    clearTimeout(digitandoTimer);
+    digitandoTimer = setTimeout(() => atualizarPresenca(false), 3000);
+  }
+  function quemOnlineNoChat() {
+    return Object.keys(presenca).map(k => presenca[k]).filter(p => p.email !== eu() && p.chat_id === topicoId);
+  }
+  function desenharPresenca() {
+    const el = boxChat && boxChat.querySelector('#bp-presenca');
+    if (!el) return;
+    const on = quemOnlineNoChat();
+    const dig = on.filter(p => p.digitando);
+    el.innerHTML = dig.length
+      ? `<span style="color:#5D16EC">${A.esc(dig.map(p => p.nome).join(', '))} digitando…</span>`
+      : on.length ? `<span>🟢 Online aqui: ${A.esc(on.map(p => p.nome).join(', '))}</span>` : '';
+  }
+  const espera = setInterval(() => { if (sb() && Sync.eu) { clearInterval(espera); carregarTopicos().catch(e => console.warn('[bate-papo]', msgErro(e))); ouvir(); iniciarPresenca(); } }, 1000);
 
   /* ---------- tela: WhatsApp — lista de chats + conversa ---------- */
   let boxLista = null, boxChat = null;
@@ -163,8 +274,8 @@
     </style>` +
       A.header('// bate-papo ao vivo — como o WhatsApp', 'BATE PAPO',
         (chefe() ? `<button class="btn pri" id="bp-novo">+ Novo chat</button> ` : '') +
-        `<button class="btn" id="bp-pessoa">+ Chat com pessoa</button>`) +
-      `<div class="card" style="margin-bottom:14px"><div class="muted" style="font-size:12px">● Ao vivo: as mensagens chegam sozinhas, sem atualizar a página e sem a tela reiniciar. Clique num chat à esquerda para abrir a conversa. 1 ideia por mensagem, até 400 caracteres. Só os CEOs decidem — o botão Decidir só aparece nos chats de decisão. Agenda ↔ Google Calendar: ainda não ligada — ver docs/google-agenda-sync.md.</div></div>` +
+        `<button class="btn" id="bp-pessoa">+ Chat com pessoa ou agente</button>`) +
+      `<div class="card" style="margin-bottom:14px"><div class="muted" style="font-size:12px">● Ao vivo: as mensagens chegam sozinhas, sem atualizar a página e sem a tela reiniciar. Clique num chat à esquerda para abrir a conversa. 1 ideia por mensagem, até 400 caracteres. Só os CEOs decidem — o botão Decidir só aparece nos chats de decisão. Chats fixados 📌 ficam no topo da lista. Agenda ↔ Google Calendar: ainda não ligada — ver docs/google-agenda-sync.md.</div></div>` +
       `<div class="bp"><div class="card bp-lista" id="bp-lista"><div class="empty">Carregando chats…</div></div>` +
       `<div id="bp-chat"><div class="empty">Escolha um chat à esquerda.</div></div></div>`;
 
@@ -180,21 +291,28 @@
 
   function desenharLista() {
     if (!boxLista || !topicos) return;
-    const ordenados = (topicos || []).slice().sort((a, b) => {
-      if (ehCaju(a) !== ehCaju(b)) return ehCaju(a) ? -1 : 1; // Caju sempre no topo
+    // Arquivados somem da lista principal; "Ver arquivados" mostra eles.
+    const visiveis = (topicos || []).filter(t => mostrarArquivados || t.status !== 'arquivada');
+    const ordenados = visiveis.slice().sort((a, b) => {
+      if (!!a.fixado !== !!b.fixado) return a.fixado ? -1 : 1; // fixados no topo
+      if (ehCaju(a) !== ehCaju(b)) return ehCaju(a) ? -1 : 1; // Caju logo abaixo dos fixados
       const ua = ultimas[a.id] && ultimas[a.id].criado_em, ub = ultimas[b.id] && ultimas[b.id].criado_em;
       return String(ub || b.criado_em).localeCompare(String(ua || a.criado_em));
     });
+    const digitandoEm = id => Object.keys(presenca).map(k => presenca[k]).filter(p => p.email !== eu() && p.chat_id === id && p.digitando);
     boxLista.innerHTML = ordenados.length
       ? ordenados.map(t => {
           const u = ultimas[t.id];
-          return `<button class="bp-item ${t.id === topicoId ? 'sel' : ''}" data-chat="${t.id}"><b>${ehCaju(t) ? '💬 ' : ehDireto(t) ? '👤 ' : ''}${A.esc(t.titulo)}</b><span class="bp-prev">${u ? A.esc((u.autor_nome || '') + ': ' + (u.texto || '')) : A.esc((t.tema || 'sem tema') + ' · ' + (t.status === 'aberta' ? 'Aberta' : t.status === 'decidida' ? 'Decidida' : 'Arquivada'))}</span><span class="bp-prev">${horaCurta((u && u.criado_em) || t.criado_em)}${t.status !== 'aberta' ? ' · ' + t.status : ''}</span></button>`;
-        }).join('') + `<div class="muted" style="font-size:11px;padding:10px 12px">Google Calendar: não ligado ainda.</div>`
-      : `<div class="empty">Nenhum chat ainda. ${chefe() ? 'Crie o primeiro em “+ Novo chat”.' : 'Um CEO/gerente cria o primeiro chat.'}</div>`;
+          const dig = digitandoEm(t.id);
+          return `<button class="bp-item ${t.id === topicoId ? 'sel' : ''}" data-chat="${t.id}"><b>${t.fixado ? '📌 ' : ''}${ehCaju(t) ? '💬 ' : ehDireto(t) ? '👤 ' : ehAgente(t) ? '🤖 ' : t.tema === 'grupo' ? '👥 ' : ''}${A.esc(t.titulo)}${silenciados[t.id] ? ' 🔇' : ''}</b><span class="bp-prev">${dig.length ? '<span style="color:#5D16EC">' + A.esc(dig.map(p => p.nome).join(', ')) + ' digitando…</span>' : u ? A.esc((u.autor_nome || '') + ': ' + (u.texto || '')) : A.esc((t.tema || 'sem tema') + ' · ' + (t.status === 'aberta' ? 'Aberta' : t.status === 'decidida' ? 'Decidida' : 'Arquivada'))}</span><span class="bp-prev">${horaCurta((u && u.criado_em) || t.criado_em)}${t.status !== 'aberta' ? ' · ' + t.status : ''}</span></button>`;
+        }).join('') + `<div style="padding:10px 12px"><button class="btn" id="bp-arquivados" style="font-size:12px">${mostrarArquivados ? 'Esconder arquivados' : 'Ver arquivados'}</button></div><div class="muted" style="font-size:11px;padding:0 12px 10px">Google Calendar: não ligado ainda.</div>`
+      : `<div class="empty">Nenhum chat ainda. ${chefe() ? 'Crie o primeiro em “+ Novo chat”.' : 'Um CEO/gerente cria o primeiro chat.'}</div><div style="padding:10px 12px"><button class="btn" id="bp-arquivados" style="font-size:12px">${mostrarArquivados ? 'Esconder arquivados' : 'Ver arquivados'}</button></div>`;
+    const btnArq2 = boxLista.querySelector('#bp-arquivados');
+    if (btnArq2) btnArq2.onclick = () => { mostrarArquivados = !mostrarArquivados; desenharLista(); };
     boxLista.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => {
       topicoId = b.dataset.chat;
       try { localStorage.setItem('sala-topico', topicoId); } catch (e) { }
-      desenharLista(); desenharChat();
+      desenharLista(); desenharChat(); atualizarPresenca(false);
       carregarMsgs().then(() => desenharChat()).catch(e => { boxChat.innerHTML = `<div class="alert bad">Não deu para carregar: ${A.esc(msgErro(e))}</div>`; });
     });
   }
@@ -203,20 +321,32 @@
     if (!boxChat) return;
     if (!t) { boxChat.innerHTML = `<div class="empty">Escolha um chat à esquerda.</div>`; return; }
     const aberta = t.status === 'aberta';
+    const gerir = podeGerir(t);
     boxChat.innerHTML = `<div class="card" style="margin-bottom:14px">
-        <div class="row between"><h3 style="margin:0">${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
-        <div class="muted" style="font-size:12px;margin-top:6px">${ehDireto(t) ? 'Conversa direta' : ehCaju(t) ? 'Chat de trabalho — Caju' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})</div>
+        <div class="row between"><h3 style="margin:0">${t.fixado ? '📌 ' : ''}${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
+        ${t.descricao ? `<div class="muted" style="font-size:13px;margin-top:6px">${A.esc(t.descricao)}</div>` : ''}
+        <div class="muted" style="font-size:12px;margin-top:6px">${ehDireto(t) ? 'Conversa direta' : ehAgente(t) ? 'Chat com agente de IA' : t.tema === 'grupo' ? 'Chat em grupo' : ehCaju(t) ? 'Chat de trabalho — Caju' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})</div>
+        <div class="muted" style="font-size:12px;margin-top:4px" id="bp-presenca"></div>
+        ${ehAgente(t) ? `<div class="muted" style="font-size:12px;margin-top:4px">🤖 O agente ainda não responde sozinho: ele só responde quando a sessão dele no Claude Code estiver vigiando o Bate Papo, ou quando for chamado com @menção.</div>` : ''}
         ${t.status === 'decidida' ? `<div class="alert ok" style="margin-top:10px"><b>Decisão:</b> ${A.esc(t.decisao || '—')} <span class="muted">— ${A.esc(nomeDe(t.decidido_por))} em ${dataCurta(t.decidido_em)}</span></div>` : ''}
-        <div style="margin-top:10px">${aberta && chefe() && !ehDireto(t) ? `<button class="btn pri" id="bp-decidir">Decidir</button> ` : ''}${aberta && chefe() ? `<button class="btn" id="bp-arquivar">Arquivar</button> ` : ''}${aberta && podeEvento() ? `<button class="btn" id="bp-reuniao">📅 Marcar reunião</button>` : ''}${!aberta ? `<span class="muted" style="font-size:12px">Chat ${t.status === 'decidida' ? 'decidido' : 'arquivado'}: não aceita novas mensagens.</span>` : ''}</div>
+        <div style="margin-top:10px">${aberta && chefe() && !ehDireto(t) && !ehAgente(t) && t.tema !== 'grupo' ? `<button class="btn pri" id="bp-decidir">Decidir</button> ` : ''}${aberta && (chefe() || souCriador(t)) ? `<button class="btn" id="bp-arquivar">Arquivar</button> ` : ''}${!aberta && t.status === 'arquivada' && (chefe() || souCriador(t)) ? `<button class="btn" id="bp-reabrir">↩️ Reabrir chat</button> ` : ''}${aberta && podeEvento() ? `<button class="btn" id="bp-reuniao">📅 Marcar reunião</button> ` : ''}${aberta && gerir ? `<button class="btn" id="bp-editar">✏️ Editar</button> ` : ''}${aberta && gerir ? `<button class="btn" id="bp-fixar">${t.fixado ? '📌 Desafixar' : '📌 Fixar'}</button> ` : ''}<button class="btn" id="bp-silenciar">${silenciados[t.id] ? '🔔 Ativar som' : '🔇 Silenciar'}</button> ${gerir ? `<button class="btn" id="bp-apagar">🗑️ Apagar chat</button>` : ''}${!aberta ? `<span class="muted" style="font-size:12px">Chat ${t.status === 'decidida' ? 'decidido' : 'arquivado'}: não aceita novas mensagens.</span>` : ''}</div>
       </div>
-      <div class="card" style="margin-bottom:14px"><div class="bp-msgs" id="bp-msgs"></div></div>
-      ${aberta ? `<div class="card"><div class="field"><label for="bp-texto">Sua mensagem (1 ideia, até ${MAX_MSG} caracteres)</label><textarea id="bp-texto" maxlength="${MAX_MSG}" rows="2" placeholder="Escreva 1 ideia por mensagem…"></textarea><div class="muted" style="font-size:12px"><span id="bp-cont">0</span>/${MAX_MSG} · Enter envia, Shift+Enter quebra a linha</div></div><button class="btn pri" id="bp-enviar">Enviar</button></div>` : ''}`;
-    desenharMsgs(false);
+      <div class="card" style="margin-bottom:14px"><div style="padding:8px 8px 0"><input id="bp-busca" type="search" placeholder="🔍 Pesquisar nesta conversa…" value="${A.esc(busca)}" style="width:100%"></div><div class="bp-msgs" id="bp-msgs"></div></div>
+      ${aberta ? `<div class="card">${replyTo ? `<div class="muted" style="font-size:12px;margin-bottom:6px;border-left:3px solid #5D16EC;padding-left:8px">Respondendo a <b>${A.esc(replyTo.autor_nome || nomeDe(replyTo.autor))}</b>: ${A.esc((replyTo.texto || '').slice(0, 80))} <button class="btn" id="bp-cancelar-resp" style="font-size:11px">✕</button></div>` : ''}<div class="field"><label for="bp-texto">Sua mensagem (1 ideia, até ${MAX_MSG} caracteres)</label><textarea id="bp-texto" maxlength="${MAX_MSG}" rows="2" placeholder="Escreva 1 ideia por mensagem…"></textarea><div class="muted" style="font-size:12px"><span id="bp-cont">0</span>/${MAX_MSG} · Enter envia, Shift+Enter quebra a linha</div></div><button class="btn pri" id="bp-enviar">Enviar</button> <button class="btn" id="bp-anexo">📎 Foto/arquivo</button> <button class="btn" id="bp-audio">🎤 Áudio</button><input type="file" id="bp-arquivo" style="display:none"></div>` : ''}`;
+    desenharMsgs(false); desenharPresenca();
+    const buscaEl = boxChat.querySelector('#bp-busca');
+    if (buscaEl) buscaEl.addEventListener('input', () => { busca = buscaEl.value; desenharMsgs(false); });
     const txt = boxChat.querySelector('#bp-texto');
     if (txt) {
-      txt.addEventListener('input', () => { boxChat.querySelector('#bp-cont').textContent = txt.value.length; });
+      txt.addEventListener('input', () => { boxChat.querySelector('#bp-cont').textContent = txt.value.length; marcarDigitando(); });
       boxChat.querySelector('#bp-enviar').onclick = () => enviar(txt);
       txt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(txt); } });
+      const btnCanc = boxChat.querySelector('#bp-cancelar-resp');
+      if (btnCanc) btnCanc.onclick = () => { replyTo = null; desenharChat(); };
+      const inpArq = boxChat.querySelector('#bp-arquivo');
+      boxChat.querySelector('#bp-anexo').onclick = () => inpArq.click();
+      inpArq.onchange = () => { if (inpArq.files && inpArq.files[0]) enviarArquivo(inpArq.files[0]); inpArq.value = ''; };
+      boxChat.querySelector('#bp-audio').onclick = () => gravarAudio();
     }
     const btnDec = boxChat.querySelector('#bp-decidir');
     if (btnDec) btnDec.onclick = () => decidir(t, false);
@@ -224,14 +354,47 @@
     if (btnArq) btnArq.onclick = () => decidir(t, true);
     const btnReu = boxChat.querySelector('#bp-reuniao');
     if (btnReu) btnReu.onclick = () => marcarReuniao(t);
+    const btnEd = boxChat.querySelector('#bp-editar');
+    if (btnEd) btnEd.onclick = () => editarChat(t);
+    const btnFix = boxChat.querySelector('#bp-fixar');
+    if (btnFix) btnFix.onclick = () => fixarChat(t);
+    const btnAp = boxChat.querySelector('#bp-apagar');
+    if (btnAp) btnAp.onclick = () => apagarChat(t);
+    const btnSil = boxChat.querySelector('#bp-silenciar');
+    if (btnSil) btnSil.onclick = () => silenciarChat(t);
+    const btnRea = boxChat.querySelector('#bp-reabrir');
+    if (btnRea) btnRea.onclick = () => decidir(t, false, true);
+  }
+  // Lido/visto: ✓ = enviada, ✓✓ = alguém além de mim já abriu o chat
+  // e leu até esta mensagem (tabela sala_leituras). Só conta quem abriu
+  // o chat — não é confirmação de leitura no celular.
+  function vistoPorAlguem(m) {
+    return Object.keys(leituras).some(l => l !== eu() && (leituras[l] || 0) >= m.id);
   }
   function desenharMsgs(rolar) {
     const fim = boxChat && boxChat.querySelector('#bp-msgs');
     if (!fim) return;
-    fim.innerHTML = (msgs || []).map(m => {
+    const t = topico();
+    const b = (busca || '').trim().toLowerCase();
+    const lista = (msgs || []).filter(m => !b || (m.texto || '').toLowerCase().includes(b) || (m.autor_nome || '').toLowerCase().includes(b));
+    fim.innerHTML = lista.map(m => {
       const minha = m.autor === eu();
-      return `<div style="display:flex;justify-content:${minha ? 'flex-end' : 'flex-start'};margin:6px 0"><div class="bp-balao" style="background:${minha ? '#5D16EC' : '#eee'};color:${minha ? '#fff' : '#111'}"><div style="font-size:12px;opacity:.8">${A.esc(m.autor_nome || nomeDe(m.autor))} · ${horaCurta(m.criado_em)}</div><div>${destacarMencoes(m.texto)}</div></div></div>`;
-    }).join('') || '<div class="empty">Nenhuma mensagem ainda. Escreva a primeira abaixo.</div>';
+      const orig = m.responde_a ? (msgs || []).find(x => x.id === m.responde_a) : null;
+      const minhasReacoes = reacoes[m.id] || [];
+      const contagem = {};
+      minhasReacoes.forEach(r => { contagem[r.emoji] = (contagem[r.emoji] || 0) + 1; });
+      return `<div style="display:flex;justify-content:${minha ? 'flex-end' : 'flex-start'};margin:6px 0"><div class="bp-balao" style="background:${minha ? '#5D16EC' : '#eee'};color:${minha ? '#fff' : '#111'}">
+        ${m.responde_a ? `<div style="font-size:11px;opacity:.75;border-left:3px solid ${minha ? '#fff' : '#5D16EC'};padding-left:6px;margin-bottom:4px">${orig ? A.esc((orig.autor_nome || '') + ': ' + (orig.texto || '').slice(0, 80)) : 'mensagem original'}</div>` : ''}
+        <div style="font-size:12px;opacity:.8">${A.esc(m.autor_nome || nomeDe(m.autor))} · ${horaCurta(m.criado_em)}${minha ? ' ' + (vistoPorAlguem(m) ? '✓✓' : '✓') : ''}</div>
+        <div>${destacarMencoes(m.texto)}</div>
+        ${m.anexo_url ? `<div style="margin-top:4px"><a href="${A.esc(m.anexo_url)}" target="_blank" rel="noopener" style="color:${minha ? '#fff' : '#5D16EC'}">📎 Abrir anexo</a></div>` : ''}
+        ${Object.keys(contagem).length ? `<div style="margin-top:4px;font-size:13px">${Object.keys(contagem).map(e => `${e} ${contagem[e]}`).join(' ')}</div>` : ''}
+        ${t && t.status === 'aberta' ? `<div style="margin-top:4px;font-size:11px;opacity:.85">${EMOJIS.map(e => `<button class="bp-reagir" data-msg="${m.id}" data-emoji="${e}" style="background:none;border:0;cursor:pointer;padding:0 2px;font-size:13px" title="Reagir ${e}">${e}</button>`).join('')}<button class="bp-responder" data-msg="${m.id}" style="background:none;border:0;cursor:pointer;padding:0 4px;color:inherit">↩️ Responder</button><button class="bp-encaminhar" data-msg="${m.id}" style="background:none;border:0;cursor:pointer;padding:0 4px;color:inherit">↪️ Encaminhar</button></div>` : ''}
+      </div></div>`;
+    }).join('') || (b ? '<div class="empty">Nada encontrado para essa pesquisa neste chat.</div>' : '<div class="empty">Nenhuma mensagem ainda. Escreva a primeira abaixo.</div>');
+    fim.querySelectorAll('.bp-reagir').forEach(x => x.onclick = () => reagir(+x.dataset.msg, x.dataset.emoji));
+    fim.querySelectorAll('.bp-responder').forEach(x => x.onclick = () => { replyTo = (msgs || []).find(m => m.id === +x.dataset.msg) || null; desenharChat(); const tx = boxChat.querySelector('#bp-texto'); if (tx) tx.focus(); });
+    fim.querySelectorAll('.bp-encaminhar').forEach(x => x.onclick = () => encaminhar(+x.dataset.msg));
     if (rolar) fim.scrollTop = fim.scrollHeight;
     else fim.scrollTop = fim.scrollHeight; // ao abrir o chat, começa na última mensagem
   }
@@ -239,9 +402,122 @@
     const texto = (txt.value || '').trim();
     if (!texto) { A.toast('Escreva a mensagem antes de enviar.'); txt.focus(); return; }
     if (texto.length > MAX_MSG) { A.toast('Mensagem com mais de ' + MAX_MSG + ' caracteres. Divida em 2 mensagens.'); return; }
-    const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto }).select('*');
+    const carga = { topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto };
+    if (replyTo) carga.responde_a = replyTo.id;
+    const { data, error } = await sb().from('sala_mensagens').insert(carga).select('*');
     if (error || !data || !data.length) { A.toast('Não deu para enviar: ' + (error ? msgErro(error) : 'sem permissão')); return; }
-    msgs.push(data[0]); txt.value = ''; desenharMsgs(true);
+    msgs.push(data[0]); txt.value = ''; replyTo = null; atualizarPresenca(false); desenharChat();
+  }
+  // Reagir: clicar no emoji adiciona, clicar de novo tira (tabela
+  // sala_reacoes — as mensagens em si continuam imutáveis).
+  async function reagir(msgId, emoji) {
+    try {
+      const minhas = (reacoes[msgId] || []).filter(r => r.autor === eu() && r.emoji === emoji);
+      if (minhas.length) {
+        const { error } = await sb().from('sala_reacoes').delete().eq('mensagem_id', msgId).eq('autor', eu()).eq('emoji', emoji);
+        if (error) { A.toast('Não deu para tirar a reação: ' + msgErro(error)); return; }
+      } else {
+        const { error } = await sb().from('sala_reacoes').insert({ mensagem_id: msgId, autor: eu(), emoji });
+        if (error) { A.toast('Não deu para reagir: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return; }
+      }
+      carregarReacoes();
+    } catch (e) { A.toast('Não deu para reagir: ' + msgErro(e)); }
+  }
+  // Encaminhar: copia o texto para outro chat, com "Encaminhada".
+  function encaminhar(msgId) {
+    const m = (msgs || []).find(x => x.id === msgId);
+    if (!m) return;
+    const destinos = (topicos || []).filter(t => t.status === 'aberta' && t.id !== topicoId);
+    if (!destinos.length) { A.toast('Não há outro chat aberto para encaminhar.'); return; }
+    const body = `<div class="field"><label for="s-dest">Encaminhar para</label><select id="s-dest" name="dest">${destinos.map(t => `<option value="${t.id}">${A.esc(t.titulo)}</option>`).join('')}</select></div>
+      <div class="muted" style="font-size:12px">“${A.esc((m.texto || '').slice(0, 120))}” — vai como “↪️ Encaminhada de ${A.esc(m.autor_nome || '')}”.</div>`;
+    A.modal({
+      title: 'Encaminhar mensagem', body,
+      buttons: [{ label: 'Cancelar' }, { label: 'Encaminhar', cls: 'pri', onClick: async (mm, close) => {
+        const d = A.formData(mm);
+        const prefixo = '↪️ Encaminhada de ' + (m.autor_nome || nomeDe(m.autor)) + ': ';
+        const texto = (prefixo + (m.texto || '')).slice(0, MAX_MSG);
+        const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: d.dest, autor: eu(), autor_nome: nomeDe(eu()), texto }).select('*');
+        if (error || !data || !data.length) { A.toast('Não deu para encaminhar: ' + (error ? msgErro(error) : 'sem permissão')); return false; }
+        close(); A.toast('Mensagem encaminhada ✓');
+        return false;
+      } }]
+    });
+  }
+  // Silenciar: só para mim (tabela sala_silenciados). O chat continua
+  // normal para os outros; para mim, aparece com 🔇 na lista.
+  async function silenciarChat(t) {
+    try {
+      if (silenciados[t.id]) {
+        const { error } = await sb().from('sala_silenciados').delete().eq('topico_id', t.id).eq('usuario', eu());
+        if (error) { A.toast('Não deu para ativar o som: ' + msgErro(error)); return; }
+        delete silenciados[t.id]; A.toast('Som ativado para este chat');
+      } else {
+        const { error } = await sb().from('sala_silenciados').insert({ topico_id: t.id, usuario: eu() });
+        if (error) { A.toast('Não deu para silenciar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return; }
+        silenciados[t.id] = true; A.toast('Chat silenciado 🔇');
+      }
+      desenharLista(); desenharChat();
+    } catch (e) { A.toast('Não deu para silenciar: ' + msgErro(e)); }
+  }
+  // Foto/arquivo e áudio: enviam para o bucket 'bate-papo' do Storage
+  // e a mensagem guarda o link em anexo_url. Sem o bucket criado, o
+  // envio falha e o aviso explica — o chat não quebra.
+  async function subirArquivo(arquivo, prefixo) {
+    const nome = Date.now() + '-' + String(arquivo.name || 'arquivo').replace(/[^A-Za-z0-9._-]/g, '_');
+    const caminho = prefixo + '/' + nome;
+    const up = await sb().storage.from(BUCKET).upload(caminho, arquivo, { upsert: false });
+    if (up.error) throw up.error;
+    const pub = sb().storage.from(BUCKET).getPublicUrl(caminho);
+    return pub && pub.data ? pub.data.publicUrl : '';
+  }
+  async function enviarArquivo(arquivo) {
+    try {
+      const url = await subirArquivo(arquivo, 'anexos');
+      const texto = '📎 ' + (arquivo.name || 'arquivo');
+      const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto: texto.slice(0, MAX_MSG), anexo_url: url }).select('*');
+      if (error || !data || !data.length) { A.toast('Não deu para enviar: ' + (error ? msgErro(error) : 'sem permissão')); return; }
+      msgs.push(data[0]); desenharMsgs(true);
+    } catch (e) {
+      A.toast('Upload ainda não configurado: crie o bucket público "bate-papo" no Supabase Storage (ver docs/bate-papo.md).');
+    }
+  }
+  async function gravarAudio() {
+    try {
+      if (gravacao) {
+        gravacao.rec.stop(); // o onstop abaixo envia o áudio
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { A.toast('Este navegador não permite gravar áudio.'); return; }
+      const fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(fluxo);
+      const partes = [];
+      rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+      rec.onstop = async () => {
+        fluxo.getTracks().forEach(tr => tr.stop());
+        gravacao = null;
+        const blob = new Blob(partes, { type: rec.mimeType || 'audio/webm' });
+        if (!blob.size) { A.toast('Áudio vazio, nada enviado.'); desenharChat(); return; }
+        const arquivo = new File([blob], 'audio.webm', { type: blob.type });
+        try {
+          const url = await subirArquivo(arquivo, 'audios');
+          const { data, error } = await sb().from('sala_mensagens').insert({ topico_id: topicoId, autor: eu(), autor_nome: nomeDe(eu()), texto: '🎤 Áudio', anexo_url: url }).select('*');
+          if (error || !data || !data.length) { A.toast('Não deu para enviar: ' + (error ? msgErro(error) : 'sem permissão')); return; }
+          msgs.push(data[0]); desenharMsgs(true);
+        } catch (e2) {
+          // Sem bucket: o áudio fica só tocável na hora, neste navegador.
+          const local = URL.createObjectURL(blob);
+          A.toast('Upload ainda não configurado (falta o bucket "bate-papo" no Storage): o áudio só toca aqui, agora.');
+          const audio = new Audio(local); audio.play().catch(() => { });
+        }
+      };
+      gravacao = { rec, partes };
+      rec.start();
+      A.toast('Gravando áudio… toque em 🎤 Áudio de novo para parar e enviar.');
+    } catch (e) {
+      gravacao = null;
+      A.toast('Não deu para gravar: ' + msgErro(e));
+    }
   }
 
   /* ---------- criar chat de decisão (só CEO/gerente; o RLS confirma) ---------- */
@@ -262,36 +538,135 @@
     });
   }
 
-  /* ---------- chat com pessoa (conversa direta, tema "direto") ----------
-     Qualquer membro pode abrir uma conversa direta com outra pessoa
-     do time — mas o RLS da Fase 2 só deixa CEO/gerente criar
-     tópicos. Por isso, sem rodar supabase/fase3-batepapo.sql no
-     Supabase, um membro que não seja CEO/gerente recebe "sem
-     permissão" aqui; com a Fase 3, a criação de conversa direta
-     fica liberada para qualquer membro, e os chats de decisão
-     continuam só para CEO/gerente. Nunca duplica: se já houver
-     uma conversa direta aberta com essa pessoa (nos dois sentidos),
-     ela é aberta em vez de criar outra. */
+  /* ---------- chat com pessoa ou agente de IA ----------
+     Primeiro pergunta o tipo (pessoa ou agente de IA), depois com
+     quem. Pessoa = membro do time, tema "direto", sem decisão.
+     Agente de IA = Diretor, López, Claudio, Geraldo, Bia, Harve,
+     Luci ou Caju, tema "agente". O título sugere "Chat com <nome>"
+     e pode ser editado antes de criar. Nunca duplica: se já houver
+     um chat aberto com essa pessoa/agente, ele é aberto em vez de
+     criar outro. Sem rodar supabase/fase4-batepapo.sql no Supabase,
+     um membro que não seja CEO/gerente recebe "sem permissão" ao
+     criar chat com agente (o RLS da Fase 3 só libera tema "direto"
+     para membros); com a Fase 4, os dois temas ficam liberados para
+     qualquer membro, e os chats de decisão continuam só CEO/gerente. */
   function novoChatPessoa() {
-    const outros = (membros || []).filter(m => m.email !== eu());
-    if (!outros.length) { A.toast('Ainda não há outros membros carregados.'); return; }
-    const body = `<div class="field"><label for="s-pessoa">Com quem?</label><select id="s-pessoa" name="pessoa">${outros.map(m => `<option value="${A.esc(m.email)}">${A.esc(m.nome || m.email)} — ${A.esc(Cargos.nome(m.papel) || m.papel || '')}</option>`).join('')}</select></div>
-      <div class="muted" style="font-size:12px">Conversa direta entre duas pessoas, sem decisão. Para criar, rode a Fase 3 no Supabase se você não for CEO/gerente.</div>`;
     A.modal({
-      title: 'Chat com pessoa', body,
+      title: 'Novo chat com quem?',
+      body: `<div class="muted" style="font-size:13px">Escolha com quem abrir o chat: uma pessoa do time, um agente de IA da PROCTYPE ou um grupo com várias pessoas e agentes.</div>
+      <div class="muted" style="font-size:12px;margin-top:8px">🤖 Os agentes de IA ainda não respondem sozinhos: eles só respondem quando a sessão deles no Claude Code estiver vigiando o Bate Papo, ou quando forem chamados com @menção.</div>`,
+      buttons: [{ label: 'Cancelar' },
+        { label: '👤 Pessoa', cls: 'pri', onClick: (m, close) => { close(); abrirChatCom('pessoa'); return false; } },
+        { label: '🤖 Agente de IA', onClick: (m, close) => { close(); abrirChatCom('agente'); return false; } },
+        { label: '👥 Grupo', onClick: (m, close) => { close(); abrirChatGrupo(); return false; } }]
+    });
+  }
+  /* ---------- chat em grupo (tema "grupo") ----------
+     Várias pessoas e/ou agentes no mesmo chat. O título é livre e
+     a descrição guarda os participantes. Sem rodar a Fase 4, um
+     membro que não seja CEO/gerente recebe "sem permissão" (o RLS
+     da Fase 3 só libera tema "direto" e "agente" para membros). */
+  function abrirChatGrupo() {
+    const pessoas = (membros || []).filter(m => m.email !== eu() && m.papel !== 'agente');
+    const agentes = agentesIA();
+    const todos = pessoas.concat(agentes);
+    if (!todos.length) { A.toast('Ainda não há outros membros carregados.'); return; }
+    const body = `<div class="field"><label>Quem entra no grupo? (marque 2 ou mais)</label>${todos.map(x => `<label style="display:block;font-weight:400"><input type="checkbox" name="quem" value="${A.esc(x.email)}"> ${A.esc(x.nome || x.email)}${x.papel === 'agente' || agentes.some(a => a.email === x.email) ? ' 🤖' : ''}</label>`).join('')}</div>
+      <div class="field"><label for="s-titulo">Nome do grupo *</label><input id="s-titulo" name="titulo" maxlength="160" placeholder="Ex.: Grupo do Planejamento 2027"></div>
+      <div class="muted" style="font-size:12px">Os participantes ficam na descrição do grupo. Agentes de IA não respondem sozinhos — ver o aviso acima.</div>`;
+    A.modal({
+      title: 'Novo grupo', body,
+      buttons: [{ label: 'Cancelar' }, { label: 'Criar grupo', cls: 'pri', onClick: async (m, close) => {
+        const d = A.formData(m);
+        const titulo = ((d.titulo || '').trim());
+        if (titulo.length < 3) { A.toast('Escreva um nome com pelo menos 3 letras.'); m.querySelector('#s-titulo').focus(); return false; }
+        const escolhidos = Array.prototype.slice.call(m.querySelectorAll('input[name="quem"]:checked')).map(x => x.value);
+        if (escolhidos.length < 2) { A.toast('Marque pelo menos 2 pessoas/agentes para o grupo.'); return false; }
+        const nomes = escolhidos.map(e => { const x = todos.find(y => y.email === e); return x ? (x.nome || x.email) : e; });
+        const descricao = 'Participantes: ' + nomes.join(', ');
+        const { data, error } = await sb().from('sala_topicos').insert({ titulo, tema: 'grupo', descricao: descricao.slice(0, 300), criado_por: eu() }).select('*');
+        if (error || !data || !data.length) { A.toast('Não deu para criar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return false; }
+        topicos.unshift(data[0]); topicoId = data[0].id; close(); A.toast('Grupo criado ✓'); desenharLista(); desenharChat();
+        return false;
+      } }]
+    });
+  }
+  function abrirChatCom(tipo) {
+    const ehAg = tipo === 'agente';
+    const lista = ehAg ? agentesIA() : (membros || []).filter(m => m.email !== eu() && m.papel !== 'agente');
+    if (!lista.length) { A.toast(ehAg ? 'Nenhum agente de IA encontrado.' : 'Ainda não há outros membros carregados.'); return; }
+    const tema = ehAg ? TEMA_AGENTE : TEMA_DIRETO;
+    const body = `<div class="field"><label for="s-quem">Com quem?</label><select id="s-quem" name="quem">${lista.map(x => `<option value="${A.esc(x.email)}">${A.esc(x.nome || x.email)}</option>`).join('')}</select></div>
+      <div class="field"><label for="s-titulo">Título do chat</label><input id="s-titulo" name="titulo" maxlength="160" placeholder="Chat com ..."></div>
+      <div class="muted" style="font-size:12px">${ehAg ? 'Chat com agente de IA (tema "agente"). O agente ainda não responde sozinho: ele só responde quando a sessão dele no Claude Code estiver vigiando o Bate Papo.' : 'Conversa direta entre duas pessoas, sem decisão.'} Nunca duplica: se já houver um chat aberto com essa pessoa/agente, ele é aberto.</div>`;
+    A.modal({
+      title: ehAg ? 'Chat com agente de IA' : 'Chat com pessoa', body,
       buttons: [{ label: 'Cancelar' }, { label: 'Abrir chat', cls: 'pri', onClick: async (m, close) => {
         const d = A.formData(m);
-        const outro = outros.find(x => x.email === d.pessoa);
+        const outro = lista.find(x => x.email === d.quem);
         if (!outro) return false;
-        const nomeOutro = outro.nome || outro.email, nomeEu = nomeDe(eu());
-        const existente = (topicos || []).find(t => t.tema === TEMA_DIRETO && t.status === 'aberta' &&
-          ((t.titulo === nomeOutro && t.criado_por === eu()) || (t.titulo === nomeEu && t.criado_por === outro.email)));
+        const nomeOutro = outro.nome || outro.email;
+        const titulo = ((d.titulo || '').trim()) || ('Chat com ' + nomeOutro);
+        if (titulo.length < 3) { A.toast('Escreva um título com pelo menos 3 letras.'); m.querySelector('#s-titulo').focus(); return false; }
+        const existente = (topicos || []).find(t => t.tema === tema && t.status === 'aberta' &&
+          (t.titulo === titulo || t.titulo === nomeOutro || t.titulo === ('Chat com ' + nomeOutro)));
         if (existente) { topicoId = existente.id; close(); desenharLista(); desenharChat(); carregarMsgs().then(() => desenharChat()); return false; }
-        const { data, error } = await sb().from('sala_topicos').insert({ titulo: nomeOutro, tema: TEMA_DIRETO, criado_por: eu() }).select('*');
-        if (error || !data || !data.length) { A.toast('Não deu para criar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 3 no Supabase')); return false; }
+        const { data, error } = await sb().from('sala_topicos').insert({ titulo, tema, criado_por: eu() }).select('*');
+        if (error || !data || !data.length) { A.toast('Não deu para criar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return false; }
         topicos.unshift(data[0]); topicoId = data[0].id; close(); A.toast('Chat criado ✓'); desenharLista(); desenharChat();
         return false;
       } }]
+    });
+  }
+
+  /* ---------- editar título/descrição (criador ou CEO/gerente) ----------
+     A policy "sala_topicos: editar" da Fase 4 deixa o criador mudar
+     só título, descrição e fixado — status e decisão ficam travados
+     no banco, por isso editar nunca decide nem arquiva um chat. */
+  function editarChat(t) {
+    if (!podeGerir(t)) { A.toast('Só quem criou o chat ou um CEO/gerente pode editar.'); return; }
+    const body = `<div class="field"><label for="s-titulo">Título *</label><input id="s-titulo" name="titulo" required minlength="3" maxlength="160" value="${A.esc(t.titulo || '')}"></div>
+      <div class="field"><label for="s-desc">Descrição (opcional, até 300 caracteres)</label><textarea id="s-desc" name="descricao" maxlength="300" rows="3" placeholder="Ex.: Chat para decidir o nicho da PROCTYPE">${A.esc(t.descricao || '')}</textarea></div>`;
+    A.modal({
+      title: 'Editar chat', body,
+      buttons: [{ label: 'Cancelar' }, { label: 'Salvar', cls: 'pri', onClick: async (m, close) => {
+        const d = A.formData(m);
+        const titulo = (d.titulo || '').trim();
+        if (titulo.length < 3) { A.toast('Escreva um título com pelo menos 3 letras.'); m.querySelector('#s-titulo').focus(); return false; }
+        const descricao = (d.descricao || '').trim() || null;
+        if (descricao && descricao.length > 300) { A.toast('Descrição com mais de 300 caracteres.'); return false; }
+        const { data, error } = await sb().from('sala_topicos').update({ titulo, descricao }).eq('id', t.id).select('*');
+        if (error || !data || !data.length) { A.toast('Não deu para editar: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return false; }
+        Object.assign(t, data[0]); close(); A.toast('Chat atualizado ✓'); desenharLista(); desenharChat();
+        return false;
+      } }]
+    });
+  }
+
+  /* ---------- fixar/desafixar (criador ou CEO/gerente) ----------
+     Fixado fica salvo no banco (coluna fixado), por isso vale para
+     todo mundo: o chat fixado aparece no topo da lista de todos,
+     com 📌, antes do chat do Caju e dos outros. */
+  async function fixarChat(t) {
+    if (!podeGerir(t)) { A.toast('Só quem criou o chat ou um CEO/gerente pode fixar.'); return; }
+    const { data, error } = await sb().from('sala_topicos').update({ fixado: !t.fixado }).eq('id', t.id).select('*');
+    if (error || !data || !data.length) { A.toast('Não deu para ' + (t.fixado ? 'desafixar' : 'fixar') + ': ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return; }
+    Object.assign(t, data[0]); A.toast(t.fixado ? 'Chat fixado no topo 📌' : 'Chat desafixado'); desenharLista(); desenharChat();
+  }
+
+  /* ---------- apagar chat (criador ou CEO/gerente) ----------
+     Apaga o chat e TODAS as mensagens dele (o banco apaga as
+     mensagens junto, cascade da Fase 2). Não tem volta: por isso
+     pede confirmação antes. */
+  function apagarChat(t) {
+    if (!podeGerir(t)) { A.toast('Só quem criou o chat ou um CEO/gerente pode apagar.'); return; }
+    A.confirmBox('Apagar este chat e todas as mensagens?', async () => {
+      const { error } = await sb().from('sala_topicos').delete().eq('id', t.id);
+      if (error) { A.toast('Não deu para apagar: ' + msgErro(error)); return; }
+      topicos = (topicos || []).filter(x => x.id !== t.id);
+      delete ultimas[t.id];
+      if (topicoId === t.id) topicoId = null;
+      A.toast('Chat apagado'); desenharLista(); desenharChat();
     });
   }
 
@@ -319,9 +694,21 @@
     });
   }
 
-  /* ---------- decidir / arquivar (só CEO/gerente; chats de decisão) ---------- */
-  function decidir(t, arquivar) {
-    if (!chefe()) { A.toast('Só um CEO/gerente decide.'); return; }
+  /* ---------- decidir / arquivar / reabrir ----------
+     Decidir continua só para CEO/gerente. Arquivar e reabrir podem
+     ser feitos por quem criou o chat ou por CEO/gerente (policy
+     "sala_topicos: arquivar" da Fase 4: só muda o status). */
+  function decidir(t, arquivar, reabrir) {
+    if (reabrir) {
+      if (!chefe() && !souCriador(t)) { A.toast('Só quem criou o chat ou um CEO/gerente reabre.'); return; }
+      (async () => {
+        const { data, error } = await sb().from('sala_topicos').update({ status: 'aberta' }).eq('id', t.id).select('*');
+        if (error || !data || !data.length) { A.toast('Não deu para reabrir: ' + (error ? msgErro(error) : 'sem permissão — rode a Fase 4 no Supabase')); return; }
+        Object.assign(t, data[0]); A.toast('Chat reaberto'); desenharLista(); desenharChat();
+      })();
+      return;
+    }
+    if (!chefe() && !(arquivar && souCriador(t))) { A.toast(arquivar ? 'Só quem criou o chat ou um CEO/gerente arquiva.' : 'Só um CEO/gerente decide.'); return; }
     if (arquivar) {
       A.confirmBox(`Arquivar o chat "${A.esc(t.titulo)}"? Ele fica só para consulta.`, async () => {
         const { data, error } = await sb().from('sala_topicos').update({ status: 'arquivada' }).eq('id', t.id).select('*');

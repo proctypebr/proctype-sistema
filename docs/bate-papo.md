@@ -1,4 +1,4 @@
-# BATE PAPO — Fase 2.3 (antes "Sala de Debate")
+# BATE PAPO — Fase 2.3 (antes "Sala de Debate") + Fase 4
 
 Renomeado a pedido do Yerardo em 06/12/2026: "Sala de Debate" virou
 **BATE PAPO** em todo lugar visível — menu (`index.html`, 1 linha:
@@ -11,7 +11,9 @@ e no histórico do Git, para não perder o fio.
 
 - **Coluna esquerda:** lista de chats. Cada tópico aberto é um chat,
   com título, última mensagem e hora. O "Chat de trabalho — Caju"
-  fica fixo no topo. Conversa direta tem 👤, chat do Caju tem 💬.
+  fica fixo no topo. Conversa direta tem 👤, chat do Caju tem 💬,
+  chat com agente tem 🤖, grupo tem 👥, fixado tem 📌, silenciado
+  tem 🔇.
 - **Coluna direita:** a conversa do chat selecionado. Balões:
   minhas mensagens à direita (roxo), dos outros à esquerda
   (cinzento), com autor e hora. Caixa de envio embaixo.
@@ -26,18 +28,48 @@ e no histórico do Git, para não perder o fio.
 
 ## Chats entre pessoas (não só decisão)
 
-- **"+ Chat com pessoa":** abre uma conversa direta (tema `direto`)
-  com um membro do time — Yerardo, Natan, equipa — ou com um agente
-  (Lopez, Geraldo, Claudio, Bia, Harve, Luci). Nunca duplica: se já
-  houver uma conversa aberta com essa pessoa, ela é aberta.
-- Conversa direta **não tem botão Decidir** (não é uma decisão),
-  só Arquivar. Chats de decisão continuam com Decidir/Arquivar,
-  só para CEO/gerente.
-- **Atenção — rode a Fase 3:** o RLS da Fase 2 só deixa CEO/gerente
-  criar tópicos. Sem rodar `supabase/fase3-batepapo.sql` no Supabase,
-  um membro que não seja CEO/gerente recebe "sem permissão" ao criar
-  uma conversa direta. Com a Fase 3, qualquer membro cria conversa
-  direta; chats de decisão continuam só CEO/gerente.
+- **"+ Chat com pessoa ou agente":** primeiro pergunta o tipo —
+  👤 Pessoa, 🤖 Agente de IA ou 👥 Grupo — e depois com quem.
+  Pessoa = membro do time (tema `direto`); agente = Diretor,
+  López, Claudio, Geraldo, Bia, Harve, Luci ou Caju (tema
+  `agente`); grupo = 2 ou mais pessoas e/ou agentes (tema
+  `grupo`), com nome livre e participantes na descrição.
+  O título sugere "Chat com \<nome\>" e pode ser editado antes
+  de criar. Nunca duplica: se já houver um chat aberto com essa
+  pessoa/agente, ele é aberto.
+- Conversa direta, com agente e em grupo **não têm botão Decidir**
+  (não são decisões), só Arquivar. Chats de decisão continuam com
+  Decidir/Arquivar, só para CEO/gerente.
+- **Atenção — rode a Fase 4:** o RLS da Fase 3 só deixa CEO/gerente
+  criar tópicos e qualquer membro criar conversa direta. Sem rodar
+  `supabase/fase4-batepapo.sql` no Supabase, um membro que não seja
+  CEO/gerente recebe "sem permissão" ao criar chat com agente ou
+  grupo, e apagar/editar/fixar também dão "sem permissão". Com a
+  Fase 4, qualquer membro cria direta, agente e grupo; chats de
+  decisão continuam só CEO/gerente.
+- **Limite honesto — agentes de IA não respondem sozinhos.** O tema
+  `agente` só organiza o chat. O agente só responde quando a sessão
+  dele no Claude Code estiver vigiando o Bate Papo, ou quando for
+  chamado com @menção. Nada aqui liga resposta automática.
+
+## Fase 4 — o que mudou e o que é o quê
+
+| Recurso | Estado | Como funciona / limite |
+|---|---|---|
+| Apagar chat | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Botão "🗑️ Apagar chat" com confirmação. Apaga o chat e todas as mensagens (cascade). Não tem volta. |
+| Editar título e descrição | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Botão "✏️ Editar". Título 3–160, descrição opcional até 300. O banco trava status e decisão na edição — editar nunca decide nem arquiva. |
+| Fixar chat 📌 | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Botão "📌 Fixar/Desafixar". Fixado fica no topo da lista **para todo mundo** (coluna `fixado` no banco), antes do chat do Caju. |
+| Chat com pessoa / agente / grupo | Funciona (após Fase 4 SQL) | Ver acima. Grupo: tema `grupo`, 2+ participantes. |
+| Pesquisar mensagem 🔍 | Funciona (só na tela) | Caixa de pesquisa acima das mensagens; filtra o texto e o autor das últimas 100 mensagens carregadas. Não pesquisa o histórico inteiro no banco. |
+| Responder mensagem ↩️ | Funciona (após Fase 4 SQL) | Cita a original acima da nova (coluna `responde_a`). Se a original não estiver nas últimas 100 carregadas, aparece "mensagem original". |
+| Reagir com emoji | Funciona (após Fase 4 SQL) | 👍 ❤️ 😂 🎉 👏 😮. Clicar adiciona, clicar de novo tira. Tabela própria (`sala_reacoes`) — as mensagens continuam imutáveis. |
+| Foto e arquivo 📎 | Parcial — falta o bucket | O código envia para o bucket `bate-papo` do Supabase Storage e guarda o link em `anexo_url`. **Hoje não existe nenhum bucket no projeto** (verificado em 06/12/2026: lista de buckets vazia). Sem criar o bucket público `bate-papo` no Dashboard > Storage e rodar a seção 9 do `fase4-batepapo.sql`, o envio falha e o Bate Papo avisa "Upload ainda não configurado" — o chat não quebra. |
+| Áudio 🎤 | Parcial — falta o bucket | Grava com o microfone (MediaRecorder, precisa permitir o microfone no navegador). Tenta enviar como o arquivo acima. **Sem o bucket**, o áudio não é enviado: toca só na hora, no próprio navegador, e o Bate Papo avisa isso. Ninguém mais ouve. |
+| Online e digitando 🟢 | Funciona (aproximado) | Presence do Realtime: mostra quem está com o Bate Papo aberto neste chat e "X digitando…". Só vale enquanto a pessoa está com a página aberta — não é "online" do celular nem do sistema. |
+| Lido / visto ✓✓ | Funciona (básico) | ✓ = enviada; ✓✓ = alguém além de mim abriu o chat e leu até essa mensagem (tabela `sala_leituras`). Só conta quem abriu o chat — não é confirmação de leitura no celular. |
+| Silenciar 🔇 | Funciona (após Fase 4 SQL) | Só para mim (tabela `sala_silenciados`): o chat aparece com 🔇 na minha lista. Para os outros, nada muda. Não desliga notificação do navegador — o sistema não tem notificação push. |
+| Arquivar | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Arquivado some da lista principal; "Ver arquivados" mostra ele, e "↩️ Reabrir chat" volta. Decidir continua só CEO/gerente. |
+| Encaminhar ↪️ | Funciona | Escolhe outro chat aberto e copia o texto com "↪️ Encaminhada de \<autor\>:". Limitado a 400 caracteres (o texto é cortado se passar). O anexo não vai junto — só o texto. |
 
 ## Marcar reunião (em cada chat)
 
