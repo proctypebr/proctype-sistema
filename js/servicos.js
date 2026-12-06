@@ -1,7 +1,7 @@
 /* Controle de serviços: quadro (kanban) do Fluxo de Projeto */
 App.projetoModal = function (p) {
   const A = App, db = A.db, novo = !p;
-  p = p || { id: A.uid(), numero: db.config.numProjeto, clienteId: '', titulo: '', servico: '', etapa: 'entrada', inicio: A.today(), entrega: A.addDays(A.today(), 7), valor: 0, responsavel: db.config.socioA, check: Array(REF.checklistProjeto.length).fill(false), links: {}, notas: '', pedidos: [] };
+  p = p || { id: A.uid(), numero: db.config.numProjeto, clienteId: '', titulo: '', servico: '', etapa: 'entrada', etapa_desde: A.today(), _etapa_vista: 'entrada', inicio: A.today(), entrega: A.addDays(A.today(), 7), valor: 0, responsavel: db.config.socioA, check: Array(REF.checklistProjeto.length).fill(false), links: {}, notas: '', pedidos: [] };
   p.links = p.links || {}; p.pedidos = p.pedidos || []; p.check = p.check || [];
   const pago = A.pagoProjeto(p.id), contas = db.contas.filter(x => x.projetoId === p.id);
   A.modal({
@@ -35,6 +35,8 @@ App.projetoModal = function (p) {
       const d = A.formData(el); delete d['pd-txt'];
       if (!d.titulo) { A.toast('Dê um título ao serviço'); return false; }
       Object.assign(p, d);
+      // Fase 12: carimba a data da etapa (regra "projeto parado há 7 dias")
+      if (!p.etapa_desde || p._etapa_vista !== p.etapa) { p.etapa_desde = A.today(); p._etapa_vista = p.etapa; }
       el.querySelectorAll('[data-link]').forEach(i => p.links[i.dataset.link] = i.value.trim());
       el.querySelectorAll('[data-ck]').forEach(i => p.check[+i.dataset.ck] = i.checked);
       if (novo) { db.projetos.push(p); db.config.numProjeto++; }
@@ -56,7 +58,7 @@ App.projetoModal = function (p) {
 
 App.termoEntrega = p => App.docEditor({ tipo: 'termo_entrega', clienteId: p.clienteId, projId: p.id, orcId: p.orcamentoId || '' });
 
-App.routes.servicos = function (el) {
+App.routes.servicos = function (el, params) {
   const A = App, db = A.db;
   let busca = '';
   el.innerHTML = A.header('// fluxo do "fechou" ao "entregue"', 'Controle de <em>serviços</em>', `<input class="search" id="busca" placeholder="Buscar…"><button class="btn pri" id="novo">+ Novo serviço</button>`) +
@@ -81,6 +83,8 @@ App.routes.servicos = function (el) {
       c.ondragover = e => { e.preventDefault(); c.classList.add('drop'); };
       c.ondragleave = () => c.classList.remove('drop');
       c.ondrop = e => { e.preventDefault(); c.classList.remove('drop'); const p = db.projetos.find(x => x.id === e.dataTransfer.getData('text')); if (!p) return; p.etapa = c.dataset.col;
+        // Fase 12: carimba a data da etapa (regra "projeto parado há 7 dias")
+        if (!p.etapa_desde || p._etapa_vista !== p.etapa) { p.etapa_desde = A.today(); p._etapa_vista = p.etapa; }
         if (p.etapa === 'concluido') { p.check[8] = true; } A.save(); draw();
         if (p.etapa === 'concluido') A.toast('Concluído! Lembre: termo de aceite, recibo e oferta de plano mensal');
         // Fase 10: sugere a oferta do plano mensal na hora
@@ -91,4 +95,10 @@ App.routes.servicos = function (el) {
   el.querySelector('#busca').oninput = e => { busca = e.target.value.toLowerCase(); draw(); };
   el.querySelector('#novo').onclick = () => A.projetoModal();
   draw();
+  // Fase 12: abrir um serviço direto pelo link (?id=) — usado pela busca global e pelos avisos
+  if (params && params.id) {
+    history.replaceState(null, '', '#/servicos');
+    const p = db.projetos.find(x => x.id === params.id);
+    if (p) A.projetoModal(p); else A.toast('Serviço não encontrado.');
+  }
 };

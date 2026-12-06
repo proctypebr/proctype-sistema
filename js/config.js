@@ -46,6 +46,7 @@ App.routes.config = function (el) {
       ${ult ? `<br>Último backup: <b>${A.fdate(ult)}</b>` : '<br><span style="color:var(--amber)">Nenhum backup feito ainda.</span>'}</p>
       <div class="row"><button class="btn pri" id="exp">⬇ Baixar backup (.json)</button><label class="btn">⬆ Importar backup<input type="file" id="imp" accept=".json" hidden></label>
       <button class="btn" id="demo">Carregar dados de exemplo</button><button class="btn danger" id="zerar">Apagar todos os dados</button></div>
+      <label class="row" style="flex-wrap:nowrap;margin-top:10px;font-size:13px"><input type="checkbox" id="lembrete-bkp" ${c.lembreteBackup !== false ? 'checked' : ''}> Lembrar toda semana no Painel quando o backup estiver há mais de 7 dias (o envio automático para o Drive não existe — ver <a href="#/automacoes">Automações e metas</a>)</label>
       <p class="muted" style="font-size:12px;margin-bottom:0">${db.clientes.length} clientes · ${db.orcamentos.length} orçamentos · ${db.projetos.length} serviços · ${db.lancamentos.length} lançamentos · ${db.contas.length} contas · ${db.eventos.length} eventos · ${db.formularios.length} formulários</p></div>`;
   const soma = () => { const d = A.formData(el.querySelector('#cfg')); const s = d.impostos + d.caixa + d.reinvest + d.socios; el.querySelector('#soma').innerHTML = s === 100 ? '<div class="alert ok">Soma 100% ✓</div>' : `<div class="alert warn">A soma está em ${s}% — deveria ser 100%.</div>`; };
   el.querySelectorAll('#cfg input').forEach(i => i.oninput = soma); soma();
@@ -73,7 +74,8 @@ App.routes.config = function (el) {
     <textarea id="code" style="min-height:260px;font-family:var(--f-mono);font-size:12px">${A.esc(code)}</textarea>`,
     buttons: [{ label: 'Copiar código', cls: 'pri', onClick: m => { A.copy(m.querySelector('#code').value); return false; } }] }); };
   el.querySelector('#salvar').onclick = () => { const d = A.formData(el.querySelector('#cfg')); el.querySelectorAll('#cfg input[type=number]').forEach(i => d[i.name] = A.fnum(i.value)); Object.assign(c, d); A.save(); A.toast('Configurações salvas'); };
-  el.querySelector('#exp').onclick = () => { A.download(`proctype-backup-${A.today()}.json`, JSON.stringify(db, null, 1)); localStorage.setItem('proctype-ultimo-backup', A.today()); A.refresh(); };
+  el.querySelector('#exp').onclick = () => { if (App.baixarBackup) App.baixarBackup(); else { A.download(`proctype-backup-${A.today()}.json`, JSON.stringify(db, null, 1)); localStorage.setItem('proctype-ultimo-backup', A.today()); A.refresh(); } };
+  el.querySelector('#lembrete-bkp').onchange = e => { c.lembreteBackup = e.target.checked; A.save(); A.toast(e.target.checked ? 'Lembrete semanal ligado' : 'Lembrete semanal desligado'); };
   el.querySelector('#imp').onchange = e => {
     const file = e.target.files[0]; if (!file) return;
     const rd = new FileReader(); rd.onload = () => {
