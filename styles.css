@@ -415,3 +415,7 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .doc-corpo li{margin:3px 0}
 .doc-corpo code{font-family:var(--f-mono);font-size:12px;background:var(--graphite);border-radius:5px;padding:1px 5px}
 .doc-corpo a{color:var(--lime)}
+/* Suporte / pós-venda (Fase 10) */
+.sup-resp{border-left:3px solid var(--purple2);background:var(--ink2);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.sup-resp.interna{border-left-color:var(--amber)}
+.sup-resp .meta{font-size:11px;color:var(--slate);margin-bottom:2px}
