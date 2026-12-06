@@ -38,6 +38,12 @@
 - `scripts/habblaud-caju.mjs`: bridge local para o Caju aparecer no
   Habblaud (ver secção "Caju no Habblaud" abaixo). Roda na máquina
   Proctype, não toca no Habblaud.
+- `docs/chat-caju.md`: o chat de trabalho do Caju na Sala — tópico
+  fixo "Chat de trabalho — Caju" (tema `trabalho caju`), regras e a
+  resposta à pergunta se responder lá gasta tokens do Caju.
+- `scripts/criar-chat-caju.mjs`: cria esse tópico e a mensagem de
+  abertura no Supabase, com o token de um utilizador autenticado
+  (ver secção "Chat de trabalho do Caju" abaixo).
 - Nada mais foi tocado: nem `core.js`, `sync.js`, `styles.css`,
   nem outro módulo, dado, preço ou regra.
 
@@ -80,6 +86,29 @@ Sem dependências (só Node 22+). A chave é a publishable, que já
 está no código público; nunca pôr a chave secreta aqui. O script
 só espelha mensagens do Caju que já estão na Sala — quem as escreve
 lá é quem copia a resposta do Caju (o CEO, ou a rotina do Diretor).
+
+## Chat de trabalho do Caju
+
+O Caju ganhou um tópico fixo na Sala, o **"Chat de trabalho —
+Caju"** (tema `trabalho caju`), onde responde em vez de responder
+só no Muse. Ver `docs/chat-caju.md` com as regras, a mensagem de
+abertura exata e as duas formas de criar o tópico.
+
+- **Regras:** só Yerardo e Natan decidem; o Diretor vigia o tópico
+  como os outros; mensagens de no máximo 400 caracteres.
+- **Criar o tópico:** com o script `scripts/criar-chat-caju.mjs`,
+  corrido com o token de um utilizador autenticado
+  (`SUPABASE_ACCESS_TOKEN="<token>" node scripts/criar-chat-caju.mjs`),
+  ou à mão na Sala em 1 minuto (Novo tópico, título, tema e a
+  mensagem de abertura para colar — tudo em `docs/chat-caju.md`).
+- **Custo:** responder ali não gasta tokens do Caju — o Caju
+  trabalha no Muse (plano gratuito, 0% usado, reset a 12 de
+  dezembro). O que gasta tokens do Pro é quando o Diretor e os
+  outros agentes leem e respondem ali, no Claude Code, como em
+  qualquer outro tópico. Falar com o Caju ali é gratuito em
+  tokens do Pro.
+- O bridge `scripts/habblaud-caju.mjs` já espelha as mensagens do
+  Caju deste tópico no Habblaud, como faz com as dos outros tópicos.
 
 ## Custo: ao vivo gasta mais — teto por sessão
 
