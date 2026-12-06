@@ -88,10 +88,57 @@ SUPABASE_ANON_KEY="<chave publishable do js/supabase-config.js>" \
 node scripts/habblaud-caju.mjs
 ```
 
-Sem dependências (só Node 22+). A chave é a publishable, que já
-está no código público; nunca pôr a chave secreta aqui. O script
-só espelha mensagens do Caju que já estão na Sala — quem as escreve
-lá é quem copia a resposta do Caju (o CEO, ou a rotina do Diretor).
+Sem dependências (só Node 22+). A leitura da Sala precisa da
+service_role: a chave publishable (anon) **não** tem GRANT nas
+tabelas da Sala (o SQL da Fase 2 só deu GRANT a `authenticated`),
+por isso com a anon a ponte falha com 401 e só o sinal de atividade
+funciona. A service_role vive só no PC (o launcher lê-a do histórico
+do PowerShell do yerar só em memória, como o agente-local) e nunca
+vai para o repo nem para o chat; a ponte só faz SELECTs (leitura).
+Sem ela, a ponte continua no ar, mas não espelha as mensagens da
+Sala. O script só espelha mensagens do Caju que já estão na Sala —
+quem as escreve lá é quem copia a resposta do Caju (o CEO, ou a
+rotina do Diretor).
+
+### Sinal de trabalho do Caju no Habblaud (activity) — AUTOMÁTICO
+
+O Caju não tem de mandar nada na mão: o sinal atualiza-se sozinho,
+de minuto a minuto, sem gastar tokens. Quem deteta é o hook do vigia
+(`vigia-bate-papo`, aqui no Muse, bash puro, de 60 em 60 s), que
+escreve o ficheiro de atividade no PC,
+`C:\Users\caju\.proctype\caju-atividade.json`, com
+`{"estado", "titulo", "texto", "atualizado_em"}`. A ponte lê-o no
+polling de 10 s e envia `activity` com o texto do trabalho atual
+quando o texto muda, repetindo de 20 em 20 min enquanto estiver
+fresco. Sem ficheiro, com o texto vazio ou com `atualizado_em` há
+mais de 10 min, a ponte volta a `idle` — o Caju aparece parado poucos
+minutos depois de parar de trabalhar. Todos os eventos levam
+`toolLabel: "CAJU"`, para o painel mostrar sempre CAJU.
+
+Estados, por precedência (reunião > trabalhar > parado):
+
+- **Em reunião** — quando há um evento a decorrer no Google Calendar
+  (conta proctypebr@gmail.com), com o título do evento; ou quando há
+  mensagens recentes (últimos 10 min) num chat de REUNIÃO do BATE
+  PAPO (a ponte deteta-o sozinha na Sala, mesmo sem evento no
+  calendário).
+- **A trabalhar** — quando há mensagens novas no BATE PAPO para o
+  Caju responder, ou quando o Caju está ativo num turno no Muse. O
+  texto mostra o pedido em que ele está a trabalhar (última mensagem
+  do utilizador na sessão ativa). "A pensar" não existe no Habblaud:
+  pensar e trabalhar aparecem ambos como trabalhando, porque o Muse
+  não transmite o estado interno de pensamento para o PC — é o mais
+  perto que dá para chegar.
+- **Parado/ocioso** — quando não há atividade há alguns minutos
+  (ficheiro caducado). Não é preciso avisar que o trabalho acabou.
+
+Limites honestos: uma reunião improvisada, sem evento no calendário
+e sem mensagens no chat de REUNIÃO, não é detetada — aí vale o
+fallback manual `scripts/caju-atividade.sh "Título" "Texto"` (ou
+`--limpar` para voltar a ocioso). E o limite oficial que não muda:
+agentes externos nunca vão para o Habblaud World / mapa — o Caju
+aparece no painel de sessões, com o texto da atividade atual, e não
+como boneco a andar na sala.
 
 ## Chat de trabalho do Caju
 
