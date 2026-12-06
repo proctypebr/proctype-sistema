@@ -11,11 +11,26 @@
    O tópico continua com status aberta/decidida/arquivada; "ao vivo" é um
    interruptor local (localStorage): sem botão Atualizar, as mensagens
    chegam pelo realtime e a tela rola sozinha, com indicador de atividade.
-   Ao vivo gasta mais tokens no Claude Code — use sessões curtas. */
+   Ao vivo gasta mais tokens no Claude Code — use sessões curtas.
+   Fase 2.2 (chat do Caju automático): na primeira vez que um CEO
+   abre a Sala, o tópico permanente "Chat de trabalho — Caju" é
+   criado sozinho, se ainda não existir — ver garantirChatCaju().
+   Ninguém precisa de criar o tópico à mão. O Caju continua sem
+   escrever direto no banco: as respostas dele chegam à Sala
+   copiadas pelo CEO ou pela rotina do Diretor (ver
+   docs/automacao-caju.md).
+   Menções no texto da mensagem — @caju, @diretor, @todos — são
+   só destaque visual nesta tela (ver destacarMencoes): a ordem
+   vai para quem a menção indica, mas quem responde é quem está
+   a vigiar o tópico, não a menção em si. */
 (function () {
   const A = App;
   const MAX_MSG = 400;
   const LIMITE = 100;
+  const CAJU_TEMA = 'trabalho caju';
+  const CAJU_TITULO = 'Chat de trabalho — Caju';
+  const CAJU_ABERTURA = 'Olá, Yerardo e Natan. Este é o meu chat de trabalho na Sala: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.'; // 227 caracteres, dentro do limite de 400
+  let chatCajuTentado = false;
   const ST = [['aberta', 'Aberta', 'pur'], ['decidida', 'Decidida', 'ok'], ['arquivada', 'Arquivada', '']];
   let topicos = null, msgs = null, membros = [], ouvindo = false, topicoId = null;
   let aoVivo = false, ultimaMsgEm = null;
@@ -27,6 +42,12 @@
   const chefe = () => ['ceo', 'gerente'].includes(Cargos.papel);
   const msgErro = e => (e && (e.message || e.error_description)) || String(e);
   const nomeDe = e => { if (!e) return 'Sem nome'; const m = membros.find(x => x.email === e); return m && m.nome ? m.nome : Sync.equipe.usuario(e); };
+  /* Menções @caju, @diretor e @todos: só destaque visual. O texto
+     continua a ser texto simples na mensagem (nada muda no banco);
+     a menção indica para quem vai a ordem, mas não chama ninguém
+     sozinha — ver docs/automacao-caju.md. Negrito + sublinhado, sem
+     cor, para ler bem nos dois fundos do balão (roxo e cinzento). */
+  const destacarMencoes = t => A.esc(t).replace(/@(caju|diretor|todos)\b/gi, '<b style="text-decoration:underline">$&</b>');
   const modalAberto = () => { const ae = document.activeElement; return document.querySelector('#modal-root .modal-bg') || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)); };
   const topico = () => (topicos || []).find(t => t.id === topicoId) || null;
   const dataCurta = s => s ? new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
@@ -41,7 +62,58 @@
     membros = (r2.data || []).map(m => Object.assign({}, m, { email: String(m.email).toLowerCase() }))
       .sort((a, b) => ((a.papel === 'agente') - (b.papel === 'agente')) || String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
     if (!topicoId && topicos.length) topicoId = topicos.find(t => t.status === 'aberta') ? topicos.find(t => t.status === 'aberta').id : topicos[0].id;
+    garantirChatCaju(); // não bloqueia: cria o chat do Caju em segundo plano, se faltar
     return topicos;
+  }
+
+  /* ---------- chat do Caju automático (Fase 2.2) ----------
+     Na primeira vez que um CEO abre a Sala, cria sozinho o tópico
+     permanente "Chat de trabalho — Caju" (tema "trabalho caju"),
+     se ainda não existir — sem ninguém ter de o criar à mão.
+     - Corre só para CEO/gerente: o RLS só deixa criar tópicos quem
+       tem esse papel. Usa a sessão autenticada de quem está logado;
+       não há nenhuma chave, senha ou token aqui.
+     - Nunca duplica: procura primeiro na lista já carregada e
+       depois no banco, pelo tema; reutiliza o tópico aberto que
+       encontrar. Guarda o id em localStorage para não voltar a
+       perguntar ao banco em cada abertura da Sala.
+     - A mensagem de abertura só é escrita se o tópico ainda não
+       tem nenhuma mensagem. Nota honesta: o banco carimba o autor
+       com o e-mail de quem está logado (trigger
+       sala_mensagens_carimbo, RLS: autor = meu_email()), por isso
+       a abertura é escrita pela sessão do CEO, com autor_nome
+       "Caju" — é o texto do Caju, copiado para a Sala, como as
+       outras respostas dele. Ver docs/automacao-caju.md.
+     - Se falhar (sem rede, sem permissão), só regista um aviso na
+       consola: a Sala continua a funcionar e tenta de novo na
+       próxima abertura. */
+  async function garantirChatCaju() {
+    if (chatCajuTentado || !sb()) return;
+    chatCajuTentado = true;
+    try {
+      if (!chefe()) return; // dentro do try: se Cargos ainda não carregou, falha em silêncio e tenta na próxima abertura
+      const okId = (() => { try { return localStorage.getItem('sala-caju-ok'); } catch (e) { return null; } })();
+      let topicoCaju = (topicos || []).find(t => t.tema === CAJU_TEMA && t.status === 'aberta') || null;
+      if (topicoCaju && topicoCaju.id === okId) return; // já garantido neste navegador
+      if (!topicoCaju) {
+        const ex = await sb().from('sala_topicos').select('id,titulo,status').eq('tema', CAJU_TEMA).order('criado_em', { ascending: false }).limit(1);
+        if (ex.error) throw ex.error;
+        topicoCaju = (ex.data || []).find(t => t.status === 'aberta') || (ex.data || [])[0] || null;
+      }
+      if (!topicoCaju) {
+        const ins = await sb().from('sala_topicos').insert({ titulo: CAJU_TITULO, tema: CAJU_TEMA, criado_por: eu() }).select('*');
+        if (ins.error || !ins.data || !ins.data.length) throw ins.error || new Error('sem permissão para criar o tópico');
+        topicoCaju = ins.data[0];
+        topicos.unshift(topicoCaju); // o realtime volta a carregar a lista e repõe a ordem
+      }
+      const ja = await sb().from('sala_mensagens').select('id').eq('topico_id', topicoCaju.id).limit(1);
+      if (ja.error) throw ja.error;
+      if (!(ja.data || []).length) {
+        const m = await sb().from('sala_mensagens').insert({ topico_id: topicoCaju.id, autor: eu(), autor_nome: 'Caju', texto: CAJU_ABERTURA }).select('*');
+        if (m.error || !m.data || !m.data.length) throw m.error || new Error('sem permissão para escrever a abertura');
+      }
+      try { localStorage.setItem('sala-caju-ok', topicoCaju.id); } catch (e) { }
+    } catch (e) { console.warn('[sala] chat do Caju não foi criado automaticamente:', msgErro(e)); }
   }
   async function carregarMsgs() {
     if (!topicoId) { msgs = []; return msgs; }
@@ -98,7 +170,7 @@
       const aberta = t.status === 'aberta';
       const lista = (msgs || []).map(m => {
         const minha = m.autor === eu();
-        return `<div style="display:flex;justify-content:${minha ? 'flex-end' : 'flex-start'};margin:6px 0"><div style="max-width:80%;padding:8px 12px;border-radius:12px;background:${minha ? '#5D16EC' : '#eee'};color:${minha ? '#fff' : '#111'}"><div style="font-size:12px;opacity:.8">${A.esc(m.autor_nome || nomeDe(m.autor))} · ${dataCurta(m.criado_em)}</div><div>${A.esc(m.texto)}</div></div></div>`;
+        return `<div style="display:flex;justify-content:${minha ? 'flex-end' : 'flex-start'};margin:6px 0"><div style="max-width:80%;padding:8px 12px;border-radius:12px;background:${minha ? '#5D16EC' : '#eee'};color:${minha ? '#fff' : '#111'}"><div style="font-size:12px;opacity:.8">${A.esc(m.autor_nome || nomeDe(m.autor))} · ${dataCurta(m.criado_em)}</div><div>${destacarMencoes(m.texto)}</div></div></div>`;
       }).join('');
       boxChat.innerHTML = `<div class="card" style="margin-bottom:14px">
           <div class="row between"><h3 style="margin:0">${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
