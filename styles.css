@@ -377,6 +377,29 @@ mark{background:#FFF3A3;color:#5A4500;border-radius:3px;padding:0 2px}
 .eq-funil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .eq-funil .val{font-size:20px}
 .eq-sec .list-item .t{overflow-wrap:anywhere}
+
+/* Fase 9: conteúdo (calendário editorial + métricas do Instagram) */
+.ct-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.ct-dia{min-width:0}
+.ct-dia-h{font:600 12px var(--f-mono);letter-spacing:.5px;text-transform:uppercase;color:var(--slate);margin-bottom:8px}
+.ct-dia.ct-hoje{border-color:var(--lime)}
+.ct-vazio{font-size:12px;padding:8px 0}
+.ct-peca{cursor:pointer;border-radius:8px}
+.ct-peca:hover{background:rgba(93,22,236,.06)}
+.ct-peca .t{overflow-wrap:anywhere}
+.ct-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ct-mes-h{font:600 11px var(--f-mono);letter-spacing:.5px;text-transform:uppercase;color:var(--slate);text-align:center;padding:4px 0}
+.ct-cel{background:var(--ink2);border:1px solid var(--graphite);border-radius:8px;color:inherit;cursor:pointer;padding:8px 6px;text-align:left;min-height:52px;display:flex;flex-direction:column;gap:2px}
+.ct-cel:hover{border-color:var(--soft)}
+.ct-cel.on{border-color:var(--lime)}
+.ct-cel.hoje{border-color:var(--amber)}
+.ct-cel.vazia{background:none;border-color:transparent;cursor:default}
+.ct-num{font:700 14px var(--f-mono)}
+.ct-n{font-size:11px;color:var(--soft)}
+.ct-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ct-kpis>div{background:var(--ink2);border:1px solid var(--graphite);border-radius:10px;padding:10px 12px}
+.ct-kpis .val{display:block;font:700 22px var(--f-mono)}
+.ct-kpis .lbl{display:block;font-size:12px;color:var(--slate)}
 @media (max-width:1100px){.eq-grid{grid-template-columns:1fr}}
 
 /* Fase 8: base de conhecimento */
