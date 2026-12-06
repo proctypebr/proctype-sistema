@@ -2,7 +2,7 @@
    ações da bolha ao tocar, chat de REUNIÃO (só lá se decide),
    comandos /CLEAR /HELP /RESUMO /ARQUIVAR /FIXAR e voz automática.
    - Ícones: SÓ glifos de texto no estilo do menu (index.html, dentro
-     de <span class="ic">: ◧ ▥ ☺ ∑ ✎ ☰ ✍ ✔ ▤ ⚙ ☐ ▦ $ ☷ ⚑). Nada de
+     de <span class="ic">: ◧ ▥ ☺ ∑ ✎ ☰ ✒ ✔ ▤ ⚙ ☐ ▦ $ ☷ ⚑). Nada de
      emoji como ícone no BATE PAPO — nem pin, sino, lixeira, lápis,
      lupa, pessoa, robô, grupo, balão, círculo verde, calendário,
      clipe ou microfone em forma de emoji.
