@@ -42,8 +42,9 @@ App.projetoModal = function (p) {
     } }],
     onMount: el => {
       const drawPd = () => {
-        el.querySelector('#pd-list').innerHTML = p.pedidos.map((x, i) => `<div class="list-item"><label class="row" style="flex-wrap:nowrap;cursor:pointer"><input type="checkbox" data-pd="${i}" ${x.feito ? 'checked' : ''}><span style="${x.feito ? 'text-decoration:line-through;color:var(--slate)' : ''}">${A.esc(x.txt)}</span></label><span class="s">${A.fdateShort(x.data)}</span></div>`).join('') || '<div class="muted">Nenhum pedido.</div>';
+        el.querySelector('#pd-list').innerHTML = p.pedidos.map((x, i) => `<div class="list-item"><label class="row" style="flex-wrap:nowrap;cursor:pointer"><input type="checkbox" data-pd="${i}" ${x.feito ? 'checked' : ''}><span style="${x.feito ? 'text-decoration:line-through;color:var(--slate)' : ''}">${A.esc(x.txt)}</span></label><span class="row" style="gap:6px;flex-wrap:nowrap">${x.ticketId ? '<span class="pill pur">ticket</span>' : `<button class="btn sm" data-tk="${i}" title="Virar ticket de suporte">→ ticket</button>`}<span class="s">${A.fdateShort(x.data)}</span></span></div>`).join('') || '<div class="muted">Nenhum pedido.</div>';
         el.querySelectorAll('[data-pd]').forEach(c => c.onchange = () => { p.pedidos[+c.dataset.pd].feito = c.checked; if (!novo) A.save(); drawPd(); });
+        el.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { if (window.App && App.suporteTicketDePedido) App.suporteTicketDePedido(p, +b.dataset.tk); });
         const mes = A.monthKey(A.today()); const n = p.pedidos.filter(x => A.monthKey(x.data) === mes).length;
         if (n) el.querySelector('#pd-list').insertAdjacentHTML('beforeend', `<div class="s muted" style="margin-top:6px">${n} pedido(s) este mês — confira o limite do plano.</div>`);
       };
@@ -81,7 +82,10 @@ App.routes.servicos = function (el) {
       c.ondragleave = () => c.classList.remove('drop');
       c.ondrop = e => { e.preventDefault(); c.classList.remove('drop'); const p = db.projetos.find(x => x.id === e.dataTransfer.getData('text')); if (!p) return; p.etapa = c.dataset.col;
         if (p.etapa === 'concluido') { p.check[8] = true; } A.save(); draw();
-        if (p.etapa === 'concluido') A.toast('Concluído! Lembre: termo de aceite, recibo e oferta de plano mensal'); };
+        if (p.etapa === 'concluido') A.toast('Concluído! Lembre: termo de aceite, recibo e oferta de plano mensal');
+        // Fase 10: sugere a oferta do plano mensal na hora
+        if (p.etapa === 'concluido' && window.App && App.suportePosvenda) App.suportePosvenda(p);
+      };
     });
   }
   el.querySelector('#busca').oninput = e => { busca = e.target.value.toLowerCase(); draw(); };
