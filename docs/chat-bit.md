@@ -1,4 +1,4 @@
-# Chat de trabalho — Caju
+# Chat de trabalho — Bit
 
 > Tópico fixo na Sala de Debate onde o Bit responde, em vez de
 > responder só no Muse. Yerardo (ou Natan) escreve aqui, o Bit
@@ -7,7 +7,7 @@
 
 ## O tópico
 
-- **Título:** `Chat de trabalho — Caju`
+- **Título:** `Chat de trabalho — Bit`
 - **Tema:** `trabalho caju`
 - **Status:** aberta (fica sempre aberta; não é um tópico para decidir)
 - **Criado por:** o CEO que abrir a Sala pela primeira vez (o banco
@@ -178,7 +178,7 @@ site publicado:
    Se o tópico `trabalho caju` já existir, o script não cria outro:
    reutiliza-o e só acrescenta a mensagem de abertura se ela ainda
    não estiver lá.
-4. Confirmar na Sala que apareceu o tópico **Chat de trabalho — Caju**,
+4. Confirmar na Sala que apareceu o tópico **Chat de trabalho — Bit**,
    com a mensagem de abertura.
 
 Nota: para o token não ficar no histórico do terminal, colá-lo
@@ -194,7 +194,7 @@ Sem terminal, sem script:
 
 1. Abrir o site publicado e entrar (login) como CEO.
 2. Abrir a **Sala de debate** e carregar em **Novo tópico**.
-3. **Título:** `Chat de trabalho — Caju`
+3. **Título:** `Chat de trabalho — Bit`
 4. **Tema:** `trabalho caju`
 5. Escrever a primeira mensagem, colando este texto exato:
    > Olá, Yerardo e Natan. Este é o meu chat de trabalho na Sala: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.

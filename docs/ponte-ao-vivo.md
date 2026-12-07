@@ -39,7 +39,7 @@
   Habblaud (ver secção "Bit no Habblaud" abaixo). Roda na máquina
   Proctype, não toca no Habblaud.
 - `docs/chat-bit.md`: o chat de trabalho do Bit na Sala — tópico
-  fixo "Chat de trabalho — Caju" (tema `trabalho caju`), regras e a
+  fixo "Chat de trabalho — Bit" (tema `trabalho caju`), regras e a
   resposta à pergunta se responder lá gasta tokens do Bit.
   **A criação do tópico é agora automática** (ver abaixo e
   `docs/automacao-bit.md`); o script e a criação à mão são só

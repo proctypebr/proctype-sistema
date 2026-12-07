@@ -17,8 +17,8 @@
 --      - CEO e gerente: tudo (como nas outras coleções).
 --      - comercial, financeiro e operação: leem as métricas (não gravam).
 --        "conteudo" continua como estava para eles (só leem).
---      - agente (IA): grava "conteudo" e "metricas_instagram" — é o Caju
---        (agente-caju@proctype.app) quem agenda os posts e lança as
+--      - agente (IA): grava "conteudo" e "metricas_instagram" — é o Bit
+--        (agente-bit@proctype.app) quem agenda os posts e lança as
 --        métricas do Instagram. Antes o agente só lia clientes/leads.
 --    A MESMA tabela está em js/cargos.js — ao mudar um cargo aqui,
 --    mude lá também (e vice-versa).
@@ -61,7 +61,7 @@ language sql stable security definer set search_path = public as $$
       col in ('projetos','eventos','formularios','documentos')
       or (not gravar and col in ('config','catalogo','clientes','orcamentos','conteudo','metricas_instagram'))
     when 'agente' then
-      col in ('conteudo','metricas_instagram') -- Caju: agenda posts e lança métricas do Instagram
+      col in ('conteudo','metricas_instagram') -- Bit: agenda posts e lança métricas do Instagram
       or (not gravar and col = 'clientes') -- agentes de IA: só leem clientes/leads
     else false
   end;

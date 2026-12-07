@@ -94,7 +94,7 @@ mensagem a explicar as duas vias.
 ## Como se usa na Sala
 
 Escreve-se a ordem como uma mensagem, com o prefixo
-`@terminal`, no tópico "Chat de trabalho — Caju" ou em qualquer
+`@terminal`, no tópico "Chat de trabalho — Bit" ou em qualquer
 tópico aberto:
 
 ```

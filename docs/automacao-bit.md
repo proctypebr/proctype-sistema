@@ -13,7 +13,7 @@ que falta decidir para isso acontecer.**
 Tudo isto funciona a partir do merge deste PR, sem mais nenhum
 passo, sem SQL novo e sem nenhuma chave nova:
 
-1. **O tópico "Chat de trabalho — Caju" cria-se sozinho.**
+1. **O tópico "Chat de trabalho — Bit" cria-se sozinho.**
    Na primeira vez que um CEO (Yerardo ou Natan) abre a Sala,
    o `js/sala.js` (função `garantirChatBit()`) verifica se já
    existe um tópico aberto com o tema `trabalho caju` e, se não

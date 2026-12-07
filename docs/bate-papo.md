@@ -10,7 +10,7 @@ e no histórico do Git, para não perder o fio.
 ## Como ficou (estilo WhatsApp)
 
 - **Coluna esquerda:** lista de chats. Cada tópico aberto é um chat,
-  com título, última mensagem e hora. O "Chat de trabalho — Caju"
+  com título, última mensagem e hora. O "Chat de trabalho — Bit"
   fica fixo no topo. Conversa direta tem ☺, chat do Bit tem ◧,
   chat com agente tem ⚙, grupo tem ☷, reunião tem ▦, fixado tem ⚑,
   silenciado tem ⊘. Ícones: só glifos de texto no estilo do menu do

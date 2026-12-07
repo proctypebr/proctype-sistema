@@ -54,12 +54,12 @@
   const A = App;
   const MAX_MSG = 400;
   const LIMITE = 100;
-  // Nomes das constantes já são Bit; os VALORES ('trabalho caju' /
-  // 'Chat de trabalho — Caju') têm de continuar iguais ao tópico que
-  // já existe no Supabase — só mudam quando o Yerardo renomear o
-  // tópico e o membro por SQL. Mudar só aqui criava um segundo chat.
+  // O tema ('trabalho caju') é a chave que o código usa para achar o
+  // chat de trabalho no Supabase — NÃO muda. O título já foi renomeado
+  // por SQL no Supabase ('Chat de trabalho — Bit'), por isso o valor
+  // aqui tem de ser igual ao do banco.
   const BIT_TEMA = 'trabalho caju';
-  const BIT_TITULO = 'Chat de trabalho — Caju';
+  const BIT_TITULO = 'Chat de trabalho — Bit';
   const BIT_ABERTURA = 'Olá, Yerardo e Natan. Este é o meu chat de trabalho no Bate Papo: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.'; // 227 caracteres, dentro do limite de 400
   const TEMA_DIRETO = 'direto';
   const TEMA_AGENTE = 'agente';
@@ -88,7 +88,7 @@ const VOZES = {
   'agente-harve@proctype.app': { sexo: 'm', tom: 1.1, vel: 1.1 },
   'agente-luci@proctype.app': { sexo: 'f', tom: 1.25, vel: 1.05 },
   'agente-bia@proctype.app': { sexo: 'f', tom: 1.0, vel: 0.95 },
-  'agente-caju@proctype.app': { sexo: 'm', tom: 1.0, vel: 1.0 },
+  'agente-bit@proctype.app': { sexo: 'm', tom: 1.0, vel: 1.0 },
   'yerardo@proctype.app': { sexo: 'm', tom: 0.95, vel: 1.0 },
   'natan@proctype.app': { sexo: 'm', tom: 1.05, vel: 0.95 }
 };
@@ -107,7 +107,7 @@ const VOZ_GENERO = {
     { nome: 'Bia (Operações)', email: 'agente-bia@proctype.app' },
     { nome: 'Harve (Captação)', email: 'agente-harve@proctype.app' },
     { nome: 'Luci (Comercial)', email: 'agente-luci@proctype.app' },
-    { nome: 'Bit', email: 'agente-caju@proctype.app' }
+    { nome: 'Bit', email: 'agente-bit@proctype.app' }
   ];
   let chatBitTentado = false;
   const ST = [['aberta', 'Aberta', 'pur'], ['decidida', 'Decidida', 'ok'], ['arquivada', 'Arquivada', '']];
@@ -563,7 +563,7 @@ const VOZ_GENERO = {
     boxChat.innerHTML = `<div class="card" style="margin-bottom:14px">
         <div class="row between"><h3 style="margin:0">${t.fixado ? IC.pin + ' ' : ''}${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
         ${t.descricao ? `<div class="muted" style="font-size:13px;margin-top:6px">${A.esc(t.descricao)}</div>` : ''}
-        <div class="muted" style="font-size:12px;margin-top:6px">${ehReuniao(t) ? 'Chat de reunião' : ehDireto(t) ? 'Conversa direta' : ehAgente(t) ? 'Chat com agente de IA' : t.tema === 'grupo' ? 'Chat em grupo' : ehBit(t) ? 'Chat de trabalho — Caju' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})${ehReuniao(t) ? ' · ' + ((decisoes[t.id] || []).length) + ' decisão(ões)' : ''}</div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${ehReuniao(t) ? 'Chat de reunião' : ehDireto(t) ? 'Conversa direta' : ehAgente(t) ? 'Chat com agente de IA' : t.tema === 'grupo' ? 'Chat em grupo' : ehBit(t) ? 'Chat de trabalho — Bit' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})${ehReuniao(t) ? ' · ' + ((decisoes[t.id] || []).length) + ' decisão(ões)' : ''}</div>
         <div class="muted" style="font-size:12px;margin-top:4px" id="bp-presenca"></div>
         ${ehAgente(t) ? `<div class="muted" style="font-size:12px;margin-top:4px">⚙ O agente ainda não responde sozinho: ele só responde quando a sessão dele no Claude Code estiver vigiando o Bate Papo, ou quando for chamado com @menção.</div>` : ''}
         ${t.status === 'decidida' ? `<div class="alert ok" style="margin-top:10px"><b>Decisão:</b> ${A.esc(t.decisao || '—')} <span class="muted">— ${A.esc(nomeDe(t.decidido_por))} em ${dataCurta(t.decidido_em)}</span></div>` : ''}
