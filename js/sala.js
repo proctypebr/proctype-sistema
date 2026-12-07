@@ -46,7 +46,7 @@
      neste navegador". Não é sala de voz ao vivo (isso precisaria
      de um serviço de áudio em tempo real, fora deste PR).
    - O resto não muda: ao vivo sempre ligado, sem botão "Atualizar",
-     mensagens ≤400, últimas 100, imutáveis, menções @caju/@diretor/
+     mensagens ≤400, últimas 100, imutáveis, menções @caju/@bit/@diretor/
      @todos. Até rodar supabase/fase5-batepapo.sql no Supabase,
      criar reunião, registar decisão e /CLEAR dão "sem permissão". */
 
@@ -54,15 +54,19 @@
   const A = App;
   const MAX_MSG = 400;
   const LIMITE = 100;
-  const CAJU_TEMA = 'trabalho caju';
-  const CAJU_TITULO = 'Chat de trabalho — Caju';
-  const CAJU_ABERTURA = 'Olá, Yerardo e Natan. Este é o meu chat de trabalho no Bate Papo: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.'; // 227 caracteres, dentro do limite de 400
+  // Nomes das constantes já são Bit; os VALORES ('trabalho caju' /
+  // 'Chat de trabalho — Caju') têm de continuar iguais ao tópico que
+  // já existe no Supabase — só mudam quando o Yerardo renomear o
+  // tópico e o membro por SQL. Mudar só aqui criava um segundo chat.
+  const BIT_TEMA = 'trabalho caju';
+  const BIT_TITULO = 'Chat de trabalho — Caju';
+  const BIT_ABERTURA = 'Olá, Yerardo e Natan. Este é o meu chat de trabalho no Bate Papo: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.'; // 227 caracteres, dentro do limite de 400
   const TEMA_DIRETO = 'direto';
   const TEMA_AGENTE = 'agente';
   const TEMA_REUNIAO = 'reuniao';
 // Ícones do BATE PAPO: glifos de texto, mesmo estilo do menu do sistema
 // (index.html <span class="ic">). Nada de emoji como ícone.
-const IC = { pin: '⚑', reply: '↩', forward: '↪', react: '☺', mute: '⊘', som: '♪', arquivo: '▤', apagar: '✕', editar: '✎', busca: '⌕', pessoa: '☺', agente: '⚙', grupo: '☷', caju: '◧', reuniao: '▦', online: '●', audio: '♪', anexo: '⧉', decisao: '✔', voz: '♪' };
+const IC = { pin: '⚑', reply: '↩', forward: '↪', react: '☺', mute: '⊘', som: '♪', arquivo: '▤', apagar: '✕', editar: '✎', busca: '⌕', pessoa: '☺', agente: '⚙', grupo: '☷', bit: '◧', reuniao: '▦', online: '●', audio: '♪', anexo: '⧉', decisao: '✔', voz: '♪' };
 // Vozes (Fase 5): cada pessoa/agente tem UMA voz própria. A voz vem do
 // navegador/aparelho (SpeechSynthesis, vozes pt-BR), NÃO de servidor
 // nem de serviço de IA — por isso falar não gasta tokens. O código
@@ -71,8 +75,8 @@ const IC = { pin: '⚑', reply: '↩', forward: '↪', react: '☺', mute: '⊘'
 // de cada um, para Luci e Bia (duas vozes femininas) e os homens
 // serem distinguíveis mesmo quando o navegador só tem 1 voz pt-BR
 // de cada género. Mulheres: Luci (Comercial), Bia (Operações).
-// Homens: Diretor, López, Claudio, Geraldo, Harve, Caju, Yerardo,
-// Natan. Caju é voz masculina por defeito (dá para mudar aqui).
+// Homens: Diretor, López, Claudio, Geraldo, Harve, Bit, Yerardo,
+// Natan. Bit é voz masculina por defeito (dá para mudar aqui).
 // Os nomes exatos das vozes variam por navegador/aparelho (Chrome,
 // Edge, Android e iOS têm vozes pt-BR próprias); o código casa pelo
 // género e usa tom/velocidade diferentes por pessoa como reforço.
@@ -103,9 +107,9 @@ const VOZ_GENERO = {
     { nome: 'Bia (Operações)', email: 'agente-bia@proctype.app' },
     { nome: 'Harve (Captação)', email: 'agente-harve@proctype.app' },
     { nome: 'Luci (Comercial)', email: 'agente-luci@proctype.app' },
-    { nome: 'Caju', email: 'agente-caju@proctype.app' }
+    { nome: 'Bit', email: 'agente-caju@proctype.app' }
   ];
-  let chatCajuTentado = false;
+  let chatBitTentado = false;
   const ST = [['aberta', 'Aberta', 'pur'], ['decidida', 'Decidida', 'ok'], ['arquivada', 'Arquivada', '']];
   let topicos = null, msgs = null, membros = [], ouvindo = false, topicoId = null;
   let ultimaMsgEm = null, ultimas = {}; // ultimas[topico_id] = { texto, criado_em, autor_nome }
@@ -125,12 +129,12 @@ const VOZ_GENERO = {
   const podeEvento = () => { try { return Cargos.pode('eventos', true); } catch (e) { return true; } };
   const msgErro = e => (e && (e.message || e.error_description)) || String(e);
   const nomeDe = e => { if (!e) return 'Sem nome'; const m = membros.find(x => x.email === e); return m && m.nome ? m.nome : Sync.equipe.usuario(e); };
-  const destacarMencoes = t => A.esc(t).replace(/@(caju|diretor|todos)\b/gi, '<b style="text-decoration:underline">$&</b>');
+  const destacarMencoes = t => A.esc(t).replace(/@(caju|bit|diretor|todos)\b/gi, '<b style="text-decoration:underline">$&</b>');
   const modalAberto = () => { const ae = document.activeElement; return document.querySelector('#modal-root .modal-bg') || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)); };
   const topico = () => (topicos || []).find(t => t.id === topicoId) || null;
   const ehDireto = t => t && t.tema === TEMA_DIRETO;
   const ehAgente = t => t && t.tema === TEMA_AGENTE;
-  const ehCaju = t => t && t.tema === CAJU_TEMA;
+  const ehBit = t => t && t.tema === BIT_TEMA;
   // Quem pode editar, fixar e apagar um chat: quem o criou ou CEO/gerente.
   const souCriador = t => t && String(t.criado_por || '').toLowerCase() === eu();
   const podeGerir = t => t && (chefe() || souCriador(t));
@@ -312,7 +316,7 @@ const VOZ_GENERO = {
     membros = (q2.data || []).map(m => Object.assign({}, m, { email: String(m.email).toLowerCase() }))
       .sort((a, b) => ((a.papel === 'agente') - (b.papel === 'agente')) || String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
     if (!topicoId && topicos.length) topicoId = topicos.find(t => t.status === 'aberta') ? topicos.find(t => t.status === 'aberta').id : topicos[0].id;
-    garantirChatCaju(); // não bloqueia: cria o chat do Caju em segundo plano, se faltar
+    garantirChatBit(); // não bloqueia: cria o chat do Bit em segundo plano, se faltar
     carregarUltimas(); // não bloqueia: só o preview da lista de chats
     return topicos;
   }
@@ -326,33 +330,33 @@ const VOZ_GENERO = {
     } catch (e) { /* preview é opcional: a lista funciona sem ele */ }
   }
 
-  async function garantirChatCaju() {
-    if (chatCajuTentado || !sb()) return;
-    chatCajuTentado = true;
+  async function garantirChatBit() {
+    if (chatBitTentado || !sb()) return;
+    chatBitTentado = true;
     try {
       if (!chefe()) return;
-      const okId = (() => { try { return localStorage.getItem('sala-caju-ok'); } catch (e) { return null; } })();
-      let topicoCaju = (topicos || []).find(t => t.tema === CAJU_TEMA && t.status === 'aberta') || null;
-      if (topicoCaju && topicoCaju.id === okId) return;
-      if (!topicoCaju) {
-        const ex = await sb().from('sala_topicos').select('id,titulo,status').eq('tema', CAJU_TEMA).order('criado_em', { ascending: false }).limit(1);
+      const okId = (() => { try { return localStorage.getItem('sala-bit-ok'); } catch (e) { return null; } })();
+      let topicoBit = (topicos || []).find(t => t.tema === BIT_TEMA && t.status === 'aberta') || null;
+      if (topicoBit && topicoBit.id === okId) return;
+      if (!topicoBit) {
+        const ex = await sb().from('sala_topicos').select('id,titulo,status').eq('tema', BIT_TEMA).order('criado_em', { ascending: false }).limit(1);
         if (ex.error) throw ex.error;
-        topicoCaju = (ex.data || []).find(t => t.status === 'aberta') || (ex.data || [])[0] || null;
+        topicoBit = (ex.data || []).find(t => t.status === 'aberta') || (ex.data || [])[0] || null;
       }
-      if (!topicoCaju) {
-        const ins = await sb().from('sala_topicos').insert({ titulo: CAJU_TITULO, tema: CAJU_TEMA, criado_por: eu() }).select('*');
+      if (!topicoBit) {
+        const ins = await sb().from('sala_topicos').insert({ titulo: BIT_TITULO, tema: BIT_TEMA, criado_por: eu() }).select('*');
         if (ins.error || !ins.data || !ins.data.length) throw ins.error || new Error('sem permissão para criar o tópico');
-        topicoCaju = ins.data[0];
-        topicos.unshift(topicoCaju);
+        topicoBit = ins.data[0];
+        topicos.unshift(topicoBit);
       }
-      const ja = await sb().from('sala_mensagens').select('id').eq('topico_id', topicoCaju.id).limit(1);
+      const ja = await sb().from('sala_mensagens').select('id').eq('topico_id', topicoBit.id).limit(1);
       if (ja.error) throw ja.error;
       if (!(ja.data || []).length) {
-        const m = await sb().from('sala_mensagens').insert({ topico_id: topicoCaju.id, autor: eu(), autor_nome: 'Caju', texto: CAJU_ABERTURA }).select('*');
+        const m = await sb().from('sala_mensagens').insert({ topico_id: topicoBit.id, autor: eu(), autor_nome: 'Bit', texto: BIT_ABERTURA }).select('*');
         if (m.error || !m.data || !m.data.length) throw m.error || new Error('sem permissão para escrever a abertura');
       }
-      try { localStorage.setItem('sala-caju-ok', topicoCaju.id); } catch (e) { }
-    } catch (e) { console.warn('[bate-papo] chat do Caju não foi criado automaticamente:', msgErro(e)); }
+      try { localStorage.setItem('sala-bit-ok', topicoBit.id); } catch (e) { }
+    } catch (e) { console.warn('[bate-papo] chat do Bit não foi criado automaticamente:', msgErro(e)); }
   }
   async function carregarMsgs() {
     if (!topicoId) { msgs = []; return msgs; }
@@ -500,7 +504,7 @@ const VOZ_GENERO = {
 
     // BUG Fase 4 (06/12/2026): o botão "#bp-novo" só existe no
     // cabeçalho quando o usuário é CEO/gerente (chefe()). Para
-    // qualquer outro membro (ex.: agente-caju, papel "agente"),
+    // qualquer outro membro (ex.: agente-bit, papel "agente"),
     // querySelector('#bp-novo') devolve null e esta linha lançava
     // TypeError — a rota morria aqui, antes de ligar o botão
     // "+ Chat com pessoa ou agente", antes de guardar boxLista/
@@ -528,7 +532,7 @@ const VOZ_GENERO = {
     const visiveis = (topicos || []).filter(t => mostrarArquivados || t.status !== 'arquivada');
     const ordenados = visiveis.slice().sort((a, b) => {
       if (!!a.fixado !== !!b.fixado) return a.fixado ? -1 : 1; // fixados no topo
-      if (ehCaju(a) !== ehCaju(b)) return ehCaju(a) ? -1 : 1; // Caju logo abaixo dos fixados
+      if (ehBit(a) !== ehBit(b)) return ehBit(a) ? -1 : 1; // Bit logo abaixo dos fixados
       const ua = ultimas[a.id] && ultimas[a.id].criado_em, ub = ultimas[b.id] && ultimas[b.id].criado_em;
       return String(ub || b.criado_em).localeCompare(String(ua || a.criado_em));
     });
@@ -537,7 +541,7 @@ const VOZ_GENERO = {
       ? ordenados.map(t => {
           const u = ultimas[t.id];
           const dig = digitandoEm(t.id);
-          return `<button class="bp-item ${t.id === topicoId ? 'sel' : ''}" data-chat="${t.id}"><b>${t.fixado ? IC.pin + ' ' : ''}${ehCaju(t) ? IC.caju + ' ' : ehReuniao(t) ? IC.reuniao + ' ' : ehDireto(t) ? IC.pessoa + ' ' : ehAgente(t) ? IC.agente + ' ' : t.tema === 'grupo' ? IC.grupo + ' ' : ''}${A.esc(t.titulo)}${silenciados[t.id] ? ' ' + IC.mute : ''}</b><span class="bp-prev">${dig.length ? '<span style="color:#5D16EC">' + A.esc(dig.map(p => p.nome).join(', ')) + ' digitando…</span>' : u ? A.esc((u.autor_nome || '') + ': ' + (u.texto || '')) : A.esc((t.tema || 'sem tema') + ' · ' + (t.status === 'aberta' ? 'Aberta' : t.status === 'decidida' ? 'Decidida' : 'Arquivada'))}</span><span class="bp-prev">${horaCurta((u && u.criado_em) || t.criado_em)}${t.status !== 'aberta' ? ' · ' + t.status : ''}</span></button>`;
+          return `<button class="bp-item ${t.id === topicoId ? 'sel' : ''}" data-chat="${t.id}"><b>${t.fixado ? IC.pin + ' ' : ''}${ehBit(t) ? IC.bit + ' ' : ehReuniao(t) ? IC.reuniao + ' ' : ehDireto(t) ? IC.pessoa + ' ' : ehAgente(t) ? IC.agente + ' ' : t.tema === 'grupo' ? IC.grupo + ' ' : ''}${A.esc(t.titulo)}${silenciados[t.id] ? ' ' + IC.mute : ''}</b><span class="bp-prev">${dig.length ? '<span style="color:#5D16EC">' + A.esc(dig.map(p => p.nome).join(', ')) + ' digitando…</span>' : u ? A.esc((u.autor_nome || '') + ': ' + (u.texto || '')) : A.esc((t.tema || 'sem tema') + ' · ' + (t.status === 'aberta' ? 'Aberta' : t.status === 'decidida' ? 'Decidida' : 'Arquivada'))}</span><span class="bp-prev">${horaCurta((u && u.criado_em) || t.criado_em)}${t.status !== 'aberta' ? ' · ' + t.status : ''}</span></button>`;
         }).join('') + `<div style="padding:10px 12px"><button class="btn" id="bp-arquivados" style="font-size:12px">${mostrarArquivados ? 'Esconder arquivados' : 'Ver arquivados'}</button></div><div class="muted" style="font-size:11px;padding:0 12px 10px">Google Calendar: não ligado ainda.</div>`
       : `<div class="empty">Nenhum chat ainda. ${chefe() ? 'Crie o primeiro em “+ Novo chat”.' : 'Um CEO/gerente cria o primeiro chat.'}</div><div style="padding:10px 12px"><button class="btn" id="bp-arquivados" style="font-size:12px">${mostrarArquivados ? 'Esconder arquivados' : 'Ver arquivados'}</button></div>`;
     const btnArq2 = boxLista.querySelector('#bp-arquivados');
@@ -559,7 +563,7 @@ const VOZ_GENERO = {
     boxChat.innerHTML = `<div class="card" style="margin-bottom:14px">
         <div class="row between"><h3 style="margin:0">${t.fixado ? IC.pin + ' ' : ''}${A.esc(t.titulo)}</h3>${A.pill(ST, t.status)}</div>
         ${t.descricao ? `<div class="muted" style="font-size:13px;margin-top:6px">${A.esc(t.descricao)}</div>` : ''}
-        <div class="muted" style="font-size:12px;margin-top:6px">${ehReuniao(t) ? 'Chat de reunião' : ehDireto(t) ? 'Conversa direta' : ehAgente(t) ? 'Chat com agente de IA' : t.tema === 'grupo' ? 'Chat em grupo' : ehCaju(t) ? 'Chat de trabalho — Caju' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})${ehReuniao(t) ? ' · ' + ((decisoes[t.id] || []).length) + ' decisão(ões)' : ''}</div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${ehReuniao(t) ? 'Chat de reunião' : ehDireto(t) ? 'Conversa direta' : ehAgente(t) ? 'Chat com agente de IA' : t.tema === 'grupo' ? 'Chat em grupo' : ehBit(t) ? 'Chat de trabalho — Caju' : 'Chat de decisão'} · Tema: ${A.esc(t.tema || '—')} · Criado por ${A.esc(nomeDe(t.criado_por))} em ${dataCurta(t.criado_em)} · ${(msgs || []).length} mensagem(ns) nesta tela (últimas ${LIMITE})${ehReuniao(t) ? ' · ' + ((decisoes[t.id] || []).length) + ' decisão(ões)' : ''}</div>
         <div class="muted" style="font-size:12px;margin-top:4px" id="bp-presenca"></div>
         ${ehAgente(t) ? `<div class="muted" style="font-size:12px;margin-top:4px">⚙ O agente ainda não responde sozinho: ele só responde quando a sessão dele no Claude Code estiver vigiando o Bate Papo, ou quando for chamado com @menção.</div>` : ''}
         ${t.status === 'decidida' ? `<div class="alert ok" style="margin-top:10px"><b>Decisão:</b> ${A.esc(t.decisao || '—')} <span class="muted">— ${A.esc(nomeDe(t.decidido_por))} em ${dataCurta(t.decidido_em)}</span></div>` : ''}
@@ -672,7 +676,7 @@ const VOZ_GENERO = {
     if (cmd === 'help' || cmd === 'ajuda') {
       A.modal({ title: 'Comandos do Bate Papo', body: `<div class="stack">
         <div><b>/CLEAR</b> — apaga todas as mensagens deste chat (só quem criou ou CEO/gerente, com confirmação). A próxima rodada começa do zero, sem reler o histórico.</div>
-        <div><b>/RESUMO</b> — publica um pedido de resumo no chat. Só marca o pedido: o resumo em si é feito pelo Diretor/Caju quando vigiarem o Bate Papo.</div>
+        <div><b>/RESUMO</b> — publica um pedido de resumo no chat. Só marca o pedido: o resumo em si é feito pelo Diretor/Bit quando vigiarem o Bate Papo.</div>
         <div><b>/ARQUIVAR</b> — arquiva este chat.</div>
         <div><b>/FIXAR</b> — fixa ou desafixa este chat no topo da lista.</div>
         <div><b>/HELP</b> — mostra esta lista.</div></div>`,
@@ -857,7 +861,7 @@ const VOZ_GENERO = {
      Primeiro pergunta o tipo (pessoa ou agente de IA), depois com
      quem. Pessoa = membro do time, tema "direto", sem decisão.
      Agente de IA = Diretor, López, Claudio, Geraldo, Bia, Harve,
-     Luci ou Caju, tema "agente". O título sugere "Chat com <nome>"
+     Luci ou Bit, tema "agente". O título sugere "Chat com <nome>"
      e pode ser editado antes de criar. Nunca duplica: se já houver
      um chat aberto com essa pessoa/agente, ele é aberto em vez de
      criar outro. Sem rodar supabase/fase4-batepapo.sql no Supabase,
@@ -1021,7 +1025,7 @@ const VOZ_GENERO = {
   /* ---------- fixar/desafixar (criador ou CEO/gerente) ----------
      Fixado fica salvo no banco (coluna fixado), por isso vale para
      todo mundo: o chat fixado aparece no topo da lista de todos,
-     com o glifo de fixado, antes do chat do Caju e dos outros. */
+     com o glifo de fixado, antes do chat do Bit e dos outros. */
   async function fixarChat(t) {
     if (!podeGerir(t)) { A.toast('Só quem criou o chat ou um CEO/gerente pode fixar.'); return; }
     const { data, error } = await sb().from('sala_topicos').update({ fixado: !t.fixado }).eq('id', t.id).select('*');

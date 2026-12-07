@@ -6,7 +6,7 @@ Nova rota `#/conteudo` ("Conteúdo" no menu, grupo // VENDAS). Duas abas:
 ## De onde vêm as peças iniciais
 
 Na primeira abertura da tela (por alguém que pode gravar em `conteudo`:
-CEO, gerente ou Caju), o sistema semeia o calendário de 30 dias do cérebro
+CEO, gerente ou Bit), o sistema semeia o calendário de 30 dias do cérebro
 e marca `config.sementeConteudo = 2026-12-06` para não semear de novo.
 Fonte: **"Calendário Editorial 30 dias"** do vault (modificado 01/12/2026) —
 ritmo seg/qua/sex no feed (+ sábado opcional) e stories todo dia, 4 semanas
@@ -63,7 +63,7 @@ Peças sem P correspondente mostram "a produzir pelo Lopez".
 ## O fluxo (quem faz o quê)
 
 - **Lopez** produz a arte e deixa na pasta Posts (responsável das peças).
-- **Caju** agenda e publica (e lança as métricas — ver abaixo).
+- **Bit** agenda e publica (e lança as métricas — ver abaixo).
 - **Yerardo** decide quais posts vão, na **reunião de criativo, todo dia
   às 9h30 no BATE PAPO**. Nada é publicado sem o "aprovado": peça sem
   aprovador aparece como **Aguardando decisão**; ao registrar quem aprovou
@@ -82,7 +82,7 @@ Deixe em branco o que não foi medido.
 
 **Limite honesto: o sistema não lê a API do Instagram.** É um site
 estático (HTML/JS puro, sem servidor); não há leitura ao vivo de
-seguidores, alcance ou posts. Quem atualiza é o Caju (que tem o acesso ao
+seguidores, alcance ou posts. Quem atualiza é o Bit (que tem o acesso ao
 Instagram) ou quem preencher na tela. A rotina do Lopez é resumir as
 métricas toda segunda às 9h — o lançamento aqui é o lugar onde esse
 resumo fica guardado.
@@ -102,7 +102,7 @@ resumo fica guardado.
 ## Permissões
 
 - CEO/gerente: tudo. Comercial, financeiro e operação: leem peças e
-  métricas, não gravam. **Agente (Caju): grava `conteudo` e
+  métricas, não gravam. **Agente (Bit): grava `conteudo` e
   `metricas_instagram`** (agenda os posts e lança as métricas) e lê
   clientes — espelhado em `js/cargos.js` e no SQL.
 - O Lopez ainda não tem login próprio no sistema: se ele passar a editar
@@ -114,7 +114,7 @@ resumo fica guardado.
 - **Sem leitura ao vivo do Instagram nem do Drive**: métricas são
   manuais; links da pasta Posts abrem o Drive, mas o sistema não sabe se
   uma arte mudou lá — se mudar, o conteúdo novo está no link, não aqui.
-- **Sem agendamento automático**: o Caju agenda no Meta Business Suite
+- **Sem agendamento automático**: o Bit agenda no Meta Business Suite
   (grátis), como diz o documento do cérebro. O status `agendado` aqui é
   só o registro de que foi agendado lá.
 - **Sem publicação automática** nem envio para o Instagram: publicar
