@@ -41,6 +41,10 @@ fi
 
 JSON="$(jq -nc --arg t "$1" --arg x "$2" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   '{estado: "trabalho", titulo: $t, texto: $x, atualizado_em: $ts}')"
-printf '%s' "$JSON" | "${SSH[@]}" caju@100.103.227.72 \
-  "powershell -NoProfile -Command \"\$input | Set-Content -Path '$ARQ' -Encoding UTF8\""
+# Base64 (só ASCII): o stdin do PowerShell no PC decodifica UTF-8 como
+# cp850 e estragava os acentos — "Permissão" chegava ao ficheiro como
+# "Permiss├úo" e o Habblaud mostrava o texto estragado.
+B64="$(printf '%s' "$JSON" | base64 -w0)"
+"${SSH[@]}" caju@100.103.227.72 \
+  "powershell -NoProfile -Command \"[IO.File]::WriteAllBytes('$ARQ', [Convert]::FromBase64String('$B64'))\""
 echo "atividade atualizada: $2"

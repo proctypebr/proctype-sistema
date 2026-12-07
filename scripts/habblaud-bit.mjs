@@ -128,7 +128,7 @@ async function habblaud(event, extra = {}) {
   const body = { tool: TOOL, toolLabel: "BIT", session: SESSION, event, cwd: CWD, ...extra };
   const res = await fetch(HABBLAUD_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json; charset=utf-8" },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`Habblaud ${res.status}: ${await res.text().catch(() => "")}`);
