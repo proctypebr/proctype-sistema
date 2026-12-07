@@ -8,7 +8,7 @@
 // para o Supabase (HTTPS), não abre nenhuma porta inbound.
 //
 // O que faz: de 5 em 5 s lê as mensagens novas em sala_mensagens
-// com o prefixo "@terminal " (no tópico "Chat de trabalho — Caju"
+// com o prefixo "@terminal " (no tópico "Chat de trabalho \u2014 Caju"
 // ou em qualquer tópico aberto), executa o comando localmente via
 // PowerShell e devolve o resultado como mensagem nova na Sala.
 //
@@ -56,6 +56,85 @@
 // Sem dependências: só módulos nativos do Node 22+.
 
 import { execFile } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+// VIGIA (06/12/2026): avisar o Bit no Muse quando alguém escreve na
+// Sala, sem gastar tokens. O agente já lê TODAS as mensagens novas
+// de 5 em 5 s (polling gratuito, sem IA); antes só reagia a
+// "@terminal". Agora, cada mensagem nova que NÃO é do Bit e NÃO é
+// comando @terminal vai para uma fila local (vigia-fila.json) no PC.
+// Um hook no Muse lê essa fila de minuto a minuto (script bash, sem
+// agente, sem tokens) e só acorda o Bit quando a fila tem algo.
+// Sem mensagem nova, o Muse não gasta nada. A fila é consumida
+// (apagada) pelo Muse depois de entregar; `ultimo_visto` persiste
+// em vigia-estado.json para um reinício não perder nem repetir
+// mensagens.
+const VIGIA_DIR = process.env.VIGIA_DIR || path.join(os.homedir(), ".proctype");
+const VIGIA_FILA = process.env.VIGIA_FILA || path.join(VIGIA_DIR, "vigia-fila.json");
+const VIGIA_ESTADO = process.env.VIGIA_ESTADO || path.join(VIGIA_DIR, "vigia-estado.json");
+const VIGIA_MAX_FILA = 100;
+
+function lerFila() {
+  try {
+    // Tira o BOM: ficheiros escritos pelo PowerShell (Set-Content)
+    // trazem BOM e o JSON.parse rebenta sem isto.
+    const raw = fs.readFileSync(VIGIA_FILA, "utf8").replace(/^\uFEFF/, "");
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function gravarFila(fila) {
+  try {
+    fs.mkdirSync(VIGIA_DIR, { recursive: true });
+    fs.writeFileSync(VIGIA_FILA, JSON.stringify(fila, null, 2), "utf8");
+  } catch (e) {
+    console.warn(`[vigia] não consegui gravar a fila (${e.message})`);
+  }
+}
+
+function gravarEstado(ultimoVisto) {
+  try {
+    fs.mkdirSync(VIGIA_DIR, { recursive: true });
+    fs.writeFileSync(VIGIA_ESTADO, JSON.stringify({ ultimo_visto: ultimoVisto }, null, 2), "utf8");
+  } catch (e) {
+    console.warn(`[vigia] não consegui gravar o estado (${e.message})`);
+  }
+}
+
+function lerEstado() {
+  try {
+    const raw = fs.readFileSync(VIGIA_ESTADO, "utf8").replace(/^\uFEFF/, "");
+    const obj = JSON.parse(raw);
+    return typeof obj?.ultimo_visto === "string" ? obj.ultimo_visto : null;
+  } catch {
+    return null;
+  }
+}
+
+const ehDoBit = (m) => /caju|bit/i.test(`${m.autor || ""} ${m.autor_nome || ""}`);
+
+function enfileirarParaBit(m, tituloTopico) {
+  const fila = lerFila();
+  if (fila.some((x) => x.id === m.id)) return false;
+  fila.push({
+    id: m.id,
+    topico_id: m.topico_id,
+    topico: tituloTopico || "Sala de debate",
+    autor: m.autor || "",
+    autor_nome: m.autor_nome || "",
+    texto: m.texto || "",
+    criado_em: m.criado_em || "",
+  });
+  while (fila.length > VIGIA_MAX_FILA) fila.shift();
+  gravarFila(fila);
+  console.log(`[vigia] na fila para o Bit: ${m.autor_nome || m.autor} no chat "${tituloTopico}" — ${(m.texto || "").slice(0, 80)}`);
+  return true;
+}
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL || "https://uyjqjacqgziqiuqqzfnt.supabase.co";
@@ -262,23 +341,29 @@ function runCommand(command) {
 }
 
 const processedIds = new Set();
-let since = new Date().toISOString(); // só mensagens a partir de agora
+// Vigia: retoma do último visto gravado (reinício não perde mensagens
+// nem repete as já enfileiradas — a fila deduz por id).
+let since = lerEstado() || new Date().toISOString(); // só mensagens a partir daqui
 let started = false;
 let last401Warn = 0;
 
 async function poll() {
   // 1. Só tópicos abertos — um tópico decidido/arquivado não aceita ordens.
   const topics = await supabase(
-    "sala_topicos?select=id&status=eq.aberta&order=criado_em.desc&limit=50"
+    "sala_topicos?select=id,titulo&status=eq.aberta&order=criado_em.desc&limit=50"
   );
   const openIds = new Set(topics.map((t) => t.id));
+  const titulos = new Map(topics.map((t) => [t.id, t.titulo]));
   if (!openIds.size) return;
 
   // 2. Mensagens novas desde a última volta.
   const rows = await supabase(
     `sala_mensagens?select=id,topico_id,autor,autor_nome,texto,criado_em&criado_em=gt.${encodeURIComponent(since)}&order=criado_em.asc&limit=50`
   );
-  if (rows.length) since = rows[rows.length - 1].criado_em;
+  if (rows.length) {
+    since = rows[rows.length - 1].criado_em;
+    gravarEstado(since);
+  }
 
   for (const m of rows) {
     if (processedIds.has(m.id)) continue;
@@ -287,6 +372,11 @@ async function poll() {
     // Não responder às próprias mensagens (evita loops).
     if ((m.autor_nome || "").includes("agente local")) continue;
     const texto = (m.texto || "").trim();
+    // Vigia: tudo o que não é do Bit e não é comando vai para a fila
+    // do Muse — inclui "@caju/@bit", perguntas e mensagens dos outros agentes.
+    if (!ehDoBit(m) && !/^@terminal(\s|$)/i.test(texto)) {
+      enfileirarParaBit(m, titulos.get(m.topico_id));
+    }
     if (!/^@terminal(\s|$)/i.test(texto)) continue;
 
     const confirmed = /!confirmo/i.test(texto);
@@ -321,6 +411,10 @@ async function main() {
       `[agente-local] Aviso: o SUPABASE_ACCESS_TOKEN tem ${AUTH_TOKEN.split(".").length} parte(s) em vez de 3 — parece truncado na colagem. Se der 401, copiar o token outra vez por inteiro.`
     );
   }
+  // Vigia: garante a fila (vazia, se é a primeira vez) e regista de
+  // onde retoma, para o hook do Muse saber que o vigia está vivo.
+  if (!fs.existsSync(VIGIA_FILA)) gravarFila([]);
+  console.log(`[vigia] fila em ${VIGIA_FILA}; retoma de ${since}.`);
   await habblaud("start", { title: "Sala de debate" });
   started = true;
   console.log(

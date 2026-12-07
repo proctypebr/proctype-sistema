@@ -113,6 +113,33 @@ curtas, seguidas.
 Sem mensagem com `@terminal` na Sala, o agente não faz nada —
 fica só a vigiar.
 
+## Vigia do BATE PAPO (sem gastar tokens)
+
+Desde 06/12/2026 o agente também faz de **vigia do BATE PAPO**:
+avisa o Bit no Muse quando alguém escreve na Sala, sem gastar
+tokens parado.
+
+- O agente já lê TODAS as mensagens novas de 5 em 5 s (polling
+  gratuito, sem IA). Cada mensagem nova que **não é do Bit** e
+  **não é comando `@terminal`** vai para uma fila local no PC:
+  `C:\Users\caju\.proctype\vigia-fila.json` (id, chat, autor,
+  texto, criado_em; no máximo 100 entradas).
+- `C:\Users\caju\.proctype\vigia-estado.json` guarda o
+  `ultimo_visto` — um reinício retoma daí, sem perder nem
+  repetir mensagens.
+- Um hook no Muse (`vigia-bate-papo`, bash puro, sem agente)
+  lê essa fila de minuto a minuto por SSH e só acorda o Bit
+  quando a fila tem algo novo. Sem mensagem nova, o Muse não
+  gasta nada. A fila é consumida (apagada) pelo Muse depois
+  de entregar as mensagens.
+- Se o PC estiver desligado, a fila não anda e o hook fica
+  calado — não há aviso nesse caso.
+
+A fila e o estado ficam em `C:\Users\caju\.proctype` (variável
+`VIGIA_DIR`; também aceita `VIGIA_FILA` e `VIGIA_ESTADO`).
+Logs do vigia: o próprio log do agente
+(`C:\Users\caju\.proctype\agente-local.log`, linhas `[vigia]`).
+
 ## É mais lento que o SSH?
 
 Sim, um pouco — de segundos, não de minutos.
@@ -226,13 +253,40 @@ porquê**, e há uma via mais simples que não precisa dele.
 
 ## Rodar sempre ligado depois
 
-Para o agente ficar sempre ligado sem uma janela de terminal
-aberta, o caminho no Windows é a **Tarefa Agendada**
-(Task Scheduler): criar uma tarefa que corre o comando acima
-ao iniciar sessão, com a credencial guardada nas variáveis da
-tarefa. Com a `service_role` isto passou a ser viável, porque
-a chave não expira — com o token do CEO não era, porque ele
-expira com a sessão do navegador. A tarefa ainda não foi
-configurada: é uma decisão do Yerardo, e não está feita neste
-PR. Por agora, o agente corre enquanto a janela do terminal
-estiver aberta, e para-se com `Ctrl+C`.
+O agente arranca sozinho quando o PC liga, pela **Tarefa
+Agendada** do Windows (criada em 07/12/2026, decisão do
+Yerardo):
+
+- **Nome:** `PROCTYPE Agente Local (Bit)`
+- **Disparo:** ao iniciar o PC (`AtStartup`), com
+  `StartWhenAvailable` — se o PC estiver desligado à hora,
+  corre assim que ligar.
+- **Corre como:** utilizador `caju` (S4U, sem senha guardada),
+  com privilégios máximos.
+- **Comando:** o mesmo launcher que já arrancava o agente à
+  mão — `powershell -NoProfile -ExecutionPolicy Bypass -File
+  "C:\Users\yerar\AppData\Local\Temp\iniciar-agente.ps1"`
+  (o launcher está também no repo, em
+  `scripts/iniciar-agente.ps1`). O launcher lê a
+  `service_role` do histórico do PowerShell do yerar só em
+  memória e lança o `node` destacado, com logs em
+  `C:\Users\caju\.proctype\agente-local.log`.
+- **Se falhar:** tenta outra vez até 3 vezes, com 1 minuto
+  de intervalo.
+- **O vigia sobrevive ao reinício:** o `ultimo_visto` fica
+  guardado em `C:\Users\caju\.proctype\vigia-estado.json` e
+  o agente retoma daí — não perde nem repete mensagens.
+
+**Teste em 07/12/2026:** disparo manual da tarefa com o
+agente parado arrancou um agente novo (PID 13288) e o vigia
+retomou do `ultimo_visto` sem perder mensagens; a tarefa
+ficou `Ready` com último resultado `0`. O arranque real após
+reiniciar o PC ainda não foi testado (requer reiniciar o PC)
+— a primeira vez que o PC reiniciar, confirmar no log que o
+agente voltou a correr.
+
+Ver a tarefa: `schtasks /query /tn "PROCTYPE Agente Local (Bit)" /v`.
+Disparar à mão (para testar): `Start-ScheduledTask -TaskName
+"PROCTYPE Agente Local (Bit)"` — parar primeiro o agente que
+está a correr, para não haver dois agentes a vigiar ao mesmo
+tempo.
