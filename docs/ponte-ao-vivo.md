@@ -124,8 +124,9 @@ Estados, por precedência (reunião > trabalhar > parado):
   calendário).
 - **A trabalhar** — quando há mensagens novas no BATE PAPO para o
   Bit responder, ou quando o Bit está ativo num turno no Muse. O
-  texto mostra o pedido em que ele está a trabalhar (última mensagem
-  do utilizador na sessão ativa). "A pensar" não existe no Habblaud:
+  texto mostra o que o Bit está a FAZER (a última ferramenta usada
+  na sessão ativa — ex.: "A trabalhar no GitHub", "A escrever
+  ficheiros"), nunca o pedido do utilizador. "A pensar" não existe no Habblaud:
   pensar e trabalhar aparecem ambos como trabalhando, porque o Muse
   não transmite o estado interno de pensamento para o PC — é o mais
   perto que dá para chegar.
