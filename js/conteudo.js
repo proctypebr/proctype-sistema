@@ -3,16 +3,16 @@
    coleção que o Painel da equipe já lê para mostrar "a peça de amanhã"
    (js/painel-equipe.js): não há segunda fonte de dados. Cada peça tem os campos
    que o Painel usa (titulo, formato, data, hora, status, proposito) mais:
-   responsavel (Lopez/Caju), postId (P03–P15, arte na pasta Posts do Drive),
+   responsavel (Lopez/Bit), postId (P03–P15, arte na pasta Posts do Drive),
    linkArte, aprovadoPor/aprovadoEm e origem (de onde a peça veio).
    As métricas vivem na coleção nova "metricas_instagram" (também em "registros";
    ver supabase/fase9-conteudo.sql para as permissões por cargo).
    Fluxo real (06/12/2026): o Lopez produz a arte e deixa na pasta "Posts" do
-   Drive; o Caju agenda; a decisão final de quais posts vão é do Yerardo na
+   Drive; o Bit agenda; a decisão final de quais posts vão é do Yerardo na
    reunião de criativo, todo dia às 9h30 no BATE PAPO. Nada é publicado sem o
    "aprovado" — a tela mostra "Aguardando decisão" até alguém registrar quem
    aprovou. LIMITES HONESTOS: o sistema estático não lê o Instagram nem o Drive
-   ao vivo. As métricas são lançadas à mão (pelo Caju, que tem o acesso ao
+   ao vivo. As métricas são lançadas à mão (pelo Bit, que tem o acesso ao
    Instagram, ou por quem preencher); os links da pasta Posts abrem o Drive,
    mas o conteúdo novo está lá, não aqui. Ver docs/conteudo.md. */
 (function () {
@@ -21,7 +21,7 @@
   const DOC = id => 'https://docs.google.com/document/d/' + id + '/edit';
   const FORMATOS = [['post', 'Post feed'], ['carrossel', 'Carrossel'], ['reels', 'Reels'], ['story', 'Story'], ['video3d', 'Vídeo 3D']];
   const STATUS = [['ideia', 'Ideia', ''], ['arte_pronta', 'Arte pronta', 'warn'], ['agendado', 'Agendado', 'ok'], ['publicado', 'Publicado', 'pur']];
-  const RESPONSAVEIS = [['Lopez', 'Lopez (criativo — produz a arte)'], ['Caju', 'Caju (agenda e publica)']];
+  const RESPONSAVEIS = [['Lopez', 'Lopez (criativo — produz a arte)'], ['Bit', 'Bit (agenda e publica)']];
   const APROVADORES = [['', '— aguardando decisão —'], ['Yerardo', 'Yerardo'], ['Natan', 'Natan']];
   const SEED_FLAG = '2026-12-06';
 
@@ -116,7 +116,7 @@
     if (!metricas().length) metricas().push({
       id: A.uid(), data: '2026-12-05', seguidores: 6, alcance: '', visualizacoes: '', interacoes: '',
       observacao: 'Baseline: 4 posts e 6 seguidores (auditoria do Instagram, 05/12/2026). Alcance, visualizações e interações ainda não medidos.',
-      atualizadoPor: 'Caju (auditoria)', atualizadoEm: '2026-12-06 12:00'
+      atualizadoPor: 'Bit (auditoria)', atualizadoEm: '2026-12-06 12:00'
     });
     A.db.config.sementeConteudo = SEED_FLAG;
     A.save();
@@ -137,7 +137,7 @@
     let avisoSeed = '';
     if (!A.db.config.sementeConteudo) {
       if (podeConteudo()) { const n = semear(); avisoSeed = `<div class="alert ok">Calendário inicial carregado: ${n} peças do "Calendário Editorial 30 dias" do cérebro (07/12/2026 a 05/01/2027) + artes prontas P03–P15 da pasta Posts. Todas com status "ideia" — a decisão de quais vão é na reunião de criativo das 9h30.</div>`; }
-      else avisoSeed = `<div class="alert warn">O calendário inicial de 30 dias ainda não foi carregado — peça a um CEO/gerente ou ao Caju para abrir esta tela (só quem pode gravar em "conteudo" semeia).</div>`;
+      else avisoSeed = `<div class="alert warn">O calendário inicial de 30 dias ainda não foi carregado — peça a um CEO/gerente ou ao Bit para abrir esta tela (só quem pode gravar em "conteudo" semeia).</div>`;
     }
     if (!semanaRef) { // abre na semana da próxima peça (a semana atual costuma estar vazia no 1º uso)
       const prox = filtradas().filter(p => p.data && p.data >= A.today()).map(p => p.data).sort()[0];
@@ -148,7 +148,7 @@
     el.innerHTML = A.header('// marketing · calendário editorial e Instagram', 'Conteúdo',
       (podeConteudo() ? '<button class="btn pri" id="ct-nova">+ Nova peça</button>' : '') +
       `<a class="btn" href="${POSTS_URL}" target="_blank" rel="noopener">Pasta Posts no Drive ↗</a>`) +
-      `<div class="alert info">Fluxo: arte com o <b>Lopez</b> (pasta Posts do Drive) · agendamento com o <b>Caju</b> · decisão final do <b>Yerardo na reunião de criativo, todo dia às 9h30 no BATE PAPO</b>. Nada é publicado sem o "aprovado" — peça sem aprovador aparece como <b>Aguardando decisão</b>.</div>` +
+      `<div class="alert info">Fluxo: arte com o <b>Lopez</b> (pasta Posts do Drive) · agendamento com o <b>Bit</b> · decisão final do <b>Yerardo na reunião de criativo, todo dia às 9h30 no BATE PAPO</b>. Nada é publicado sem o "aprovado" — peça sem aprovador aparece como <b>Aguardando decisão</b>.</div>` +
       avisoSeed +
       `<div class="tabs">
         <button data-aba="cal" class="${aba === 'cal' ? 'on' : ''}">Calendário editorial (${lista().length})</button>
@@ -313,7 +313,7 @@
   function desenharMetricas(box) {
     const ult = ultimaMetrica();
     const hist = metricas().slice().sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
-    box.innerHTML = `<div class="alert info">Leitura <b>manual</b>: o sistema estático <b>não lê a API do Instagram ao vivo</b>. Quem atualiza é o <b>Caju</b> (que tem o acesso ao Instagram) ou quem preencher aqui — registre uma leitura por semana (a rotina do Lopez é seg, 9h) e compare com a anterior.</div>` +
+    box.innerHTML = `<div class="alert info">Leitura <b>manual</b>: o sistema estático <b>não lê a API do Instagram ao vivo</b>. Quem atualiza é o <b>Bit</b> (que tem o acesso ao Instagram) ou quem preencher aqui — registre uma leitura por semana (a rotina do Lopez é seg, 9h) e compare com a anterior.</div>` +
       (ult ? `<div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">Última leitura — ${A.fdate(ult.data)}</h3>
         <div class="ct-kpis">
           <div><span class="val">${fmtNum(ult.seguidores)}</span><span class="lbl">seguidores</span></div>
@@ -334,7 +334,7 @@
         </div>
         <button class="btn pri" id="m-salvar">Salvar leitura</button>
         <span class="hint">Os números são os do app do Instagram (Insights) na data informada. Deixe em branco o que não foi medido — em branco aparece como "—", nunca como zero inventado.</span></div>`
-        : '<div class="alert warn">Seu cargo só lê as métricas — quem registra é o Caju, um CEO ou um gerente.</div>') +
+        : '<div class="alert warn">Seu cargo só lê as métricas — quem registra é o Bit, um CEO ou um gerente.</div>') +
       (hist.length ? `<h3>Histórico</h3>` + hist.map(mt => `<div class="list-item"><div><div class="t">${A.fdate(mt.data)} · ${fmtNum(mt.seguidores)} seguidores · alcance ${fmtNum(mt.alcance)} · ${fmtNum(mt.visualizacoes)} visualizações · ${fmtNum(mt.interacoes)} interações</div>
         <div class="s">atualizado em ${A.esc(mt.atualizadoEm || '—')} · por ${A.esc(mt.atualizadoPor || '—')}${mt.observacao ? ' · ' + A.esc(mt.observacao) : ''}</div></div>
         ${podeMetricas() ? `<button class="btn sm danger" data-del-met="${mt.id}">Excluir</button>` : ''}</div>`).join('') : '');

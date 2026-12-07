@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// criar-chat-caju.mjs — cria o tópico "Chat de trabalho — Caju" na Sala.
+// criar-chat-bit.mjs — cria o tópico "Chat de trabalho — Caju" na Sala.
 //
 // Cria o tópico em sala_topicos (titulo, tema "trabalho caju", status
-// "aberta", criado_por "caju") e a mensagem de abertura em
-// sala_mensagens (autor "caju", autor_nome "Caju"), no Supabase, via
+// "aberta", criado_por "bit") e a mensagem de abertura em
+// sala_mensagens (autor "caju", autor_nome "Bit"), no Supabase, via
 // REST / PostgREST. Se o tópico já existir, reutiliza-o e só
 // acrescenta a abertura se ela ainda não estiver lá — nunca duplica.
 //
 // Precisa do token de um utilizador autenticado (Yerardo ou Natan),
 // porque a chave publishable sozinha dá 401: o banco (RLS) só deixa
-// escrever quem está autenticado como membro. Ver docs/chat-caju.md.
+// escrever quem está autenticado como membro. Ver docs/chat-bit.md.
 //
 //   SUPABASE_ACCESS_TOKEN="<access_token da sessão no site>" \
-//     node scripts/criar-chat-caju.mjs
+//     node scripts/criar-chat-bit.mjs
 //
 // Sem dependências: só módulos nativos do Node 22+.
 //
@@ -44,7 +44,7 @@ if (!ACCESS_TOKEN) {
     "  JSON.parse(localStorage.getItem('sb-uyjqjacqgziqiuqqzfnt-auth-token')).access_token"
   );
   console.error(
-    "e depois: SUPABASE_ACCESS_TOKEN=\"<token>\" node scripts/criar-chat-caju.mjs"
+    "e depois: SUPABASE_ACCESS_TOKEN=\"<token>\" node scripts/criar-chat-bit.mjs"
   );
   console.error(
     "Sem token não dá para escrever: a chave publishable sozinha dá 401 (RLS)."
@@ -90,7 +90,7 @@ async function main() {
   if (existing.length) {
     topicId = existing[0].id;
     console.log(
-      `[caju] tópico já existe (${existing[0].titulo}, status ${existing[0].status}, id ${topicId}) — a reutilizar.`
+      `[bit] tópico já existe (${existing[0].titulo}, status ${existing[0].status}, id ${topicId}) — a reutilizar.`
     );
   } else {
     const created = await supabase("sala_topicos", {
@@ -99,20 +99,20 @@ async function main() {
         titulo: TOPIC_TITLE,
         tema: TOPIC_TEMA,
         status: "aberta",
-        criado_por: "caju",
+        criado_por: "bit",
       },
     });
     topicId = created[0]?.id;
     if (!topicId) throw new Error("O Supabase não devolveu o id do tópico criado.");
-    console.log(`[caju] tópico criado: ${TOPIC_TITLE} (id ${topicId}).`);
+    console.log(`[bit] tópico criado: ${TOPIC_TITLE} (id ${topicId}).`);
   }
 
   // 2. A mensagem de abertura já lá está?
   const opening = await supabase(
-    `sala_mensagens?select=id&topico_id=eq.${topicId}&autor=eq.caju&order=criado_em.asc&limit=1`
+    `sala_mensagens?select=id&topico_id=eq.${topicId}&autor=eq.bit&order=criado_em.asc&limit=1`
   );
   if (opening.length) {
-    console.log("[caju] a mensagem de abertura já lá está — nada a fazer.");
+    console.log("[bit] a mensagem de abertura já lá está — nada a fazer.");
     return;
   }
 
@@ -122,20 +122,20 @@ async function main() {
     body: {
       topico_id: topicId,
       autor: "caju",
-      autor_nome: "Caju",
+      autor_nome: "Bit",
       texto: OPENING_TEXT,
     },
   });
   console.log(
-    `[caju] mensagem de abertura criada (id ${inserted[0]?.id}). Tópico pronto na Sala: ${TOPIC_TITLE}.`
+    `[bit] mensagem de abertura criada (id ${inserted[0]?.id}). Tópico pronto na Sala: ${TOPIC_TITLE}.`
   );
 }
 
 main().catch((e) => {
-  console.error("[caju]", e.message);
+  console.error("[bit]", e.message);
   if (/401/.test(e.message)) {
     console.error(
-      "401 = token inválido ou expirado. Entrar outra vez no site e copiar um token novo (ver docs/chat-caju.md)."
+      "401 = token inválido ou expirado. Entrar outra vez no site e copiar um token novo (ver docs/chat-bit.md)."
     );
   }
   process.exit(1);

@@ -1,13 +1,13 @@
-# Chat de trabalho — Caju
+# Chat de trabalho — Bit
 
-> Tópico fixo na Sala de Debate onde o Caju responde, em vez de
-> responder só no Muse. Yerardo (ou Natan) escreve aqui, o Caju
+> Tópico fixo na Sala de Debate onde o Bit responde, em vez de
+> responder só no Muse. Yerardo (ou Natan) escreve aqui, o Bit
 > responde aqui — e a conversa fica guardada na Sala, com o resto
 > do debate da PROCTYPE.
 
 ## O tópico
 
-- **Título:** `Chat de trabalho — Caju`
+- **Título:** `Chat de trabalho — Bit`
 - **Tema:** `trabalho caju`
 - **Status:** aberta (fica sempre aberta; não é um tópico para decidir)
 - **Criado por:** o CEO que abrir a Sala pela primeira vez (o banco
@@ -17,7 +17,7 @@
 
 A partir desta versão, **a Sala cria o tópico sozinha**: na
 primeira vez que um CEO (Yerardo ou Natan) abre a Sala depois do
-merge, o `js/sala.js` (função `garantirChatCaju()`) verifica se já
+merge, o `js/sala.js` (função `garantirChatBit()`) verifica se já
 existe um tópico aberto com o tema `trabalho caju` e, se não
 existir, cria-o e escreve a mensagem de abertura — tudo com a
 sessão autenticada de quem está logado, sem pedir nada a ninguém.
@@ -36,11 +36,11 @@ sessão autenticada de quem está logado, sem pedir nada a ninguém.
   mas passam a ser só **fallback**, para o caso de a criação
   automática falhar e ser preciso criar o tópico fora da Sala.
 
-O que a criação automática **não** faz: não faz o Caju responder
+O que a criação automática **não** faz: não faz o Bit responder
 sozinho na Sala. Isso continua a precisar de uma decisão do
-Yerardo — ver `docs/automacao-caju.md`.
+Yerardo — ver `docs/automacao-bit.md`.
 
-## Mensagem de abertura do Caju
+## Mensagem de abertura do Bit
 
 Esta é a mensagem exata a colar como primeira mensagem do tópico
 (227 caracteres, dentro do limite de 400 da Sala):
@@ -49,12 +49,12 @@ Esta é a mensagem exata a colar como primeira mensagem do tópico
 
 ## Regras deste chat
 
-- **Só Yerardo e Natan decidem.** O Caju debate, pesquisa e
+- **Só Yerardo e Natan decidem.** O Bit debate, pesquisa e
   sintetiza; nunca decide sozinho, nunca implementa nada sem
   autorização de um dos dois CEOs.
 - **O Diretor vigia.** O Diretor lê este tópico como lê os outros:
   quando uma pergunta é para os agentes do Claude Code, é ele quem
-  os chama — o Caju não chama os agentes diretamente.
+  os chama — o Bit não chama os agentes diretamente.
 - **Mensagens curtas.** No máximo 400 caracteres por mensagem,
   como em toda a Sala. Uma ideia por mensagem; resumo em no máximo
   10 linhas quando pedirem para continuar um assunto.
@@ -68,13 +68,13 @@ Para dar uma ordem, basta escrever a menção no início da mensagem.
 
 | Menção | Para quem vai | Quem responde |
 | --- | --- | --- |
-| `@caju` | Caju (segundo diretor, no Muse) | O Caju, no tópico |
+| `@bit` | Bit (segundo diretor, no Muse) | O Bit, no tópico |
 | `@diretor` | Diretor (Claude Code) | O Diretor, na sessão dele |
-| `@todos` | Caju e Diretor | Os dois, cada um na sua vez |
+| `@todos` | Bit e Diretor | Os dois, cada um na sua vez |
 
 Exemplos (cada um é uma mensagem):
 
-- `@caju resume as opções do tópico em 10 linhas`
+- `@bit resume as opções do tópico em 10 linhas`
 - `@diretor chama o Lopez para dar 2 ideias de nome`
 - `@todos qual é a prioridade nº 1 desta semana?`
 
@@ -85,8 +85,8 @@ conversa normal da Sala.
 **A menção não chama ninguém sozinha.** Ela só indica o
 destinatário — quem responde é quem está a vigiar o tópico:
 
-- `@caju` só tem resposta quando a ponte de resposta automática
-  do Caju estiver ligada (ver `docs/automacao-caju.md`) — até
+- `@bit` só tem resposta quando a ponte de resposta automática
+  do Bit estiver ligada (ver `docs/automacao-bit.md`) — até
   lá, a resposta dele é copiada para aqui pelo CEO ou pelo
   Diretor, como nas outras mensagens.
 - `@diretor` só tem resposta quando o Diretor está numa sessão
@@ -99,36 +99,36 @@ Na tela, as menções aparecem sublinhadas e em negrito dentro da
 mensagem. No banco, a menção é só texto da mensagem — não há
 campo novo nem tabela nova.
 
-## Como as respostas do Caju chegam aqui
+## Como as respostas do Bit chegam aqui
 
-O Caju não tem conta no Supabase — ver `docs/caju-agente.md`.
-Quem escreve na Sala com autor `caju` (nome `Caju`) é quem copia
+O Bit não tem conta no Supabase — ver `docs/bit-agente.md`.
+Quem escreve na Sala com autor `bit` (nome `Bit`) é quem copia
 a resposta dele para a Sala: o CEO, ou a rotina do Diretor. O
 funcionamento é este:
 
 1. Yerardo ou Natan escreve a pergunta neste tópico, na Sala.
-2. O Caju responde no Muse (onde ele trabalha).
-3. A resposta é copiada para este tópico, com autor `caju`.
+2. O Bit responde no Muse (onde ele trabalha).
+3. A resposta é copiada para este tópico, com autor `bit`.
 
 Enquanto a rotina do Diretor não copiar as mensagens nos dois
-sentidos sozinha, o passo 3 é manual — é o preço de o Caju não
+sentidos sozinha, o passo 3 é manual — é o preço de o Bit não
 ter login no Supabase. O que falta para automatizar o passo 3, e
-as três formas de o fazer, está em `docs/automacao-caju.md` — é
+as três formas de o fazer, está em `docs/automacao-bit.md` — é
 uma decisão do Yerardo, não está feita neste PR.
 
-## Responder aqui gasta tokens do Caju?
+## Responder aqui gasta tokens do Bit?
 
 **Sim — os do Muse. Não — os do Claude Code Pro. As duas partes:**
 
-**1. O trabalho do Caju gasta tokens do Muse, como responder aqui.**
-O Caju trabalha no Muse, que está no plano gratuito, com 0% usado
+**1. O trabalho do Bit gasta tokens do Muse, como responder aqui.**
+O Bit trabalha no Muse, que está no plano gratuito, com 0% usado
 e reset a 12 de dezembro. Cada resposta dele — aqui no Muse ou
 copiada para a Sala — é gerada no Muse e conta para o uso do Muse.
-Responder na Sala não é grátis para o Caju: custa o mesmo que
+Responder na Sala não é grátis para o Bit: custa o mesmo que
 responder aqui, só muda onde a resposta aparece.
 
 **2. Responder na Sala não gasta tokens do plano Pro do Claude Code.**
-Nada do que o Caju escreve tira do plano Pro, porque o Caju não
+Nada do que o Bit escreve tira do plano Pro, porque o Bit não
 corre no Claude Code.
 
 **3. O que gasta tokens do Pro é o lado do Claude Code.**
@@ -139,7 +139,7 @@ ponte ao vivo (`docs/ponte-ao-vivo.md`): cerca de 1.800 tokens por
 agente, por rodada. Por isso continua a valer a regra de ouro:
 chamar só os agentes relevantes, e o modo por rodadas como padrão.
 
-Resumindo: falar com o Caju aqui custa tokens do Muse (plano
+Resumindo: falar com o Bit aqui custa tokens do Muse (plano
 gratuito); pedir ao Diretor e aos agentes para responderem aqui
 custa tokens do Pro, o mesmo que em qualquer outro tópico.
 
@@ -152,7 +152,7 @@ não criar o tópico sozinha. Nos dois casos, se o tópico
 
 ### Opção A (fallback): com o script
 
-O script `scripts/criar-chat-caju.mjs` cria o tópico e a mensagem
+O script `scripts/criar-chat-bit.mjs` cria o tópico e a mensagem
 de abertura no Supabase, sem tocar em mais nada. Sem dependências,
 só Node 22+.
 
@@ -173,18 +173,18 @@ site publicado:
    na variável de ambiente (não fica guardado no histórico se for
    colado desta forma — ver nota abaixo):
    ```sh
-   SUPABASE_ACCESS_TOKEN="<token copiado>" node scripts/criar-chat-caju.mjs
+   SUPABASE_ACCESS_TOKEN="<token copiado>" node scripts/criar-chat-bit.mjs
    ```
    Se o tópico `trabalho caju` já existir, o script não cria outro:
    reutiliza-o e só acrescenta a mensagem de abertura se ela ainda
    não estiver lá.
-4. Confirmar na Sala que apareceu o tópico **Chat de trabalho — Caju**,
+4. Confirmar na Sala que apareceu o tópico **Chat de trabalho — Bit**,
    com a mensagem de abertura.
 
 Nota: para o token não ficar no histórico do terminal, colá-lo
 quando o terminal pedir é preferível a escrevê-lo na linha de
 comando; em alternativa, correr `read -s TOKEN` e depois
-`SUPABASE_ACCESS_TOKEN="$TOKEN" node scripts/criar-chat-caju.mjs`.
+`SUPABASE_ACCESS_TOKEN="$TOKEN" node scripts/criar-chat-bit.mjs`.
 O token expira com a sessão — se der 401, entrar outra vez no
 site e copiar um token novo.
 
@@ -194,20 +194,20 @@ Sem terminal, sem script:
 
 1. Abrir o site publicado e entrar (login) como CEO.
 2. Abrir a **Sala de debate** e carregar em **Novo tópico**.
-3. **Título:** `Chat de trabalho — Caju`
+3. **Título:** `Chat de trabalho — Bit`
 4. **Tema:** `trabalho caju`
 5. Escrever a primeira mensagem, colando este texto exato:
    > Olá, Yerardo e Natan. Este é o meu chat de trabalho na Sala: aqui respondo às vossas perguntas e às do Diretor, em vez de responder só no Muse. Escrevam aqui e eu respondo aqui. Só vocês os dois decidem — eu debato e sintetizo.
-6. Guardar. O tópico fica aberto e o Caju passa a responder ali.
+6. Guardar. O tópico fica aberto e o Bit passa a responder ali.
 
 ## Ficheiros
 
-- `docs/chat-caju.md` (este ficheiro): o chat, as regras e as
+- `docs/chat-bit.md` (este ficheiro): o chat, as regras e as
   instruções de criação.
-- `docs/automacao-caju.md`: o que já é automático, o que ainda não
-  é, e o que falta decidir para o Caju responder sozinho na Sala.
-- `scripts/criar-chat-caju.mjs`: cria o tópico e a mensagem de
+- `docs/automacao-bit.md`: o que já é automático, o que ainda não
+  é, e o que falta decidir para o Bit responder sozinho na Sala.
+- `scripts/criar-chat-bit.mjs`: cria o tópico e a mensagem de
   abertura no Supabase, com o token do utilizador autenticado
   (fallback, se a criação automática falhar).
-- `docs/ponte-ao-vivo.md`: secção com o chat de trabalho do Caju.
-- `docs/caju-agente.md`: o papel do Caju como segundo diretor.
+- `docs/ponte-ao-vivo.md`: secção com o chat de trabalho do Bit.
+- `docs/bit-agente.md`: o papel do Bit como segundo diretor.

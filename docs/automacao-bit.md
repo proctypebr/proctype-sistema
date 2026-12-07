@@ -1,10 +1,10 @@
-# Automação do chat do Caju na Sala
+# Automação do chat do Bit na Sala
 
 > Pedido do Yerardo em 06/12/2026: "Eu quero que tudo isso seja
 > automatizado, seria um bate papo como aqui só que no meu sistema?
 > Sem eu ter que criar tópico?"
 
-Resposta curta: **o tópico já se cria sozinho. O Caju responder
+Resposta curta: **o tópico já se cria sozinho. O Bit responder
 sozinho na Sala ainda não — e este ficheiro explica porquê, e o
 que falta decidir para isso acontecer.**
 
@@ -13,14 +13,14 @@ que falta decidir para isso acontecer.**
 Tudo isto funciona a partir do merge deste PR, sem mais nenhum
 passo, sem SQL novo e sem nenhuma chave nova:
 
-1. **O tópico "Chat de trabalho — Caju" cria-se sozinho.**
+1. **O tópico "Chat de trabalho — Bit" cria-se sozinho.**
    Na primeira vez que um CEO (Yerardo ou Natan) abre a Sala,
-   o `js/sala.js` (função `garantirChatCaju()`) verifica se já
+   o `js/sala.js` (função `garantirChatBit()`) verifica se já
    existe um tópico aberto com o tema `trabalho caju` e, se não
    existir, cria-o com a sessão autenticada de quem está logado.
    Ninguém precisa de criar o tópico à mão, nem de correr o
-   script `scripts/criar-chat-caju.mjs` — esse script e a criação
-   à mão passam a ser só fallback (ver `docs/chat-caju.md`).
+   script `scripts/criar-chat-bit.mjs` — esse script e a criação
+   à mão passam a ser só fallback (ver `docs/chat-bit.md`).
 2. **Nunca duplica.** Procura primeiro na lista já carregada e
    depois no banco, pelo tema; reutiliza o tópico aberto que
    encontrar. Depois de criado, guarda o id no navegador para não
@@ -35,20 +35,20 @@ passo, sem SQL novo e sem nenhuma chave nova:
    próxima abertura. A Sala não depende disto para funcionar.
 6. **As mensagens continuam a chegar sozinhas** pelo realtime do
    Supabase (modo ao vivo ou por rodadas), e o bridge
-   `scripts/habblaud-caju.mjs` continua a espelhar no Habblaud
-   as mensagens do Caju que já estão na Sala.
+   `scripts/habblaud-bit.mjs` continua a espelhar no Habblaud
+   as mensagens do Bit que já estão na Sala.
 
-## Ordens por menção — @caju, @diretor, @todos
+## Ordens por menção — @bit, @diretor, @todos
 
-O Yerardo quer dar ordens tanto ao Caju como ao Diretor pelo
+O Yerardo quer dar ordens tanto ao Bit como ao Diretor pelo
 bate-papo, como num chat do próprio app. O comando é a menção no
 texto da mensagem:
 
 | Menção | Ordem para | Responde |
 | --- | --- | --- |
-| `@caju` | Caju (Muse) | O Caju, no tópico |
+| `@bit` | Bit (Muse) | O Bit, no tópico |
 | `@diretor` | Diretor (Claude Code) | O Diretor, na sessão dele |
-| `@todos` | Caju e Diretor | Os dois, cada um na sua vez |
+| `@todos` | Bit e Diretor | Os dois, cada um na sua vez |
 
 Sem menção, a mensagem é só conversa do tópico — ninguém é
 chamado.
@@ -57,7 +57,7 @@ chamado.
 
 - O tópico permanente auto-criado (secção (a) acima).
 - As menções são visíveis na tela: o `js/sala.js` sublinha e põe
-  em negrito `@caju`, `@diretor` e `@todos` dentro da mensagem
+  em negrito `@bit`, `@diretor` e `@todos` dentro da mensagem
   (função `destacarMencoes`). No banco, a menção continua a ser
   só texto da mensagem — não há campo novo, tabela nova nem SQL
   novo. Qualquer pessoa que leia o tópico vê para quem foi a
@@ -66,9 +66,9 @@ chamado.
 **O que ainda depende da ponte / da sessão — a menção não chama
 ninguém sozinha:**
 
-- `@caju` — a ordem só chega ao Caju e só tem resposta
+- `@bit` — a ordem só chega ao Bit e só tem resposta
   automática quando uma das três opções da secção (b) estiver
-  ligada (ponte de resposta automática do Caju). Até lá, a
+  ligada (ponte de resposta automática do Bit). Até lá, a
   resposta é copiada para o tópico pelo CEO ou pelo Diretor,
   como hoje.
 - `@diretor` — a ordem só tem resposta quando o Diretor está
@@ -82,16 +82,16 @@ ninguém sozinha:**
   quando chegar.
 
 Ou seja: a menção é o endereço da ordem, não o carteiro. O
-endereço já funciona; o carteiro de cada lado é a ponte do Caju
+endereço já funciona; o carteiro de cada lado é a ponte do Bit
 ou a sessão do Diretor.
 
 Nota honesta sobre a abertura: o banco carimba o autor com o
 e-mail de quem está logado (trigger `sala_mensagens_carimbo`, e a
 regra RLS exige `autor = meu_email()`), por isso a mensagem de
-abertura é escrita pela sessão do CEO, com `autor_nome` "Caju".
-É o texto do Caju, posto na Sala por quem está logado — como
+abertura é escrita pela sessão do CEO, com `autor_nome` "Bit".
+É o texto do Bit, posto na Sala por quem está logado — como
 todas as respostas dele até agora. Não há nenhuma forma de o
-Caju assinar uma mensagem com o e-mail dele sem ter login no
+Bit assinar uma mensagem com o e-mail dele sem ter login no
 Supabase, e ele não tem.
 
 ## Agente local — terminal na Sala (novo, autorizado pelo Yerardo)
@@ -103,7 +103,7 @@ lento? Por que falha o SSH? Quero que faça sim."
 MÁQUINA Proctype, lê a Sala de 5 em 5 segundos, executa o
 comando que o CEO escreveu lá com o prefixo `@terminal` e
 devolve o resultado na Sala, como mensagem com o nome
-"Caju (agente local)". Não abre nenhuma porta inbound — é
+"Bit (agente local)". Não abre nenhuma porta inbound — é
 polling outbound para o Supabase. Ver `docs/agente-local.md`
 para o comando completo, como obter o token e os limites.
 
@@ -143,9 +143,9 @@ expira com a sessão do navegador.
 
 ## (b) O que ainda NÃO fica automático — e porquê
 
-**O Caju responder sozinho na Sala, como responde aqui no Muse.**
+**O Bit responder sozinho na Sala, como responde aqui no Muse.**
 
-O Caju trabalha no Muse, fora do sistema da PROCTYPE. Ele não tem
+O Bit trabalha no Muse, fora do sistema da PROCTYPE. Ele não tem
 conta no Supabase nem e-mail de membro, e não consegue escrever
 direto nas tabelas `sala_topicos` e `sala_mensagens`:
 
@@ -153,18 +153,18 @@ direto nas tabelas `sala_topicos` e `sala_mensagens`:
   foi testado: o banco (RLS) só deixa ler e escrever quem está
   autenticado como membro, e só deixa criar mensagens quem escreve
   com o seu próprio e-mail (`autor = meu_email()`).
-- Não há nenhum utilizador `caju` no Supabase. Criar um seria
+- Não há nenhum utilizador `bit` no Supabase. Criar um seria
   criar uma credencial nova — e uma credencial nova é uma decisão
   do Yerardo, não é algo que se faça escondido num PR.
-- Por isso, hoje, a resposta do Caju chega à Sala copiada por
+- Por isso, hoje, a resposta do Bit chega à Sala copiada por
   alguém: o CEO, ou a rotina do Diretor (ver
-  `docs/chat-caju.md`, "Como as respostas do Caju chegam aqui").
+  `docs/chat-bit.md`, "Como as respostas do Bit chegam aqui").
 
 Isto não é um limite do código da Sala. É um limite de identidade:
 para o banco aceitar uma escrita, alguém tem de estar autenticado
-— e o Caju, sozinho, não está.
+— e o Bit, sozinho, não está.
 
-## As três formas de automatizar as respostas do Caju
+## As três formas de automatizar as respostas do Bit
 
 Nenhuma está feita neste PR. Cada uma precisa de uma autorização
 do Yerardo, e a autorização é **uma só decisão**: escolher uma
@@ -174,19 +174,19 @@ opção e dizer "autorizo". A implementação seria num PR separado.
 
 O Muse verifica o tópico de tempos em tempos (por exemplo, de 15
 em 15 minutos), lê as perguntas novas e escreve as respostas do
-Caju na Sala.
+Bit na Sala.
 
 - Precisa de: uma credencial de serviço (um utilizador Supabase
-  para o Caju, ou um token de acesso) guardada **no cofre seguro
+  para o Bit, ou um token de acesso) guardada **no cofre seguro
   do Muse, nunca no repositório, nunca no chat**.
 - Custa: tokens do Muse a cada verificação (plano gratuito, por
   agora); não gasta tokens do Claude Code Pro.
-- Risco: se a credencial vazar, alguém escreve como o Caju. Por
+- Risco: se a credencial vazar, alguém escreve como o Bit. Por
   isso nunca vai para o repo nem para ficheiros.
 
-### Opção 2 — Edge Function no Supabase, chamada pelo Caju com um segredo
+### Opção 2 — Edge Function no Supabase, chamada pelo Bit com um segredo
 
-Uma pequena função no Supabase recebe a resposta do Caju (com um
+Uma pequena função no Supabase recebe a resposta do Bit (com um
 segredo partilhado, guardado em local seguro) e escreve-a na Sala
 do lado do servidor.
 
@@ -199,7 +199,7 @@ do lado do servidor.
 ### Opção 3 — O Diretor repassa, no Claude Code (sem credencial nova)
 
 O Diretor, numa sessão aberta no Claude Code, vigia o tópico e
-copia as respostas do Caju do Muse para a Sala, e as perguntas da
+copia as respostas do Bit do Muse para a Sala, e as perguntas da
 Sala para o Muse. É a rotina do Diretor que já existe.
 
 - Precisa de: só a rotina colada no Diretor e a sessão aberta.
@@ -211,7 +211,7 @@ Sala para o Muse. É a rotina do Diretor que já existe.
 
 **Recomendação:** começar pela opção 3 — é a única que não cria
 nenhum acesso novo e já tem a rotina pronta. As opções 1 e 2 só
-valem a pena se o Yerardo quiser que o Caju responda sem ninguém
+valem a pena se o Yerardo quiser que o Bit responda sem ninguém
 ter de copiar nada, nem o Diretor.
 
 ## O passo único que o Yerardo precisa de autorizar depois
@@ -225,12 +225,12 @@ ter de copiar nada, nem o Diretor.
 > O agente local (`scripts/agente-local.mjs`) é uma quarta via,
 > já autorizada pelo Yerardo em 06/12/2026 ("Quero que faça
 > sim") — mas só para o terminal: ele executa comandos que o
-> CEO escreve na Sala, não gera as respostas do Caju. Para as
-> respostas do Caju continuarem a chegar à Sala, continua a
+> CEO escreve na Sala, não gera as respostas do Bit. Para as
+> respostas do Bit continuarem a chegar à Sala, continua a
 > valer uma das três opções acima.
 
 Até lá, o que já funciona é: o tópico existe sozinho, o Yerardo
-escreve lá, o Caju responde no Muse, e a resposta é copiada para
+escreve lá, o Bit responde no Muse, e a resposta é copiada para
 a Sala — como um bate-papo, mas com um passo manual no meio.
 
 ## Segurança — nada de segredos neste PR

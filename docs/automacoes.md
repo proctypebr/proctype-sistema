@@ -133,7 +133,7 @@ baixado sozinho; a busca de cada tela fica como está.
 ## O que falta (depois do merge)
 
 1. **Rodar `supabase/fase12-automacoes.sql`** no Supabase (quem mergear;
-   a Caju não tem acesso ao Dashboard). Sem ele, o sino não recebe os
+   a Bit não tem acesso ao Dashboard). Sem ele, o sino não recebe os
    avisos desta fase.
 2. **Ícone do tipo `automacao` no sino**: acrescentar `automacao: '⚙'`
    ao mapa `ICONE` em `js/notificacoes.js` (1 linha) — só depois de

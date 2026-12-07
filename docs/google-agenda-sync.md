@@ -31,7 +31,7 @@ de reunião chegam aos participantes pelo próprio Google Calendar
 2. Escolher a conta Google da PROCTYPE na tela do Google e aceitar.
 3. Depois, no Muse, rodar `calendar status` de novo para confirmar
    `connected`, e `calendarList list` para ver os calendários.
-4. Dizer ao Caju qual calendário é o da PROCTYPE.
+4. Dizer ao Bit qual calendário é o da PROCTYPE.
 
 Sem este passo, **nenhuma sincronização acontece** — nem para um
 lado nem para o outro. Nenhuma credencial foi pedida, recebida ou

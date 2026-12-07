@@ -120,7 +120,7 @@ SUPABASE_SERVICE_ROLE_KEY="<service_role>" node scripts/ponte-agenda-google.mjs 
 1. **Rodar o SQL** no Supabase (passo a passo acima, só o Yerardo).
 2. **Ativar a ponte sozinha:** um cron ou hook do Muse que corra a
    ponte de tempos em tempos (ex.: de 5 em 5 minutos) e só acorde o
-   Caju quando houver algo para decidir. Sem isto, o Google só
+   Bit quando houver algo para decidir. Sem isto, o Google só
    sincroniza quando alguém corre a ponte à mão.
 3. **Primeira sincronização:** depois do SQL rodado, correr a ponte
    uma vez com `--dry-run`, conferir o plano, e só depois sem ele —

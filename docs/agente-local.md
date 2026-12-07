@@ -1,4 +1,4 @@
-# Agente local — terminal do Caju na Sala
+# Agente local — terminal do Bit na Sala
 
 > Pedido do Yerardo em 06/12/2026: "O agente local rodaria como?
 > Não é mais lento? Por que falha o SSH? Quero que faça sim."
@@ -6,7 +6,7 @@
 Resposta curta: **o agente local é um programa pequeno que roda
 na máquina Proctype, lê a Sala de 5 em 5 segundos, executa o
 comando que o CEO escreveu lá e devolve o resultado na Sala.**
-Não abre nenhuma porta, não precisa de SSH e não é o Caju a
+Não abre nenhuma porta, não precisa de SSH e não é o Bit a
 entrar no PC de fora — é o PC a sair para o Supabase e a voltar
 com o resultado.
 
@@ -94,7 +94,7 @@ mensagem a explicar as duas vias.
 ## Como se usa na Sala
 
 Escreve-se a ordem como uma mensagem, com o prefixo
-`@terminal`, no tópico "Chat de trabalho — Caju" ou em qualquer
+`@terminal`, no tópico "Chat de trabalho — Bit" ou em qualquer
 tópico aberto:
 
 ```
@@ -105,7 +105,7 @@ tópico aberto:
 
 O agente executa o comando no PowerShell da máquina Proctype e
 devolve a saída como mensagem nova na Sala, com o nome
-"Caju (agente local)". A saída é limitada a 4000 caracteres e
+"Bit (agente local)". A saída é limitada a 4000 caracteres e
 dividida em mensagens de no máximo 400 caracteres (o limite da
 Sala), por isso uma saída longa chega em várias mensagens
 curtas, seguidas.
@@ -130,7 +130,7 @@ Sim, um pouco — de segundos, não de minutos.
 
 O polling não gasta tokens do Claude Code Pro: o agente local
 não é uma sessão do Claude Code, é um programa que lê e escreve
-na Sala. O que gasta tokens do Muse é a resposta do Caju que
+na Sala. O que gasta tokens do Muse é a resposta do Bit que
 manda o comando; o que gasta Pro é o Diretor, quando responde.
 
 ## Por que falha o SSH?
@@ -214,7 +214,7 @@ porquê**, e há uma via mais simples que não precisa dele.
   eventos `start` / `prompt` / `activity` / `idle` /
   `end` para `http://localhost:4747/api/external/events`
   (o caminho oficial de agentes externos), com tool
-  `caju` e sessão `caju-sala`. Se o Habblaud estiver
+  `bit` e sessão `bit-sala`. Se o Habblaud estiver
   desligado, o agente continua a trabalhar na Sala — o
   Habblaud é só um espelho, e a falha dele não para o
   agente.

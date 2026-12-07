@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// agente-local.mjs — agente local da PROCTYPE: terminal do Caju na Sala.
+// agente-local.mjs — agente local da PROCTYPE: terminal do Bit na Sala.
 //
 // Roda NA MÁQUINA Proctype (Windows), NUNCA de fora via Tailscale/SSH:
 // o OpenSSH Server do Windows falha em silêncio nesta máquina e o
@@ -21,7 +21,7 @@
 //   comando. Para uma conversa na Sala, a diferença é de segundos,
 //   não de minutos — e não precisa de abrir portas nem de reparar
 //   um serviço que não arranca.
-// - O script só executa o que o CEO (ou o Caju, via CEO) escreve
+// - O script só executa o que o CEO (ou o Bit, via CEO) escreve
 //   na Sala. Sem mensagem na Sala, não faz nada.
 //
 // Segurança (ler docs/agente-local.md antes de correr):
@@ -74,9 +74,9 @@ const POLL_MS = Number(process.env.POLL_MS || 5000);
 const CMD_TIMEOUT_MS = Number(process.env.CMD_TIMEOUT_MS || 60000);
 const MAX_OUTPUT = 4000; // caracteres de saída guardados por comando
 const MAX_MSG = 380; // margem abaixo do limite de 400 da Sala
-const TOOL = "caju";
-const SESSION = "caju-sala";
-const AGENT_NAME = "Caju (agente local)";
+const TOOL = "bit";
+const SESSION = "bit-sala";
+const AGENT_NAME = "Bit (agente local)";
 
 if (!AUTH_TOKEN) {
   console.error(
@@ -224,8 +224,8 @@ async function sendMessage(topicoId, texto) {
   // autor: "caju" é um placeholder — com token de CEO, o trigger
   // sala_mensagens_carimbo substitui-o pelo e-mail de quem está
   // autenticado; com service_role não há utilizador autenticado,
-  // por isso o autor fica "caju". O autor_nome "Caju (agente
-  // local)" é preservado em ambos os casos (ver docs/automacao-caju.md).
+  // por isso o autor fica "caju". O autor_nome "Bit (agente
+  // local)" é preservado em ambos os casos (ver docs/automacao-bit.md).
   const inserted = await supabase("sala_mensagens", {
     method: "POST",
     body: { topico_id: topicoId, autor: "caju", autor_nome: AGENT_NAME, texto },

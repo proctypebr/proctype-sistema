@@ -10,8 +10,8 @@ e no histórico do Git, para não perder o fio.
 ## Como ficou (estilo WhatsApp)
 
 - **Coluna esquerda:** lista de chats. Cada tópico aberto é um chat,
-  com título, última mensagem e hora. O "Chat de trabalho — Caju"
-  fica fixo no topo. Conversa direta tem ☺, chat do Caju tem ◧,
+  com título, última mensagem e hora. O "Chat de trabalho — Bit"
+  fica fixo no topo. Conversa direta tem ☺, chat do Bit tem ◧,
   chat com agente tem ⚙, grupo tem ☷, reunião tem ▦, fixado tem ⚑,
   silenciado tem ⊘. Ícones: só glifos de texto no estilo do menu do
   sistema (◧ ▥ ☺ ∑ ✎ ☰ ✍ ✔ ▤ ⚙ ☐ ▦ $ ☷ ⚑) — nada de emoji como
@@ -39,7 +39,7 @@ e no histórico do Git, para não perder o fio.
 - **"+ Chat com pessoa ou agente":** primeiro pergunta o tipo —
   ☺ Pessoa, ⚙ Agente de IA, ☷ Grupo ou ▦ Reunião — e depois com
   quem. Pessoa = membro do time (tema `direto`); agente = Diretor,
-  López, Claudio, Geraldo, Bia, Harve, Luci ou Caju (tema
+  López, Claudio, Geraldo, Bia, Harve, Luci ou Bit (tema
   `agente`); grupo = 2 ou mais pessoas e/ou agentes (tema
   `grupo`), com nome livre e participantes na descrição; reunião =
   chat com título, data e pauta (tema `reuniao`), ver Fase 5.
@@ -68,7 +68,7 @@ e no histórico do Git, para não perder o fio.
 |---|---|---|
 | Apagar chat | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Botão "🗑️ Apagar chat" com confirmação. Apaga o chat e todas as mensagens (cascade). Não tem volta. |
 | Editar título e descrição | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Botão "✏️ Editar". Título 3–160, descrição opcional até 300. O banco trava status e decisão na edição — editar nunca decide nem arquiva. |
-| Fixar chat ⚑ | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Botão "⚑ Fixar/Desafixar". Fixado fica no topo da lista **para todo mundo** (coluna `fixado` no banco), antes do chat do Caju. |
+| Fixar chat ⚑ | Funciona (após Fase 4 SQL) | Quem criou ou CEO/gerente. Botão "⚑ Fixar/Desafixar". Fixado fica no topo da lista **para todo mundo** (coluna `fixado` no banco), antes do chat do Bit. |
 | Chat com pessoa / agente / grupo | Funciona (após Fase 4 SQL) | Ver acima. Grupo: tema `grupo`, 2+ participantes. |
 | Pesquisar mensagem 🔍 | Funciona (só na tela) | Caixa de pesquisa acima das mensagens; filtra o texto e o autor das últimas 100 mensagens carregadas. Não pesquisa o histórico inteiro no banco. |
 | Responder mensagem ↩️ | Funciona (após Fase 4 SQL) | Cita a original acima da nova (coluna `responde_a`). Se a original não estiver nas últimas 100 carregadas, aparece "mensagem original". |
@@ -100,7 +100,7 @@ e no histórico do Git, para não perder o fio.
 - Mensagem ≤400 caracteres, 1 ideia por mensagem, últimas 100.
 - Mensagens imutáveis; só Yerardo/Natan decidem, e só em chats de
   reunião (botão Decidir, CEO — ver Fase 5).
-- Menções `@caju` / `@diretor` / `@todos` com destaque visual.
+- Menções `@bit` / `@diretor` / `@todos` com destaque visual.
 - Agente local (`@terminal`) continua funcionando em qualquer chat,
   porque ele lê `sala_mensagens`.
 
@@ -149,7 +149,7 @@ e no histórico do Git, para não perder o fio.
 |---|---|
 | `/HELP` | Mostra a lista de comandos. |
 | `/CLEAR` | Apaga **todas** as mensagens do chat (só quem criou ou CEO/gerente, com confirmação). A próxima rodada começa do zero, sem reler o histórico — **economiza tokens**. O chat em si não é apagado. |
-| `/RESUMO` | Publica um pedido de resumo no chat. **Só marca o pedido** — o resumo em si é feito pelo Diretor/Caju quando vigiarem o Bate Papo. Não gera resumo sozinho. |
+| `/RESUMO` | Publica um pedido de resumo no chat. **Só marca o pedido** — o resumo em si é feito pelo Diretor/Bit quando vigiarem o Bate Papo. Não gera resumo sozinho. |
 | `/ARQUIVAR` | Arquiva este chat. |
 | `/FIXAR` | Fixa ou desafixa este chat. |
 
@@ -214,7 +214,7 @@ quantas mensagens apagou. Sem rodar a Fase 5, o /CLEAR responde
 | Claudio (Produção Web) | masculina | 0.90 | 1.00 |
 | Geraldo (Financeiro) | masculina | 0.80 | 0.90 |
 | Harve (Captação) | masculina | 1.10 | 1.10 |
-| Caju | masculina (por defeito, dá para mudar) | 1.00 | 1.00 |
+| Bit | masculina (por defeito, dá para mudar) | 1.00 | 1.00 |
 | Yerardo | masculina | 0.95 | 1.00 |
 | Natan | masculina | 1.05 | 0.95 |
 
