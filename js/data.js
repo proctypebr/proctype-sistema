@@ -1,8 +1,11 @@
 /* Dados de referência da PROCTYPE: tabela de preços, planos, etapas e formulários.
    Fonte: notas do vault (03 - Preços, 05 - Operação, 06 - Briefings, 16 - Formulários).
-   Preços atualizados em 06/12/2026 (Fase 7): Institucional R$ 1.490, Loja completa
-   R$ 1.990, Manutenção R$ 99/149/249 — iguais aos do cérebro. Os packs de vídeo
-   ainda divergem do cérebro e ficam para decisão dos CEOs (ver docs/crm.md). */
+   Tabela de TESTE aprovada em 08/12/2026, válida até 31/01/2027: Cardápio QR R$ 297
+   (+ atualização opcional R$ 49/mês), Google Meu Negócio R$ 147, Agendamento PROCTYPE
+   (setup) R$ 297 (mensalidade R$ 89 mantida), Pacote Restaurante novo R$ 597.
+   Institucional R$ 1.490, Loja completa R$ 1.990, Manutenção R$ 99/149/249 — iguais
+   aos do cérebro. Os packs de vídeo ainda divergem do cérebro e ficam para decisão
+   dos CEOs (ver docs/crm.md). */
 window.REF = window.REF || {};
 
 REF.config = {
@@ -29,12 +32,12 @@ REF.catalogo = [
   S('redesign', 'Sites', 'Redesign de site existente', 450, 8, 10, 1.3, '7 dias', ['Novo visual para o site atual', 'Ajuste para celular e velocidade']),
   S('vitrine', 'Lojas', 'Vitrine "só divulgação" (botão Whats por produto)', 597, 9, 15, 1.2, '7 dias', ['Vitrine de produtos com botão de WhatsApp por item', 'Categorias e busca', 'Versão para celular']),
   S('catalogo', 'Lojas', 'Catálogo com carrinho → WhatsApp (até 50 itens)', 790, 12, 15, 1.3, '7 a 10 dias', ['Catálogo com carrinho que envia o pedido pelo WhatsApp', 'Até 50 produtos cadastrados', 'Categorias, variações e busca']),
-  S('cardapio', 'Lojas', 'Cardápio digital QR Code', 397, 6, 10, 1.2, '5 dias', ['Cardápio digital com categorias e fotos', 'QR Code para mesas', 'Pedido pelo WhatsApp']),
+  S('cardapio', 'Lojas', 'Cardápio digital QR Code', 297, 6, 10, 1.2, '5 dias', ['Cardápio digital com categorias e fotos', 'QR Code para mesas', 'Pedido pelo WhatsApp', 'Atualização opcional por R$ 49/mês']),
   S('painel_admin', 'Lojas', 'Painel admin p/ o cliente editar produtos', 300, 5, 0, 1.3, '+3 dias', ['Painel para editar produtos e preços sozinho']),
   S('loja_completa', 'Lojas', 'Loja completa em plataforma (até 30 produtos)', 1990, 18, 20, 1.3, '10 a 14 dias', ['Configuração da loja na plataforma (conta no nome do cliente)', 'Até 30 produtos cadastrados', 'Pagamento, frete e políticas configurados']),
   S('cadastro20', 'Lojas', 'Cadastro extra de produtos (lote de 20)', 80, 1.2, 0, 1.2, '+1 dia', ['Cadastro de 20 produtos']),
   S('agenda_n1', 'Sistemas', 'Agendamento nível 1 (ferramenta pronta configurada)', 297, 4, 10, 1.2, '3 dias', ['Configuração de ferramenta de agendamento pronta', 'Serviços, horários e profissionais cadastrados']),
-  S('agenda_setup', 'Sistemas', 'Agendamento PROCTYPE (setup)', 790, 11, 20, 1.3, '7 dias', ['Sistema de agendamento PROCTYPE configurado', 'Serviços, profissionais e horários', 'Link para bio do Instagram e Google']),
+  S('agenda_setup', 'Sistemas', 'Agendamento PROCTYPE (setup)', 297, 11, 20, 1.3, '7 dias', ['Sistema de agendamento PROCTYPE configurado', 'Serviços, profissionais e horários', 'Link para bio do Instagram e Google']),
   S('sob_medida', 'Sistemas', 'Sistema sob medida (a partir de)', 2000, 22, 50, 1.5, 'por fases', ['Escopo definido em diagnóstico', 'Entregas por fases (MVP primeiro)']),
   S('hora_tecnica', 'Sistemas', 'Hora técnica avulsa', 60, 1, 0, 1, '—', ['Ajustes fora de plano (mín. 1 h)']),
   S('video15', 'Vídeos', 'Vídeo IA 3D curto (até 15 s)', 120, 1.5, 15, 1.2, '48 h', ['1 vídeo até 15 s em 9:16', 'Roteiro + 1 rodada de ajuste']),
@@ -46,7 +49,7 @@ REF.catalogo = [
   S('pack4', 'Vídeos', 'Pack 4 vídeos (15 s)', 400, 4.8, 50, 1.2, 'até 90 dias', ['4 vídeos até 15 s (R$ 100 cada)', 'Roteiros aprovados em lote', 'Uso em até 90 dias']),
   S('pack8', 'Vídeos', 'Pack 8 vídeos (15 s) ⭐', 720, 8.5, 90, 1.2, 'até 90 dias', ['8 vídeos até 15 s (R$ 90 cada)', 'Roteiros aprovados em lote', 'Uso em até 90 dias']),
   S('pack12', 'Vídeos', 'Pack 12 vídeos (15 s)', 960, 12, 120, 1.2, 'até 90 dias', ['12 vídeos até 15 s (R$ 80 cada)', 'Roteiros aprovados em lote', 'Uso em até 90 dias']),
-  S('gmn', 'Extras', 'Google Meu Negócio (criação/otimização)', 197, 2.5, 0, 1.2, '3 dias', ['Perfil no Google criado/otimizado', 'Fotos, horários, serviços e categoria']),
+  S('gmn', 'Extras', 'Google Meu Negócio (criação/otimização)', 147, 2.5, 0, 1.2, '3 dias', ['Perfil no Google criado/otimizado', 'Fotos, horários, serviços e categoria']),
   S('biolink', 'Extras', 'Bio link personalizado', 97, 1.2, 0, 1.2, '2 dias', ['Página de links com a sua marca']),
   S('fotos_ia', 'Extras', 'Fotos de produto melhoradas com IA (10)', 120, 1.5, 10, 1.2, '3 dias', ['10 fotos tratadas com IA']),
   S('copy', 'Extras', 'Textos do site (copywriting completo)', 150, 2, 0, 1.2, '+2 dias', ['Todos os textos do site escritos']),
@@ -55,12 +58,14 @@ REF.catalogo = [
   S('agenda_cheia', 'Combos', 'Combo AGENDA CHEIA (+ R$ 89/mês)', 1390, 16, 20, 1.3, '10 dias', ['One-page', 'Sistema de agendamento PROCTYPE (setup)', 'Google Meu Negócio', '2 vídeos IA 3D', 'Mensalidade do sistema à parte (R$ 89/mês, manutenção incluída)']),
   S('loja_combo', 'Combos', 'Combo LOJA COMPLETA', 1790, 22, 80, 1.3, '14 dias', ['Loja em plataforma (até 30 produtos)', '4 vídeos de produto IA 3D', '10 fotos de produto com IA', 'Google Meu Negócio']),
   S('lancamento', 'Combos', 'Combo LANÇAMENTO (campanha)', 790, 10, 45, 1.2, '7 dias', ['Landing page de campanha', '3 vídeos IA (anúncio, contagem regressiva, depoimento)', 'Ativa por 60 dias']),
+  S('pacote_restaurante', 'Combos', 'Pacote Restaurante', 597, 12, 30, 1.2, '7 a 10 dias', ['Site simples (one-page)', 'Cardápio digital QR Code', 'Google Meu Negócio', 'QR Code para mesas']),
   M('manut_basico', 'Planos mensais', 'Manutenção Básico', 99, 2, '2 alterações/mês', ['Hospedagem gerenciada + SSL', 'Monitoramento + backup', '2 alterações/mês · 72 h úteis']),
   M('manut_pro', 'Planos mensais', 'Manutenção Pro ⭐', 149, 2, '5 alterações/mês', ['Hospedagem gerenciada + SSL', 'Monitoramento + backup', '5 alterações/mês · 48 h úteis', 'Relatório mensal', '5% off em novos serviços']),
   M('manut_premium', 'Planos mensais', 'Manutenção Premium', 249, 5, '10 alterações + 1 vídeo', ['Tudo do Pro', '10 alterações/mês · 24 h úteis', 'Google Meu Negócio (1 post/semana)', '1 vídeo IA 15 s/mês', '10% off em novos serviços']),
   M('assin_onepage', 'Planos mensais', 'One-page por assinatura (12 meses)', 99, 2, 'fidelidade 12 meses', ['One-page + manutenção Pro', 'Sem entrada · fidelidade 12 meses']),
   M('assin_catalogo', 'Planos mensais', 'Catálogo por assinatura (12 meses)', 129, 3, 'fidelidade 12 meses', ['Catálogo WhatsApp + painel + manutenção Pro']),
   M('assin_agenda', 'Planos mensais', 'Agenda por assinatura (12 meses)', 149, 5, 'fidelidade 12 meses', ['One-page + agendamento PROCTYPE + manutenção']),
+  M('cardapio_atualizacao', 'Planos mensais', 'Atualização do cardápio (opcional)', 49, 1, 'atualização mensal', ['Atualização de itens, preços e fotos do cardápio', 'QR Code continua o mesmo']),
   M('video_start', 'Planos mensais', 'Vídeo Start (2 vídeos/mês)', 200, 20, '2 × 15 s', ['2 vídeos de 15 s por mês']),
   M('video_pro', 'Planos mensais', 'Vídeo Pro (4 vídeos/mês) ⭐', 360, 40, '4 × 15 s', ['4 vídeos de 15 s por mês']),
   M('video_max', 'Planos mensais', 'Vídeo Max (8 vídeos/mês)', 640, 80, '8 × 15 s', ['8 vídeos de 15 s por mês']),

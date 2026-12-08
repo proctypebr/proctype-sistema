@@ -6,6 +6,30 @@ window.App = (function () {
     clientes: [], orcamentos: [], projetos: [], contas: [], lancamentos: [], recorrentes: [], assinaturas: [], eventos: [], formularios: [], documentos: [], envios: [], importados: [], conteudo: [], docs: [], metricas_instagram: [], tickets: [], posvenda: [], depoimentos: [], indicacoes: []
   });
   let db;
+  /* Migração da tabela de preços de teste (08/12/2026, válida até 31/01/2027):
+     o catálogo em uso vive salvo no banco (db.catalogo), então mudar só o
+     js/data.js não altera nada. Na abertura, aplica os novos valores uma vez
+     (marca em db.config.tabelaPrecos) e salva — o Sync leva ao banco on-line.
+     Só muda o preço se ainda estiver no valor antigo: preço editado à mão
+     na tela de Catálogo não é sobrescrito. Orçamentos já feitos não mudam
+     (guardam o preço unitário na hora da criação). */
+  const TABELA_PRECOS_VERSAO = '2026-12-08-teste';
+  function migrarTabelaPrecos() {
+    if (!db || !Array.isArray(db.catalogo)) return;
+    db.config = db.config || {};
+    if (db.config.tabelaPrecos === TABELA_PRECOS_VERSAO) return;
+    const porId = id => db.catalogo.find(s => s.id === id);
+    const trocar = (id, antigo, novo) => { const s = porId(id); if (s && s.preco === antigo) s.preco = novo; };
+    trocar('cardapio', 397, 297);
+    const c = porId('cardapio');
+    if (c) { c.inclui = c.inclui || []; if (!c.inclui.includes('Atualização opcional por R$ 49/mês')) c.inclui.push('Atualização opcional por R$ 49/mês'); }
+    trocar('gmn', 197, 147);
+    trocar('agenda_setup', 790, 297);
+    if (!porId('pacote_restaurante')) db.catalogo.push({ id: 'pacote_restaurante', cat: 'Combos', nome: 'Pacote Restaurante', preco: 597, horas: 12, custo: 30, risco: 1.2, tipo: 'unico', prazo: '7 a 10 dias', inclui: ['Site simples (one-page)', 'Cardápio digital QR Code', 'Google Meu Negócio', 'QR Code para mesas'] });
+    if (!porId('cardapio_atualizacao')) db.catalogo.push({ id: 'cardapio_atualizacao', cat: 'Planos mensais', nome: 'Atualização do cardápio (opcional)', preco: 49, horas: 0, custo: 1, risco: 1, tipo: 'mensal', limite: 'atualização mensal', inclui: ['Atualização de itens, preços e fotos do cardápio', 'QR Code continua o mesmo'] });
+    db.config.tabelaPrecos = TABELA_PRECOS_VERSAO;
+    save();
+  }
   /* load() lê a cópia deste navegador; load(dados) usa os dados vindos do banco on-line */
   function load(data) {
     if (data === undefined) { try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; } }
@@ -14,6 +38,7 @@ window.App = (function () {
     const base = empty();
     for (const k in base) if (db[k] === undefined) db[k] = base[k];
     db.config = Object.assign({}, REF.config, db.config);
+    migrarTabelaPrecos();
   }
   /* salva neste navegador (cópia) e, com o banco on-line ligado, envia só o que mudou */
   function save() {
