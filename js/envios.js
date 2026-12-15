@@ -94,7 +94,7 @@ App.importarPayload = function (p) {
   }
   const cl = A.cliente(clienteId); let n = 0;
   if (cl && !cl.whatsapp && id.whatsapp) cl.whatsapp = id.whatsapp;
-  const data = (p.enviadoEm || '').slice(0, 10) || A.today();
+  const data = String(p.enviadoEm || '').slice(0, 10) || A.today();
   Object.entries(p.forms).forEach(([tipo, resp]) => {
     if (!A.formDef(tipo)) return;
     const ex = env && db.formularios.find(f => f.envioId === env.id && f.tipo === tipo && (!f.respondente || f.respondente === id.whatsapp));
@@ -235,7 +235,7 @@ App.buscarRespostasOnline = async function () {
   if (!window.Sync || !Sync.sb || !Sync.eu || !['ceo', 'gerente', 'comercial'].includes(Sync.eu.papel) || Sync.estado !== 'ok' || !A.db) return false;
   const { data, error } = await Sync.sb.from('respostas_formulario').select('dados').order('recebido_em');
   if (error) { console.error('[respostas]', error); return false; }
-  let n = 0; data.forEach(l => n += A.importarPayload(l.dados));
+  let n = 0; data.forEach(l => { try { n += A.importarPayload(l.dados); } catch (e) { console.error('[respostas] ignorada', e); } });
   if (n) { A.toast(n + ' formulário(s) respondido(s) chegaram ✓'); A.refresh(); }
   return true;
 };

@@ -30,10 +30,12 @@ App.formTexto = function (f, incluirVazias) {
 };
 
 /* HTML organizado (usado no PDF e na visualização dentro do sistema) */
+App.linkSeguro = u => /^https?:\/\//i.test(u) ? App.esc(u) : '#';
+
 App.formHTML = function (f) {
   const A = App, def = A.formDef(f.tipo), r = f.respostas || {};
   const fotos = v => { if (!v) return ''; if (!Array.isArray(v)) return `<p>${A.esc(v)}</p>`;
-    return `<div class="fotos">${v.map(x => x && x.id ? `<a href="${A.esc(x.url)}" target="_blank" title="${A.esc(x.nome)}"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w400" alt="${A.esc(x.nome)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'📄 ${A.esc(x.nome).replace(/'/g, '')}'}))"><span>${A.esc(x.nome)}</span></a>` : `<a href="${A.esc(x.url || x)}" target="_blank"><span>🔗 ${A.esc(x.url || x)}</span></a>`).join('')}</div>`; };
+    return `<div class="fotos">${v.map(x => x && x.id ? `<a href="${App.linkSeguro(x.url)}" target="_blank" title="${A.esc(x.nome)}"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w400" alt="${A.esc(x.nome)}" onerror="this.remove()"><span>${A.esc(x.nome)}</span></a>` : `<a href="${App.linkSeguro(x.url || x)}" target="_blank"><span>🔗 ${A.esc(x.url || x)}</span></a>`).join('')}</div>`; };
   const resp = (q, v) => q.type === 'arquivo' ? fotos(v) : `<p>${A.esc(A.formValTexto(q, v) || '—')}</p>`;
   const ans = (q, v, cod) => (v == null || v === '' || (Array.isArray(v) && !v.length)) && q.type !== 'arquivo' ? '' : (q.type === 'arquivo' && (!v || !v.length) ? '' : `<div class="ans"><b>${A.esc(cod || q.c)} · ${A.esc(q.t)}</b>${resp(q, v)}</div>`);
   const icone = q => q.item === 'Vídeo' ? '🎬' : '▣';
@@ -91,7 +93,7 @@ App.formPreencher = function (tipo, f, clienteId) {
     if (q.type === 'check') return `<div class="checks">${q.opts.map(o => `<label><input type="checkbox" data-multi="1" ${nm} value="${A.esc(o)}" ${(v || []).includes(o) ? 'checked' : ''}> ${A.esc(o)}</label>`).join('')}</div>`;
     if (q.type === 'scale') { const r = []; for (let i = q.min ?? 0; i <= (q.max ?? 10); i++) r.push(String(i)); return `<div class="checks">${r.map(o => `<label><input type="radio" ${nm} value="${o}" ${String(v) === o ? 'checked' : ''}> ${o}</label>`).join('')}</div>`; }
     if (q.type === 'arquivo') { const l = Array.isArray(v) ? v : (v ? [v] : []);
-      return `${l.some(x => x && x.id) ? `<div class="fotos-mini">${l.filter(x => x && x.id).map(x => `<a href="${A.esc(x.url)}" target="_blank" title="${A.esc(x.nome)}"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w200" alt="" onerror="this.style.display='none'"><span>${A.esc(x.nome)}</span></a>`).join('')}</div>` : ''}
+      return `${l.some(x => x && x.id) ? `<div class="fotos-mini">${l.filter(x => x && x.id).map(x => `<a href="${App.linkSeguro(x.url)}" target="_blank" title="${A.esc(x.nome)}"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w200" alt="" onerror="this.style.display='none'"><span>${A.esc(x.nome)}</span></a>`).join('')}</div>` : ''}
         <textarea ${nm} placeholder="Links das fotos/arquivos (um por linha)" style="min-height:52px">${A.esc(l.map(x => x && x.url ? x.url : x).join('\n'))}</textarea>`; }
     return `<input ${nm} value="${A.esc(v || '')}">`;
   };
