@@ -49,7 +49,7 @@ REF.formularios = [
       q('A06', 'Precisa de pagamento antecipado/sinal?', 'radio', { opts: ['Sim', 'Não'] }), q('A07', 'Como quer ser avisado de novos agendamentos?', 'check', { opts: ['WhatsApp', 'E-mail', 'Painel'] }),
       q('A08', 'Lembrete automático para o cliente final', 'check', { opts: ['E-mail', 'WhatsApp (custo de API)'] }), q('A09', 'Dados que o cliente final informa', 'check', { opts: ['Nome', 'Telefone', 'E-mail', 'Observação'] }),
       q('A10', 'Usa algum sistema hoje? Precisa importar clientes?'), q('A11', 'Quantos agendamentos por semana?'), q('A12', 'Onde o link vai aparecer?', 'check', { opts: ['Bio do Instagram', 'Site', 'Google'] }), q('IMG01', 'Fotos dos profissionais e do espaço', 'arquivo')] }] },
-  { id: 'reservas', nome: 'Gestão completa: reservas, pagamento e comanda', icon: '🎟️', uso: 'Diagnóstico · 15 min',
+  { id: 'reservas', nome: 'Novo site e gestão completa', icon: '🎟️', uso: 'Diagnóstico · 15 min',
     desc: 'Day use, parques e chácaras. Marque o que fizer sentido; o que não souber, deixe em branco e conversamos depois.',
     secoes: [
       { t: 'Funcionamento e vagas', qs: [
@@ -76,10 +76,15 @@ REF.formularios = [
         q('R21', 'O que o sistema de gestão deve controlar?', 'check', { opts: ['Reservas e vagas', 'Caixa e financeiro', 'Contas a pagar', 'Estoque', 'Produtos e preços', 'Equipe e permissões', 'Cadastro de clientes'] }),
         q('R22', 'Quem vai usar o sistema e o que cada pessoa pode ver ou alterar?', 'area'),
         q('R23', 'Como controlam caixa e estoque hoje? O que mais dá problema?', 'area')] },
-      { t: 'Site', qs: [
-        q('R24', 'O que não pode faltar no site?', 'check', { opts: ['Calendário com vagas', 'Pagamento online', 'Confirmação no WhatsApp', 'Galeria de fotos', 'Cardápio', 'Mapa', 'Perguntas frequentes'] }),
+      { t: 'O novo site de boas-vindas', qs: [
+        q('R26', 'Além do sistema, propomos renovar o site para que tudo fique no mesmo padrão. O que acham?', 'radio', { opts: ['Queremos renovar o site inteiro', 'Queremos ver uma prévia antes de decidir', 'Preferimos manter o site atual'], hint: 'O site é a primeira visita do cliente: ele pode encantar, mostrar o dia na fazenda e já levar à reserva.' }),
+        q('R27', 'Ideias para a primeira tela (marque as que gostarem)', 'check', { opts: ['Vídeo ou foto aérea em tela cheia', 'Animação com o clima da fazenda', 'Botão "Reservar meu dia" sempre visível', 'Vagas do próximo fim de semana', 'Nota e avaliações do Google'] }),
+        q('R28', 'Ideias para mostrar a experiência', 'check', { opts: ['Roteiro do dia, da chegada à saída', 'Uma seção para cada atração', 'Galeria de fotos e vídeos', 'Mapa interativo da fazenda', 'Cardápio com fotos', 'Depoimentos de visitantes', 'A história da fazenda'] }),
+        q('R24', 'Ideias para facilitar a vida do visitante', 'check', { opts: ['Calendário com vagas', 'Pagamento online', 'Confirmação no WhatsApp', 'O que está incluso e o que é à parte', 'O que levar no dia', 'Perguntas frequentes', 'Como chegar', 'Página para grupos, escolas e aniversários'] }),
+        q('R29', 'O que mais gostam e o que mudariam no site atual?', 'area'),
+        q('R30', 'Que sensação o site deve passar?', 'check', { opts: ['Natureza e tranquilidade', 'Diversão para a família', 'Aventura', 'Rústico e acolhedor', 'Moderno'] }),
         q('R25', 'Já possuem domínio (endereço do site)? Qual?'),
-        q('IMG01', 'Logo e fotos do local', 'arquivo')] },
+        q('IMG01', 'Logo, fotos e vídeos do local', 'arquivo')] },
       { t: 'Para fechar', qs: [
         q('R18', 'Relatórios que vocês querem ver', 'check', { opts: ['Reservas por dia', 'Vendas do dia', 'Produtos mais vendidos', 'Fechamento de caixa'] }),
         q('R19', 'Para quando precisam?'),
