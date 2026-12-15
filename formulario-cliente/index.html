@@ -38,7 +38,7 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
 .opts input{accent-color:var(--purple);width:18px;height:18px;margin:0}
 .scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
 .scale label{display:grid;place-items:center;height:42px;border:1px solid var(--lilac);border-radius:9px;cursor:pointer;font:700 14px var(--fm)}
-.scale input{display:none}.scale label:has(input:checked){background:var(--purple);color:#fff;border-color:var(--purple)}
+.scale label{position:relative}.scale input{position:absolute;opacity:0;width:1px;height:1px}.scale label:has(input:focus-visible){outline:3px solid #14121C;outline-offset:2px}.scale label:has(input:checked){background:var(--purple);color:#fff;border-color:var(--purple)}
 .scale-l{display:flex;justify-content:space-between;font-size:12px;color:var(--slate);margin-top:4px}
 .q.err .qt{color:var(--coral)}.q.err input,.q.err textarea{border-color:var(--coral)}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
@@ -85,7 +85,7 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
   const P = new URLSearchParams(window.__PARAMS || location.search);
   const ids = (P.get('f') || '').split(',').filter(Boolean);
   const forms = ids.map(id => REF.formularios.find(f => f.id === id)).filter(Boolean);
-  const ENVIO = P.get('e') || '', ENDPOINT = (s => !s ? '' : /^https?:/.test(s) ? s : 'https://script.google.com/macros/s/' + s + '/exec')(P.get('s')), WHATS = (P.get('w') || '').replace(/\D/g, ''), CLI = P.get('c') || '', NEG = P.get('n') || '';
+  const ENVIO = P.get('e') || '', ENDPOINT = (s => /^[\w-]{20,}$/.test(s || '') ? 'https://script.google.com/macros/s/' + s + '/exec' : '')(P.get('s')), WHATS = (P.get('w') || '').replace(/\D/g, ''), CLI = P.get('c') || '', NEG = P.get('n') || '';
   const GOOGLE = !!(window.google && google.script && google.script.run);
   const KEY = 'proctype-form-' + (ENVIO || ids.join('-'));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

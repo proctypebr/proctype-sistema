@@ -19,7 +19,7 @@ App.formTexto = function (f, incluirVazias) {
     const linhas = [];
     s.qs.forEach(q => {
       if (q.type !== 'grupo') { const l = linha(q, r[q.c], ''); if (l) linhas.push(l); return; }
-      const itens = r[q.c] || [];
+      const itens = Array.isArray(r[q.c]) ? r[q.c] : [];
       linhas.push(`(${itens.length} ${q.item.toLowerCase()}${itens.length === 1 ? '' : 's'})`);
       itens.forEach((it, i) => { linhas.push(`\n### ${A.formItemTitulo(q, it, i)}`); q.qs.forEach(sq => { const l = linha(sq, it[sq.c], '  '); if (l) linhas.push(l); }); });
     });
@@ -42,7 +42,7 @@ App.formHTML = function (f) {
   return `<div class="kicker">// ${A.esc(def.nome.toLowerCase())}</div><h1>${A.esc(def.nome)} · <em>${A.esc(A.clienteNome(f.clienteId))}</em></h1><div class="sub">Preenchido em ${A.fdate(f.data)}${f.origem === 'cliente' ? ' · respondido pelo cliente' : ''}</div>
     ${def.secoes.map(s => { const corpo = s.qs.map(q => {
       if (q.type !== 'grupo') return ans(q, r[q.c]);
-      const itens = r[q.c] || [];
+      const itens = Array.isArray(r[q.c]) ? r[q.c] : [];
       return `<div class="gresumo">${itens.map((it, i) => `<span>${icone(q)} ${A.esc(A.formItemTitulo(q, it, i))}</span>`).join('')}</div>` +
         itens.map((it, i) => `<div class="gcard keep"><div class="gcard-h"><span class="n">${icone(q)} ${A.esc(q.item)} ${i + 1}</span><span class="t">${A.esc(it[q.titulo] || '')}</span></div>${q.qs.filter(sq => sq.c !== q.titulo).map(sq => ans(sq, it[sq.c])).join('') || '<p class="sub">Sem detalhes.</p>'}</div>`).join('');
     }).join(''); return corpo.trim() ? `<h2>${A.esc(s.t)}</h2>${corpo}` : ''; }).join('')}
