@@ -79,6 +79,7 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
 <div class="top"><div class="in"><div class="logo">PR<i>{</i><b>}</b> C<b>TYPE</b></div><div class="slog">O padrão certo para construir software.</div></div><div class="bar"></div></div>
 <main id="app"></main>
 <script src="formularios-def.js"></script>
+<script src="../js/supabase-config.js"></script>
 <script>
 (function () {
   const P = new URLSearchParams(window.__PARAMS || location.search);
@@ -255,6 +256,13 @@ input:focus,textarea:focus{border-color:var(--purple)}textarea{min-height:90px;r
     } else if (ENDPOINT) {
       try { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); st.online = true; }
       catch (e) { st.online = false; }
+    } else if (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url) {
+      // sem planilha: grava direto no banco do sistema (função que só recebe respostas)
+      try {
+        const sb = window.SUPABASE_CONFIG;
+        const r = await fetch(sb.url + '/rest/v1/rpc/enviar_formulario', { method: 'POST', headers: { apikey: sb.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: payload }) });
+        st.online = r.ok;
+      } catch (e) { st.online = false; }
     }
     st.enviado = true; save(); fim();
   }

@@ -35,7 +35,7 @@ App.formEnviarCliente = function (pre) {
       </div><div>
         <div class="field"><label>Mensagem (WhatsApp)</label><textarea id="emsg" style="min-height:250px;font-size:13px"></textarea></div>
         <div class="field" style="margin-top:10px"><label>Link</label><input id="elink" readonly></div>
-        ${db.config.endpoint ? `<div class="alert ok" style="font-size:12px">As respostas chegam sozinhas pela sua planilha Google ✓</div>` : `<div class="alert warn" style="font-size:12px">As respostas voltam pelo <b>WhatsApp</b>: o cliente toca em "Enviar", você cola a mensagem em <i>Colar resposta</i> e o formulário respondido aparece aqui. Para receber <b>automaticamente</b>, configure a planilha em <a href="#/config">Configurações → Formulários online</a>.</div>`}
+        ${db.config.endpoint ? `<div class="alert ok" style="font-size:12px">As respostas chegam sozinhas pela sua planilha Google ✓</div>` : `<div class="alert warn" style="font-size:12px">As respostas <b>chegam sozinhas</b> aqui no sistema. Se o envio do cliente falhar, ele manda pelo <b>WhatsApp</b>, você cola a mensagem em <i>Colar resposta</i> e o formulário respondido aparece aqui. Para receber <b>automaticamente</b>, configure a planilha em <a href="#/config">Configurações → Formulários online</a>.</div>`}
         ${A.formLocal() ? `<div class="alert bad" style="font-size:12px">⚠️ O link aponta para <b>este computador</b>, então o cliente não consegue abrir. Publique a pasta <code>formulario-cliente</code> (junto com o site) e informe o endereço em Configurações. O botão <b>Testar</b> funciona aqui.</div>` : ''}
       </div></div>`,
     left: [{ label: 'Copiar perguntas (texto)', onClick: el => { const ids = [...el.querySelectorAll('#eforms input:checked')].map(i => i.value); if (ids[0]) A.formEnviar(A.formDef(ids[0])); else A.toast('Marque um formulário'); return false; } }],
@@ -228,3 +228,15 @@ App.envioTabela = function (box) {
   box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => A.confirmBox('Remover este envio da lista? (as respostas já importadas continuam)', () => { db.envios = db.envios.filter(e => e.id !== b.dataset.rm); A.save(); A.refresh(); }, 'Remover'));
 };
 setTimeout(() => { if (App.db && App.db.config.endpoint) App.buscarRespostas(true); }, 2500);
+
+/* Respostas enviadas direto ao banco pelo formulário: importa assim que o sistema carrega e a cada minuto */
+App.buscarRespostasOnline = async function () {
+  const A = App;
+  if (!window.Sync || !Sync.sb || !Sync.eu || !['ceo', 'gerente', 'comercial'].includes(Sync.eu.papel) || Sync.estado !== 'ok' || !A.db) return false;
+  const { data, error } = await Sync.sb.from('respostas_formulario').select('dados').order('recebido_em');
+  if (error) { console.error('[respostas]', error); return false; }
+  let n = 0; data.forEach(l => n += A.importarPayload(l.dados));
+  if (n) { A.toast(n + ' formulário(s) respondido(s) chegaram ✓'); A.refresh(); }
+  return true;
+};
+(function repetir() { setTimeout(async () => { let ok = false; try { ok = await App.buscarRespostasOnline(); } catch (e) { console.error('[respostas]', e); } repetir.feito = repetir.feito || ok; repetir(); }, repetir.feito ? 60000 : 4000); })();
