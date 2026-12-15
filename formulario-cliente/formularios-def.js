@@ -49,6 +49,34 @@ REF.formularios = [
       q('A06', 'Precisa de pagamento antecipado/sinal?', 'radio', { opts: ['Sim', 'Não'] }), q('A07', 'Como quer ser avisado de novos agendamentos?', 'check', { opts: ['WhatsApp', 'E-mail', 'Painel'] }),
       q('A08', 'Lembrete automático para o cliente final', 'check', { opts: ['E-mail', 'WhatsApp (custo de API)'] }), q('A09', 'Dados que o cliente final informa', 'check', { opts: ['Nome', 'Telefone', 'E-mail', 'Observação'] }),
       q('A10', 'Usa algum sistema hoje? Precisa importar clientes?'), q('A11', 'Quantos agendamentos por semana?'), q('A12', 'Onde o link vai aparecer?', 'check', { opts: ['Bio do Instagram', 'Site', 'Google'] }), q('IMG01', 'Fotos dos profissionais e do espaço', 'arquivo')] }] },
+  { id: 'reservas', nome: 'Reservas, pagamento e comanda digital', icon: '🎟️', uso: 'Diagnóstico · 10 min',
+    desc: 'Day use, parques e chácaras. Marque o que fizer sentido; o que não souber, deixe em branco e conversamos depois.',
+    secoes: [
+      { t: 'Funcionamento e vagas', qs: [
+        q('R01', 'Nome do negócio e do responsável', 'text', { req: 1 }),
+        q('R02', 'Como recebem as reservas hoje?', 'check', { opts: ['WhatsApp', 'Telefone', 'Instagram', 'No local', 'Outro'] }),
+        q('R03', 'Em quais dias abrem?', 'check', { opts: ['Sábado', 'Domingo', 'Feriados', 'Dias de semana', 'Datas específicas'] }),
+        q('R04', 'Quantas vagas por dia?', 'text', { req: 1 }),
+        q('R05', 'Quem vai entrar no painel para alterar as vagas e fechar datas?'),
+        q('R06', 'Valores da entrada (adulto, criança, isenções) e o que está incluso', 'area', { req: 1 })] },
+      { t: 'Pagamento pelo site (InfinitePay)', qs: [
+        q('R07', 'O pagamento é sempre do valor total no site?', 'radio', { opts: ['Sim, total', 'Aceitamos sinal', 'O cliente escolhe'] }),
+        q('R08', 'Formas aceitas no site', 'check', { opts: ['Pix', 'Cartão de crédito', 'Cartão de débito'] }),
+        q('R09', 'Regras de cancelamento, remarcação e dia de chuva', 'area'),
+        q('R10', 'O que mais pode ser pago junto com a reserva? (ex.: passeios extras)', 'area')] },
+      { t: 'Comanda digital no local', qs: [
+        q('R11', 'Como o cliente vai se identificar no local?', 'radio', { opts: ['QR Code', 'Cartão ou pulseira NFC', 'Os dois', 'Quero uma sugestão'] }),
+        q('R12', 'Como a comanda será paga?', 'radio', { opts: ['Acerta na saída', 'Paga a cada pedido', 'Coloca crédito antes', 'Quero uma sugestão'] }),
+        q('R13', 'Onde há vendas dentro do local?', 'check', { opts: ['Restaurante', 'Bar ou quiosque', 'Passeios e atrações', 'Loja'] }),
+        q('R14', 'Quantos pontos de venda e quantos atendentes em um dia cheio?'),
+        q('R15', 'Lista de produtos e preços vendidos no local', 'area'),
+        q('R16', 'Como é a internet (Wi-Fi ou sinal de celular) nesses pontos?', 'radio', { opts: ['Boa em todos', 'Falha em alguns', 'Ruim'] }),
+        q('R17', 'Usam maquininha, impressora ou algum sistema de caixa? Quais?')] },
+      { t: 'Para fechar', qs: [
+        q('R18', 'Relatórios que vocês querem ver', 'check', { opts: ['Reservas por dia', 'Vendas do dia', 'Produtos mais vendidos', 'Fechamento de caixa'] }),
+        q('R19', 'Para quando precisam?'),
+        q('R20', 'Algo mais que devemos saber?', 'area')] }
+    ] },
   { id: 'sistema', nome: 'Briefing de Sistema sob medida', icon: '⚙️', uso: 'Diagnóstico · 20 min',
     desc: 'Controle de pedidos, estoque, orçamentos, área do aluno, painel admin…',
     secoes: [{ t: 'Diagnóstico do sistema', qs: [
