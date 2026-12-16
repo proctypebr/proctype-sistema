@@ -241,6 +241,7 @@ input.yellow{border-color:rgba(178,255,79,.45)}
 
 @media print{
   @page{size:A4;margin:0}
+  .sino,.sino-painel,.sino-n{display:none!important}
   html,body{background:#fff!important}
   .app,.modal-bg,.toast{display:none!important}
   #print-area{display:block}
